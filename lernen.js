@@ -11,14 +11,9 @@ function index(){items=[];for(let n of parts)for(let s of all(n)){
 let push=(t,id,type='')=>items.push({s,t,id,type});push(s.title,s.id,'Überschrift')
 if(s.src)push(s.src,s.id,'Quelle')
 s.blocks.forEach((b,j)=>{let id=s.id+'b'+j
+if(b.heading)push(b.heading,id+'-title','Unterabschnitt');
 if(b.table)b.table.forEach((r,k)=>r.forEach((v,l)=>push(v,id+'r'+k+'c'+l,'Tabelle · '+r[0]+' · '+b.table[0][l])))
 else if(b.img){push(b.ocr||'',id,'Bildtext');push(b.cap||'',id,'Bildunterschrift')}
-else if(['s5b2','s14b1','s16b1'].includes(id)){
-  // Die durch den Leser getrennten Beispiele haben eigene Sprungziele.
-  const part=document.createElement('template');
-  part.innerHTML=readerBlock(b,id).replaceAll('<br>',' ');
-  for(const node of part.content.querySelectorAll('[id]'))push(node.textContent,node.id,node.id===id?'':'Beispiel');
-}
 else push(b.text,id)
 })
 for (const [j, entry] of (s.additions || []).entries()) {
@@ -40,7 +35,7 @@ for (const n of parts) for (const s of all(n)) {
   }
 }}
 function sectionExtras(section) {
-  const notes = (section.additions || []).map((entry,j)=>noteMarkup(section,entry,j)+concise(section.id+'ba'+j)).join('')+
+  const notes =
     (pitfalls[section.id]?unfold('Typischer Fehler','<p>'+esc(pitfalls[section.id])+'</p>','pitfall'):'');
   const recap = section.recap
     ? '<section class="chapter-recap target" id="'+section.id+'brecap"><h3>Kurz zusammengefasst</h3><p>'+
@@ -49,14 +44,17 @@ function sectionExtras(section) {
   return notes + '<button class="chapter-ask" data-ask-section="'+section.id+'">Zu diesem Kapitel fragen</button>' + recap + sectionReferences(section);
 }
 function sectionReferences(section) {
-  if (!section.references?.length) return '';
+  const sourceSections={s3:'1.1',s4:'1.2',s5:'1.3',s6:'1.4',s7:'1.5',s8:'1.6',s9:'1.7',s10:'1.9',s11:'1.10',s14:'2.1',s15:'2.2',s16:'2.3',s17:'2.3',s20:'3.1–3.3',s21:'3.4',s22:'3.5–3.6',s23:'3.7',s24:'4'};
+  const ref=sourceSections[section.id];
+  const guide=ref?'<small class="source-note">Zusammenfassung nach BVW SA.docx · Abschnitt '+ref+'</small>':'';
+  if (!section.references?.length) return guide;
   const references = section.references.map((ref, j) =>
     '<details class="source-entry target" id="'+section.id+'br'+j+'" data-reference="'+section.id+'" data-page="'+j+'">'+
     '<summary>'+esc(ref.title)+'</summary>'+
     (ref.image?'<div class="source-figure"></div>':'')+
     (ref.text?'<p class="source-transcript">'+esc(ref.text)+'</p>':'')+
     (ref.ocr?'<p class="source-transcript"><strong>Automatisch gelesene Bildbeschriftung</strong><br>'+esc(ref.ocr)+'</p>':'')+'</details>').join('');
-  return '<details class="source-list"><summary>Originalfundstellen ('+section.references.length+')</summary>'+references+'</details>';
+  return '<details class="source-list"><summary>Originalfundstellen ('+section.references.length+')</summary>'+guide+references+'</details>';
 }
 main.addEventListener('toggle', e => {
   const entry = e.target;
@@ -77,7 +75,9 @@ main.addEventListener('toggle', e => {
   container.append(figure);
 }, true);
 function block(b,id){
-if(b.table)return '<small>Seitlich scrollen, um alle Spalten zu sehen.</small><div class=scroll><table>'+b.table.map((row,i)=>'<tr>'+row.map((v,j)=>'<td class=target id="'+id+'r'+i+'c'+j+'">'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table></div>'
+if(b.table)return (b.heading?'':'<small>Seitlich scrollen, um alle Spalten zu sehen.</small>')+
+  '<div id="'+id+'" class="scroll'+(b.heading?' lesson-grid':'')+'" tabindex="0"><table aria-label="'+esc(b.heading||b.table[0].join(', '))+'">'+b.table.map((row,i)=>'<tr>'+row.map((v,j)=>'<td '+(b.heading?'data-column="'+esc(b.table[0][j])+'" ':'')+'class=target id="'+id+'r'+i+'c'+j+'">'+esc(v)+'</td>').join('')+'</tr>').join('')+'</table></div>'
+if(b.style==='ul')return learningList(b.text,id)
 if(b.img)return '<figure id="'+id+'"><img loading=lazy decoding=async '+(b.w?'style="aspect-ratio:'+b.w+'/'+b.hgt+'"':'')+' tabindex=0 src="'+b.img+'" alt="'+esc(b.cap||'Abbildung')+'"><figcaption>'+esc(b.cap)+' · Zum Vergrößern antippen</figcaption><details><summary>'+(b.page?'Seitentext':'Bildtext')+'</summary>'+esc(b.ocr)+'</details></figure>'
 return '<p id="'+id+'" class="target '+(b.li?'li':'')+'">'+(b.h||esc(b.text).replaceAll('\n','<br>'))+'</p>'}
 document.addEventListener('click',e=>{if(e.target.matches('figure img')){large.src=e.target.src;large.className='';zoom.showModal()}})
@@ -175,12 +175,11 @@ const quizBank = {
     ['Was müssen Verkäufer und Käufer bei einem Kaufvertrag tun?', 'Der Verkäufer liefert die Ware und sorgt dafür, dass sie dem Käufer gehört. Der Käufer nimmt sie an und zahlt.']
   ],
   s4: [
-    ['Welche zwei Erklärungen braucht es für einen Kaufvertrag?', 'Ein verbindliches Angebot und eine rechtzeitige, passende Annahme.'],
+    ['Welche zwei Erklärungen braucht es für einen Kaufvertrag?', 'Ein verbindliches Angebot und eine rechtzeitige Annahme zu den gleichen Bedingungen.'],
     ['Du siehst ein Fahrrad um 500 Euro in einer Werbung. Ist dadurch schon ein Kaufvertrag entstanden?', 'Nein. Werbung ist meist unverbindlich. Es fehlen ein verbindliches Angebot und die passende Annahme.']
   ],
   s5: [
-    ['Ein Restaurant bestellt 20 Kilogramm Fleisch zu 15 Euro pro Kilogramm. Was kostet die Bestellung?', '20 kg × 15 € je kg = 300 €.'],
-    ['Was ist der Unterschied zwischen Rabatt und Skonto?', 'Rabatt senkt den Preis, etwa bei großen Mengen. Skonto bekommst du für die Zahlung innerhalb einer bestimmten Frist.']
+    ['Welche Abweichungen sind bei einer Circa-Menge erlaubt?', 'Nur die vereinbarten oder üblichen Abweichungen sind erlaubt.'],
   ],
   s6: [
     ['Die AGB stehen zum ersten Mal auf der Rechnung. Sind sie dadurch Teil des Kaufvertrags?', 'Nein. Der Käufer muss die AGB vor oder beim Vertragsabschluss lesen können und ihnen zustimmen.'],
@@ -192,15 +191,18 @@ const quizBank = {
   ],
   s8: [
     ['Auf der Rechnung stehen 12 Stück zu je 20 Euro. Bestellt und geliefert wurden 10 Stück. Welcher Fehler liegt vor und wie kennzeichnest du ihn?', 'Sachlicher Fehler. Vermerke Rechnungsnummer, Position und Abweichung. Verrechnet wurden 12 Stück (240 €), richtig sind 10 Stück (200 €). Fordere eine Korrektur an.'],
-    ['Eine gelieferte Maschine hat schon bei der Übergabe einen Mangel. Welche Lösungen kommen normalerweise zuerst infrage?', 'Meist zuerst Reparatur oder Austausch. Unter bestimmten Voraussetzungen sind Preisminderung oder Vertragsauflösung möglich.'],
+    ['Eine Maschine ist schon bei der Übergabe kaputt. Welche zwei Lösungen kannst du zuerst vom Verkäufer verlangen?', 'Meist zuerst Reparatur oder Austausch. Unter bestimmten Voraussetzungen sind Preisminderung oder Vertragsauflösung möglich.'],
     ['Wie unterscheidest du Lieferverzug, Annahmeverzug und Zahlungsverzug?', 'Lieferverzug – Der Verkäufer liefert zu spät. Annahmeverzug – Der Käufer nimmt die korrekt angebotene Ware nicht an. Zahlungsverzug – Er zahlt zu spät.']
+  ],
+  s9: [
+    ['Was ist der Unterschied zwischen Rabatt und Skonto?', 'Rabatt senkt den Preis, etwa bei großen Mengen. Skonto bekommst du für die Zahlung innerhalb einer bestimmten Frist.']
   ],
   s10: [
     ['Worauf muss der Bestellbutton in einem B2C-Webshop eindeutig hinweisen?', 'Auf die Zahlungspflicht, etwa mit „zahlungspflichtig bestellen“.'],
-    ['Worin unterscheiden sich eine Empfangsbestätigung für die Bestellung und eine Vertragsannahme?', 'Die Bestätigung meldet den Eingang. Mit der Annahme stimmt der Verkäufer der Bestellung zu. Eine Mail kann beides enthalten.']
+    ['Worin unterscheiden sich eine Empfangsbestätigung für die Bestellung und eine Vertragsannahme?', '„Wir haben deine Bestellung erhalten“ bestätigt nur den Eingang. „Wir nehmen deine Bestellung an“ ist die Zusage des Verkäufers.']
   ],
   s11: [
-    ['Eine Privatperson erhält eine gewöhnliche Ware aus einem Webshop. Wie lange kann sie grundsätzlich zurücktreten?', 'Bei erfassten Käufen meist 14 Tage ab Erhalt der Ware. Ohne Belehrung kann die Frist länger sein.'],
+    ['Eine Privatperson erhält eine gewöhnliche Ware aus einem Webshop. Wie lange kann sie grundsätzlich zurücktreten und wann beginnt die Frist?', 'Bei erfassten Käufen meist 14 Tage ab Erhalt der Ware. Erklärt dir der Händler dein Rücktrittsrecht nicht, kann die Frist länger sein.'],
     ['Im Webshop bestellst du ein Handtuch mit deinem eingestickten Namen. Warum ist der Rücktritt hier besonders zu prüfen?', 'Das Handtuch ist für dich personalisiert. Dafür gilt meist kein gesetzliches Rücktrittsrecht.']
   ],
   s14: [
@@ -209,7 +211,7 @@ const quizBank = {
   ],
   s15: [
     ['Was unterscheidet Prokura von Handlungsvollmacht?', 'Prokura reicht weit und wird ins Firmenbuch eingetragen. Handlungsvollmacht gilt für übliche Geschäfte im Aufgabenbereich und steht nicht im Firmenbuch.'],
-    ['Darf eine Prokuristin allein ein Unternehmensgrundstück verkaufen?', 'Nur mit besonderer Ermächtigung und wenn sie allein unterschreiben darf.']
+    ['Reicht die Prokura allein, um ein Grundstück des Unternehmens zu verkaufen?', 'Nur mit besonderer Ermächtigung und wenn sie allein unterschreiben darf.']
   ],
   s16: [
     ['Was bedeutet solidarische Haftung bei der OG?', 'Der Gläubiger kann von einem einzigen Gesellschafter die ganze offene Summe verlangen.'],
@@ -220,12 +222,12 @@ const quizBank = {
     ['Welche Rechtsform hat ein Mindeststammkapital von 10.000 Euro, und wer haftet dort grundsätzlich?', 'Die GmbH. Grundsätzlich haftet die Gesellschaft mit ihrem Vermögen.']
   ],
   s20: [
-    ['Ein Kunde legt Geld auf ein Sparkonto. Ist das für die Bank ein Aktiv- oder Passivgeschäft?', 'Passivgeschäft. Die Bank schuldet dem Kunden das Geld.'],
+    ['Ein Kunde legt Geld auf ein Sparkonto. Ist das für die Bank ein Aktiv- oder Passivgeschäft? Begründe deine Antwort.', 'Passivgeschäft. Die Bank schuldet dem Kunden das Geld.'],
     ['Was unterscheidet Geldmarkt und Kapitalmarkt?', 'Geldmarkt – kurzfristige Finanzierung. Kapitalmarkt – mittel- und langfristige Finanzierung, etwa durch Aktien oder Anleihen.']
   ],
   s21: [
     ['Was ist der Unterschied zwischen Kreditfähigkeit und Kreditwürdigkeit?', 'Kreditfähigkeit – Darf ich den Vertrag abschließen? Kreditwürdigkeit – Kann und will ich den Kredit zurückzahlen?'],
-    ['Der Referenzzins beträgt 3 Prozent und die Marge 1,5 Prozentpunkte. Wie hoch ist der variable Sollzins?', '3 % Referenzzins plus 1,5 Prozentpunkte Marge ergeben 4,5 % Sollzins.']
+    ['Was ist der Unterschied zwischen einem Fixzins und einem variablen Zinssatz?', 'Ein Fixzins bleibt gleich. Der variable Zinssatz kann sich ändern.']
   ],
   s22: [
     ['Welche drei Ziele gehören zum magischen Dreieck der Geldanlage?', 'Sicherheit, Rentabilität und Liquidität (Verfügbarkeit).'],
@@ -233,56 +235,58 @@ const quizBank = {
   ],
   s23: [
     ['Worin unterscheidet sich eine Anleihe von einer Aktie?', 'Mit einer Anleihe verleihst du Geld und bist Gläubiger. Mit einer Aktie bist du Miteigentümer einer AG.'],
-    ['Eine Anleihe hat einen Nennwert von 1.000 Euro und einen jährlichen Kupon von 4 Prozent. Wie viel Zinsen bekommst du pro Jahr?', '1.000 € × 4 % = 40 € Zinsen pro Jahr vor Kosten und Steuern, sofern der Herausgeber zahlt.'],
+    ['Was bedeutet Kupon bei einer Anleihe?', 'Der Kupon ist der vereinbarte Zinssatz einer Anleihe.'],
     ['Warum kann ein Aktienfonds das Risiko gegenüber einer einzelnen Aktie streuen?', 'Ein Fonds verteilt das Geld auf viele Aktien. Der Verlust bei einer Aktie trifft dadurch nur einen Teil der Anlage.']
   ]
 }
 const quizCriteria = {
   s3: [
-    [[/allgemein\w* burgerlich\w* gesetzbuch/, 'ABGB heißt Allgemeines Bürgerliches Gesetzbuch.'], [/vertrag|gewahrleistung|mangel/, 'Es enthält allgemeine Regeln zu Verträgen, etwa zum Vertragsabschluss und zu Mängeln.']],
-    [[/\bb2b\b|unternehmen.*unternehmen/, 'Das Hotel kauft für seinen Betrieb. Das ist B2B.'], [/fagg.{0,30}(?:nicht|kein)|(?:kein|nicht).{0,30}fagg/, 'Für B2B gilt das FAGG nicht.']],
-    [[/liefer|ubergab|ubergeben/, 'Der Verkäufer liefert die Ware und sorgt dafür, dass sie dem Käufer gehört.'], [/bezahl|kaufpreis|zahlt/, 'Der Käufer nimmt die Ware an und bezahlt den Kaufpreis.']]
+    [[/^(?=.*\ballgemein\w*)(?=.*\bburgerlich\w*)(?=.*\bgesetzbuch\b)/, 'ABGB heißt Allgemeines Bürgerliches Gesetzbuch.'], [/vertrag|gewahrleistung|mangel/, 'Es enthält allgemeine Regeln zu Verträgen, etwa zum Vertragsabschluss und zu Mängeln.']],
+    [[/\bb2b\b|unternehmen.*unternehmen/, 'Das Hotel kauft für seinen Betrieb. Das ist B2B.'], [/fagg.{0,30}(?:nicht|kein)|(?:kein|nicht).{0,30}fagg|\bnein\b/, 'Für B2B gilt das FAGG nicht.']],
+    [[/liefer|ubergab|ubergeben|gibt|ubergibt|aushandig|schick|bring/, 'Der Verkäufer liefert die Ware und sorgt dafür, dass sie dem Käufer gehört.'], [/zahl|kaufpreis|geld geben/, 'Der Käufer nimmt die Ware an und bezahlt den Kaufpreis.']]
   ],
   s4: [
-    [[/angebot/, 'Es muss ein Angebot geben.'], [/annahm|annehm|zustimm/, 'Die andere Seite muss das Angebot rechtzeitig und unverändert annehmen.']],
-    [[/unverbind|anpreis|\bnein\b/, 'Die Werbung ist üblicherweise eine unverbindliche Anpreisung.'], [/angebot.*annahm|angebot.*annehm/, 'Erst Angebot und rechtzeitige, passende Annahme ergeben einen Vertrag.']]
+    [[/angebot|antrag|offert/, 'Es muss ein Angebot geben.'], [/annahm|annehm|zustimm|nimmt.{0,30}an\b|einverstand|bestatig|zusage|sagt ja|akzeptier/, 'Die andere Seite muss rechtzeitig zu denselben Bedingungen zustimmen.']],
+    [[/unverbind|anpreis|\bnein\b/, 'Die Werbung ist üblicherweise eine unverbindliche Anpreisung.'], [/(?:angebot|antrag|offert).*(?:annahm|annehm|zustimm|akzeptier|zusage)/, 'Erst Angebot und rechtzeitige Annahme zu den gleichen Bedingungen ergeben einen Vertrag.']]
   ],
   s5: [
-    [[/\b300\b/, '20 mal 15 Euro sind 300 Euro.']],
-    [[/rabatt|mengen|nachlass/, 'Rabatt gibt es zum Beispiel wegen einer großen Bestellmenge.'], [/fruh|frist|schnell|rechtzeitig/, 'Skonto gibt es für die Zahlung innerhalb der vereinbarten Frist.']]
+    [[/^(?!.*(?:beliebig|unbegrenzt|jede abweichung|unublich)).*(?:vereinbart|ublich|abgemacht|ausgemacht|festgelegt|abgesprochen)/, 'Die Abweichung muss vereinbart oder üblich sein.']],
   ],
   s6: [
     [[/nein|zu spat|vor.{0,25}abschluss|vor.{0,25}vertrag/, 'Der erste Hinweis auf der Rechnung kommt grundsätzlich zu spät. AGB müssen beim Abschluss wirksam vereinbart und vorher zugänglich sein.']],
-    [[/verkaufer|handler|restaurant.{0,20}nicht/, 'Beim Eigentumsvorbehalt gehört der Kühlschrank bis zur vollständigen Bezahlung dem Verkäufer.']]
+    [[/^(?!.*(?:nicht dem verkaufer|verkaufer nicht)).*(?:verkaufer|handler|lieferant|verkaufenden|restaurant.{0,20}nicht)/, 'Beim Eigentumsvorbehalt gehört der Kühlschrank bis zur vollständigen Bezahlung dem Verkäufer.']]
   ],
   s7: [
-    [[/hochzeit|anlass|zweck|termin/, 'Der Termin ist wesentlich, weil die Torte für die Hochzeit gebraucht wird. Eine spätere Lieferung erfüllt den Zweck nicht mehr.']],
+    [[/hochzeit|anlass|zweck|termin|zu spat|p[uü]nktlich|nutzlos|datum/, 'Der Termin ist wesentlich, weil die Torte für die Hochzeit gebraucht wird. Eine spätere Lieferung erfüllt den Zweck nicht mehr.']],
     [[/bestell|vertrag/, 'Lies zuerst Bestellung oder Vertrag.'], [/lieferschein|lieferung/, 'Vergleiche die tatsächliche Lieferung und den Lieferschein.'], [/rechnung/, 'Prüfe die Rechnung auf Abweichungen bei Menge, Ware und Preis.']]
   ],
   s8: [
-    [[/sachlich|mengenfehler|falsch.{0,12}menge/, 'Die falsche Menge ist ein sachlicher Fehler.'], [/position|rechnungsnummer|istwert|sollwert/, 'Kennzeichne Rechnungsnummer, Position, Istwert 12 Stück und Sollwert 10 Stück. Bitte den Aussteller um Berichtigung.']],
-    [[/verbesser|reparatur|reparier/, 'Zuerst kommt Verbesserung, etwa eine Reparatur, infrage.'], [/austausch|ersatzliefer/, 'Der andere primäre Behelf ist der Austausch.']],
-    [[/liefer.{0,30}(?:spat|nicht|fallig)|verkaufer.{0,25}liefer/, 'Lieferverzug bedeutet, dass der Verkäufer nicht wie fällig liefert.'], [/nimm.{0,35}nicht|annahme.{0,35}(?:verweiger|nicht)|nicht.{0,12}annimmt/, 'Annahmeverzug bedeutet, dass der Käufer eine ordnungsgemäße Lieferung nicht annimmt.'], [/zahl.{0,30}(?:spat|nicht|frist)|nicht.{0,15}zahl/, 'Zahlungsverzug bedeutet, dass der Käufer nicht fristgerecht zahlt.']]
+    [[/sachlich|mengenfehler|falsch.{0,12}menge/, 'Die falsche Menge ist ein sachlicher Fehler.'], [/position|rechnungsnummer|istwert|sollwert|markier|anstreichen|einkreis|vermerk|kennzeich/, 'Kennzeichne Rechnungsnummer, Position, Istwert 12 Stück und Sollwert 10 Stück. Bitte den Verkäufer um eine korrigierte Rechnung.']],
+    [[/verbesser|repar|instand|richten|beheb|fixen/, 'Du kannst die Maschine reparieren lassen. Das nennt man Verbesserung.'], [/tausch|ersatzliefer|ersatzgerat|ersatzmaschine|\bersatz\b|ersetzen|ersetzt|neue.{0,10}(?:maschine|ware|gerat)|neu liefer|neue bekommen/, 'Du kannst auch einen Austausch verlangen. Dann bekommst du eine fehlerfreie Maschine.']],
+    [[/liefer.{0,30}(?:spat|nicht|fallig)|verkaufer.{0,25}liefer/, 'Beim Lieferverzug liefert der Verkäufer zu spät.'], [/nimm.{0,35}nicht|annahme.{0,35}(?:verweiger|nicht)|nicht.{0,12}annimmt/, 'Annahmeverzug bedeutet, dass der Käufer eine ordnungsgemäße Lieferung nicht annimmt.'], [/zahl.{0,30}(?:spat|nicht|frist)|nicht.{0,15}zahl/, 'Zahlungsverzug bedeutet, dass der Käufer nicht fristgerecht zahlt.']]
+  ],
+  s9: [
+    [[/mengen|nachlass|gunstig|billig|senkt|preisredu|vergunstig|preis.{0,9}runter/, 'Rabatt gibt es zum Beispiel wegen einer großen Bestellmenge.'], [/fruh|frist|schnell|rechtzeitig|rasch|sofort|gleich zahl|zeitnah/, 'Skonto gibt es für die Zahlung innerhalb der vereinbarten Frist.']]
   ],
   s10: [
-    [[/zahlungspflicht|kostenpflicht|bezahlen|zahlung hinweis/, 'Der Button muss klar zeigen, dass die Bestellung eine Zahlungspflicht auslöst.']],
-    [[/angekommen|eingang|erhalten|eingegangen/, 'Die Empfangsbestätigung bestätigt, dass die Bestellung angekommen ist.'], [/zustimm|annahm|annehm|vertrag.{0,20}zustande/, 'Mit der Annahme stimmt der Verkäufer dem Angebot zu. Eine Nachricht kann beides enthalten.']]
+    [[/zahlungspflicht|kostenpflicht|zahl(?:en|t)|zahlung hinweis|geld kostet|kosten entstehen/, 'Der Button muss klar zeigen, dass die Bestellung eine Zahlungspflicht auslöst.']],
+    [[/angekommen|eingang|erhalten|eingegangen/, 'Die Empfangsbestätigung bestätigt, dass die Bestellung angekommen ist.'], [/zustimm|annahm|annehm|nimmt|akzeptier|zusage|vertrag.{0,20}zustande/, '„Wir nehmen deine Bestellung an“ heißt, dass der Verkäufer dem Kauf zustimmt.']]
   ],
   s11: [
-    [[/\b14\b|vierzehn|zwei wochen/, 'Die Frist beträgt in der Regel 14 Tage.'], [/erhalt|liefer|ankomm|bekomm/, 'Beim Warenkauf beginnt die Frist grundsätzlich mit Erhalt der Ware.']],
-    [[/personalisier|sonderanfertig|massanfertig|name|bestick/, 'Für die eindeutig personalisierte Ware greift grundsätzlich eine Ausnahme vom Rücktrittsrecht.']]
+    [[/\b14\b|vierzehn|zwei wochen/, 'Die Frist beträgt in der Regel 14 Tage.'], [/erhalt|liefer|ankomm|bekomm|ubergabe|angekommen|erhalten|paket da|ware da/, 'Beim Warenkauf beginnt die Frist grundsätzlich mit Erhalt der Ware.']],
+    [[/personalisier|sonderanfertig|massanfertig|name|bestick|individuell|angefertigt|eigens|sonderwunsch/, 'Für die eindeutig personalisierte Ware greift grundsätzlich eine Ausnahme vom Rücktrittsrecht.']]
   ],
   s14: [
-    [[/organisation|wirtschaftlich|betrieb/, 'Das Unternehmen ist die wirtschaftliche Organisation.'], [/name|firmenbuch/, 'Die Firma ist der im Firmenbuch eingetragene Name des Unternehmers.']],
+    [[/organisation|wirtschaftlich|betrieb|geschaft|laden|hotel/, 'Das Unternehmen ist die wirtschaftliche Organisation.'], [/name|firmenbuch/, 'Die Firma ist der im Firmenbuch eingetragene Name des Unternehmers.']],
     [[/register|firma|sitz|vertretung/, 'Im Hauptbuch stehen Registerdaten wie Firma, Sitz und Vertretungsbefugte.'], [/dokument|vertrag|urkunde/, 'Die Urkundensammlung enthält die Dokumente zu den Einträgen, etwa Gesellschaftsverträge.']]
   ],
   s15: [
-    [[/weitreich|umfangreich|weiter|mehr|firmenbuch/, 'Prokura ist weitreichend und wird im Firmenbuch eingetragen.'], [/gewohnlich|aufgabenbereich|eingeschrank|alltag/, 'Die Handlungsvollmacht umfasst gewöhnliche Geschäfte im jeweiligen Aufgabenbereich und wird nicht eingetragen.']],
-    [[/besonder|extra|ermachtig|\bnein\b/, 'Für den Grundstücksverkauf braucht die Prokuristin eine besondere Ermächtigung.']]
+    [[/weitreich|umfangreich|weiter|mehr|firmenbuch/, 'Prokura ist weitreichend und wird im Firmenbuch eingetragen.'], [/gewohnlich|aufgabenbereich|eingeschrank|alltag|ublich|weniger|begrenzt|bestimmte|nur fur|normal/, 'Die Handlungsvollmacht umfasst gewöhnliche Geschäfte im jeweiligen Aufgabenbereich und wird nicht eingetragen.']],
+    [[/besonder|extra|ermachtig|erlaubnis|zustimm|genehmig|\bnein\b/, 'Für den Grundstücksverkauf braucht die Prokuristin eine besondere Ermächtigung.']]
   ],
   s16: [
-    [[/ganz|gesamt|voll|alles/, 'Der Gläubiger kann die ganze offene Summe von einem einzigen haftenden Gesellschafter verlangen.']],
-    [[/unbeschrank|vollhaft|privatvermogen/, 'Der Komplementär haftet persönlich und unbeschränkt.'], [/haftsumme|einlage|\bbeschrank|begrenzt/, 'Der Kommanditist haftet grundsätzlich bis zur Haftsumme, soweit seine Einlage sie noch nicht deckt.']],
+    [[/ganz|gesamt|voll|alles|komplett|alle schulden/, 'Der Gläubiger kann die ganze offene Summe von einem einzigen haftenden Gesellschafter verlangen.']],
+    [[/unbeschrank|vollhaft|privat|unbegrenzt|voll haft|haftet voll/, 'Der Komplementär haftet persönlich und unbeschränkt.'], [/haftsumme|einlage|\bbeschrank|begrenzt/, 'Der Kommanditist haftet grundsätzlich bis zur Haftsumme, soweit seine Einlage sie noch nicht deckt.']],
     [[/vorstand/, 'Der Vorstand leitet und vertritt die AG.'], [/aufsichtsrat/, 'Der Aufsichtsrat bestellt und überwacht den Vorstand.']]
   ],
   s17: [
@@ -293,17 +297,17 @@ const quizCriteria = {
     [[/kurz/, 'Der Geldmarkt dient vor allem der kurzfristigen Geldanlage und Finanzierung.'], [/lang|mittel/, 'Der Kapitalmarkt dient der mittel- und langfristigen Finanzierung.']]
   ],
   s21: [
-    [[/rechtlich|gesetz|darf|geschaftsfahig/, 'Kreditfähigkeit heißt, dass jemand rechtlich einen Kreditvertrag abschließen kann.'], [/zuruckzahl|bonitat|ruckzahl/, 'Kreditwürdigkeit heißt, dass jemand voraussichtlich zurückzahlen kann und will.']],
-    [[/\b4[,.]5\b|viereinhalb|vier komma funf/, '3 Prozent plus 1,5 Prozentpunkte ergeben 4,5 Prozent Sollzins.']]
+    [[/rechtlich|gesetz|darf|geschaftsfahig/, 'Kreditfähigkeit heißt, dass jemand rechtlich einen Kreditvertrag abschließen kann.'], [/zuruckzahl|bonitat|ruckzahl|zahlen kann|kann.{0,30}zahl|tilg|leist/, 'Kreditwürdigkeit heißt, dass jemand voraussichtlich zurückzahlen kann und will.']],
+    [[/gleich|fest|unverandert|konstant/, 'Der Fixzins bleibt für die vereinbarte Zeit gleich.'], [/ander|schwank|steigen|sinken|anpass|wechsel/, 'Der variable Zinssatz kann sich ändern.']]
   ],
   s22: [
-    [[/sicher/, 'Sicherheit heißt, dass das eingesetzte Kapital möglichst erhalten bleibt.'], [/rendite|rentabil|ertrag/, 'Rentabilität beschreibt den möglichen Ertrag.'], [/liquid|verfugbarkeit|verfugbar/, 'Verfügbarkeit beschreibt, wie schnell du wieder an dein Geld kommst.']],
-    [[/gebund|laufzeit|bindung/, 'Festgeld ist für eine vereinbarte Laufzeit gebunden.'], [/taglich|jederzeit|sofort/, 'Giroguthaben kannst du grundsätzlich täglich für Zahlungen nutzen.']]
+    [[/sicher/, 'Sicherheit heißt, dass das eingesetzte Kapital möglichst erhalten bleibt.'], [/rendite|rentabil|ertrag|gewinn|profit/, 'Rentabilität beschreibt den möglichen Ertrag.'], [/liquid|verfug|zugriff|ans geld|an mein geld/, 'Verfügbarkeit beschreibt, wie schnell du wieder an dein Geld kommst.']],
+    [[/gebund|laufzeit|bindung|fixe zeit|gesperrt/, 'Festgeld ist für eine vereinbarte Laufzeit gebunden.'], [/taglich|jederzeit|sofort/, 'Giroguthaben kannst du grundsätzlich täglich für Zahlungen nutzen.']]
   ],
   s23: [
-    [[/glaubiger|forderung|leih|fremdkapital/, 'Mit einer Anleihe leihst du dem Emittenten Geld. Du bist Gläubiger.'], [/beteilig|miteigent|eigenkapital|anteil/, 'Mit einer Aktie beteiligst du dich am Unternehmen.']],
-    [[/\b40\b|vierzig/, '1.000 Euro mal 4 Prozent ergeben 40 Euro Zinsen pro Jahr vor Kosten und Steuern.']],
-    [[/mehrere|verschieden|viel|verteil|diversif/, 'Ein Aktienfonds kann viele verschiedene Aktien halten. Ein Kursverlust bei einer einzelnen Aktie betrifft dann nur einen Teil des Fonds.']]
+    [[/glaubiger|forderung|leih|fremdkapital/, 'Mit einer Anleihe leihst du dem Emittenten Geld. Du bist Gläubiger.'], [/beteilig|eigent|eigenkapital|anteil|teilhaber|gehort/, 'Mit einer Aktie beteiligst du dich am Unternehmen.']],
+    [[/zins|verzins/, 'Der Kupon ist der vereinbarte Zinssatz der Anleihe.']],
+    [[/mehrere|verschieden|viel|verteil|diversif|streu|unterschiedlich/, 'Ein Aktienfonds kann viele verschiedene Aktien halten. Ein Kursverlust bei einer einzelnen Aktie betrifft dann nur einen Teil des Fonds.']]
   ]
 }
 const quiz = $('quiz');
@@ -315,7 +319,20 @@ const quizEntries = base.flatMap(section =>
   (quizBank[section.id] || []).map(([question],i) =>
     ({section, question, criteria:quizCriteria[section.id][i]})));
 let quizQueue = [], currentQuestion, previousQuestion;
-let quizHistory=[], quizPosition=-1;
+let quizHistory=[], quizPosition=-1, pendingQuiz=new Set();
+function scheduleReview(entry,needed){
+  if(needed){
+    pendingQuiz.add(entry);
+    quizReview.add(reviewKey(entry));
+  }else{
+    pendingQuiz.delete(entry);
+    quizReview.delete(reviewKey(entry));
+  }
+  saveQuizReview();
+}
+function retryList(){
+  return [...pendingQuiz].filter(e=>quizReview.has(reviewKey(e)));
+}
 const reviewKey=entry=>entry.section.id+' '+entry.question;
 const reviewStorage='bvw-quiz-review-v1';
 let quizReview=new Set();
@@ -328,7 +345,10 @@ function syncQuizReview(){
   $('quiz-repeat').textContent='Nochmal üben ('+count+')';
   $('quiz-repeat').disabled=count===0;
   quizTopic.querySelector('[value=review]').disabled=!count&&quizTopic.value!=='review';
-  $('quiz-mark').disabled=!!currentQuestion&&quizReview.has(reviewKey(currentQuestion));
+  $('quiz-mark').disabled=false;
+  $('quiz-mark').title='Die Frage kommt am Ende der Runde wieder, bis du sie richtig beantwortest.';
+  $('quiz-known').disabled=!!currentQuestion&&quizReview.has(reviewKey(currentQuestion));
+  $('quiz-known').title=$('quiz-known').disabled?'Prüfe deine Antwort, um die Frage abzuschließen.':'';
 }
 function saveQuizReview(){
   try {localStorage.setItem(reviewStorage,JSON.stringify([...quizReview]));}
@@ -342,7 +362,7 @@ quizTopic.add(new Option('Gemerkte Fragen', 'review'));
 quizTopic.add(new Option('Gezielt wiederholen', 'weak'));
 const formats=document.createElement('optgroup');
 formats.label='Nach Aufgabenart';
-for(const [id,label] of Object.entries({free:'Freitext',calc:'Rechnen',assign:'Zuordnen',select:'Auswahl und Richtig/Falsch'})) formats.append(new Option(label,id));
+for(const [id,label] of Object.entries({free:'Freitext',assign:'Zuordnen',select:'Auswahl und Richtig/Falsch'})) formats.append(new Option(label,id));
 quizTopic.append(formats);
 for (const n of parts) {
   const group = document.createElement('optgroup');
@@ -362,7 +382,7 @@ function saveQuizAnswer(){
 function focusAnswer(){
   const target=quizResponse.hidden?$('answer-options').querySelector('input,select'):quizResponse;
   if(!target)return;
-  if(!quizResponse.hidden||currentQuestion.type==='number')target.focus({preventScroll:true});
+  if(!quizResponse.hidden)target.focus({preventScroll:true});
   if(quiz.open)$('quiz-chapter').scrollIntoView({block:'nearest'});
 }
 function showQuizQuestion(){
@@ -374,7 +394,8 @@ function showQuizQuestion(){
   updateQuizProgress();animateQuestion();
   if(quiz.open)quiz.scrollTop=0;
   quizResponse.value=page.response;
-  $('quiz-status').textContent='';
+  $('quiz-next').textContent=page.ended&&quizPosition===quizHistory.length-1?'Neue Runde':'Nächste Frage →';
+  $('quiz-status').textContent=page.retry?'Wiederholung · Eine richtige Antwort entfernt die Frage aus der Merkliste.':'';
   quizSolution.hidden=true;
   $('quiz-answer').textContent='';
   if(page.feedbackVisible&&page.response.trim())renderQuizFeedback(page.response);
@@ -389,7 +410,20 @@ function nextQuizQuestion() {
     return;
   }
   const freshRound=!quizQueue.length;
-  if (freshRound) {
+  const retry=freshRound&&quizHistory.length?retryList():[];
+  if(retry.length){
+    quizQueue=shuffle([...retry]);
+    if(quizQueue.length>1&&quizQueue.at(-1)===previousQuestion)
+      [quizQueue[0],quizQueue[quizQueue.length-1]]=[quizQueue.at(-1),quizQueue[0]];
+  }
+  if(!quizQueue.length&&quizHistory.length&&!sprintEnd&&!quizHistory.at(-1).ended){
+    quizHistory.at(-1).ended=true;
+    showRoundSummary();
+    $('quiz-status').textContent='Runde beendet. Keine gemerkten oder falsch beantworteten Fragen aus dieser Runde mehr offen.';
+    $('quiz-next').textContent='Neue Runde';
+    return;
+  }
+  if (!quizQueue.length) {
     const choice = quizTopic.value;
     quizQueue=createQueue(choice);
     if(!quizQueue.length){
@@ -403,6 +437,8 @@ function nextQuizQuestion() {
   }
   previousQuestion=quizQueue.pop();
   const page=buildPage(previousQuestion);
+  page.retry=freshRound?!!retry.length:!!quizHistory.at(-1)?.retry;
+  if(quizReview.has(reviewKey(page.entry)))pendingQuiz.add(page.entry);
   page.roundStart=freshRound?quizHistory.length:(quizHistory.at(-1)?.roundStart??0);
   quizHistory.push(page);
   quizPosition++;
@@ -419,31 +455,31 @@ function switchTopic(fresh=false){
   const next=quizTopic.value;
   if(!fresh&&sprintEnd){
     saveQuizAnswer();
-    roundTopics.set(currentTopic,{queue:quizQueue,history:quizHistory,position:quizPosition,previous:previousQuestion});
+    roundTopics.set(currentTopic,{queue:quizQueue,history:quizHistory,position:quizPosition,previous:previousQuestion,pending:pendingQuiz});
     const old=roundTopics.get(next);
     if(old&&old.position>=0&&!['review','weak'].includes(next)){
       currentTopic=next;
-      quizQueue=old.queue;quizHistory=old.history;quizPosition=old.position;previousQuestion=old.previous;
+      quizQueue=old.queue;quizHistory=old.history;quizPosition=old.position;previousQuestion=old.previous;pendingQuiz=old.pending;
       showQuizQuestion();
       return;
     }
   }
   currentTopic=next;
+  pendingQuiz=new Set();
   quizQueue=[];quizHistory=[];quizPosition=-1;
   nextQuizQuestion();
 }
 quizTopic.onchange=()=>switchTopic();
 $('quiz-repeat').onclick=()=>{quizTopic.value='review';quizTopic.onchange()};
 $('quiz-mark').onclick=()=>{
-  quizReview.add(reviewKey(currentQuestion));
-  $('quiz-status').textContent='Für später gemerkt.';
-  saveQuizReview();
+  quizHistory[quizPosition].ended=false;
+  scheduleReview(currentQuestion,true);
+  nextQuizQuestion();
+  focusAnswer();
+  $('quiz-status').textContent=quizHistory[quizPosition].retry?'Wiederholung · Diese Frage bleibt, bis du sie richtig beantwortest.':'Gemerkt. Die Frage kommt am Ende der Runde wieder.';
 };
 $('quiz-known').onclick=()=>{
-  const removed=reviewKey(currentQuestion);
-  quizReview.delete(removed);
-  if(quizTopic.value==='review')quizQueue=quizQueue.filter(entry=>reviewKey(entry)!==removed);
-  saveQuizReview();
+  if(quizReview.has(reviewKey(currentQuestion)))return;
   nextQuizQuestion();
 };
 syncQuizReview();
@@ -576,7 +612,11 @@ const askEntries=base.flatMap(section=>{
     }]:[]),
     ...(quizBank[section.id]||[]).map(([label,body])=>({label,body,id:section.id,weight:3})),
     ...(section.additions||[]).map(({title:label,text:body},i)=>({label,body,id:section.id+'ba'+i,weight:2})),
-    ...section.blocks.flatMap(({text:body},i)=>body?[{label:section.title,body,id:section.id+'b'+i,weight:1}]:[])
+    ...section.blocks.flatMap(({heading,table,text},i)=>{
+      const id=section.id+'b'+i;
+      if(table)return table.slice(1).map(([label,...cells],j)=>({label,body:label+' – '+cells.join(' '),id:id+'r'+(j+1)+'c0',weight:1}));
+      return text?[{label:heading||section.title,body:text,id,weight:1}]:[];
+    })
   ];
   return entries.map(entry=>({...entry,section,
     sentences:askSentences(entry.body),
@@ -709,8 +749,8 @@ const examCases=[
     scenario:'Ein Hotel bestellt über einen Webshop 24 Saunatücher zu je 18 € netto für den Betrieb. Der Lieferant bestätigt Bestellung und Termin. Der Lieferschein LS-18 und die Lieferung weisen 24 Stück aus. Auf der Rechnung RE-91 stehen in Position 2 dagegen 27 Stück zu je 18 € netto. Umsatzsteuer bleibt für diese Aufgabe außer Betracht.',
     tasks:[
       {question:'Erkläre, durch welche zwei Erklärungen der Vertrag zustande kommt und ob das FAGG gilt.', solution:'Die Bestellung ist hier das Angebot, die Auftragsbestätigung die Annahme. Das Hotel kauft für den Betrieb. Es ist B2B und das FAGG gilt nicht.'},
-      {question:'Wie hoch ist der richtige Nettobetrag für die Tücher? Gib nur den Betrag in Euro ein.', number:432, solution:'24 × 18 € ergeben 432 € netto.'},
-      {question:'Schreibe einen Prüfvermerk mit Rechnungsnummer, Position, Istwert, Sollwert und gewünschter Abhilfe. Ordne den Fehler ein.', solution:'RE-91, Pos. 2 beanstandet. Ist: 27 Stück zu je 18 €, insgesamt 486 € netto. Soll: 24 Stück, insgesamt 432 € netto laut Bestellung und LS-18. Differenz: 54 € netto. Berichtigung angefordert. Es ist ein sachlicher Fehler, weil die verrechnete Menge falsch ist.'},
+      {question:'Welche Unterlagen vergleichst du mit der Lieferung, um den Fehler zu entdecken?', solution:'Vergleiche Bestellung, Lieferschein und Rechnung mit den tatsächlich gelieferten Tüchern.'},
+      {question:'Schreibe einen Prüfvermerk mit Rechnungsnummer, Position, Istwert, Sollwert und einer Bitte um Korrektur. Ordne den Fehler ein.', solution:'RE-91, Pos. 2 beanstandet. Auf der Rechnung stehen 27 Stück. Laut Bestellung und LS-18 sind 24 Stück richtig. Bitte schicken Sie eine korrigierte Rechnung. Es ist ein sachlicher Fehler, weil die verrechnete Menge falsch ist.'},
       {question:'Eine Privatperson bestellt im selben Shop ein normales Saunatuch für zu Hause. Was ändert sich beim Rücktritt?', solution:'Es ist ein B2C-Fernabsatzgeschäft. Bei diesem normalen Saunatuch gilt grundsätzlich die Rücktrittsfrist von 14 Tagen ab Erhalt, sofern keine Ausnahme greift.'}
     ]
   },
@@ -726,12 +766,12 @@ const examCases=[
   },
   {
     title:'Kreditinstitute und Geldanlage: Investition einer Pension',
-    scenario:'Eine Pension möchte einen neuen Frühstücksraum finanzieren. Eine Bank bietet einen Kredit mit variablem Sollzins an. Der Referenzzins beträgt 3 Prozent und der Aufschlag 1,5 Prozentpunkte. Einen getrennten Teil der Rücklage will die Pension jederzeit für Reparaturen verfügbar halten.',
+    scenario:'Eine Pension möchte einen neuen Frühstücksraum finanzieren. Eine Bank bietet einen Kredit mit variablem Sollzins an. Die Bank vereinbart einen Referenzzins und einen festen Aufschlag. Einen getrennten Teil der Rücklage will die Pension jederzeit für Reparaturen verfügbar halten.',
     tasks:[
-      {question:'Wie hoch ist der variable Sollzins? Gib nur die Zahl in Prozent ein.', number:4.5, solution:'3 Prozent plus 1,5 Prozentpunkte ergeben 4,5 Prozent Sollzins.'},
+      {question:'Warum kann sich der Sollzins der Pension während der Laufzeit ändern?', solution:'Der variable Sollzins richtet sich nach dem Referenzzins. Ändert sich dieser, kann sich auch der vereinbarte Sollzins ändern.'},
       {question:'Welche zwei Unterlagen kann die Bank für die Bonitätsprüfung verlangen? Welche Frage beantwortet die Prüfung?', solution:'Zum Beispiel Jahresabschlüsse und eine Liquiditäts- oder Finanzplanung. Die Bank prüft, ob der Betrieb den Kredit samt Zinsen voraussichtlich bezahlen kann und will.'},
       {question:'Welches Ziel des magischen Dreiecks ist für die Reparaturrücklage besonders wichtig? Warum ist lang gebundenes Festgeld dafür ungünstig?', solution:'Verfügbarkeit ist besonders wichtig. Für eine unerwartete Reparatur muss die Pension rasch an das Geld kommen. Festgeld ist bis zum vereinbarten Termin gebunden.'},
-      {question:'Eine Anleihe mit 2.000 € Nennwert zahlt einen jährlichen Kupon von 3 Prozent. Wie viele Euro Zinsen sind das pro Jahr? Gib nur den Betrag ein.', number:60, solution:'2.000 × 0,03 ergeben 60 € pro Jahr vor Steuern und Kosten, sofern der Emittent zahlt.'}
+      {question:'Die Pension überlegt, eine Unternehmensanleihe zu kaufen. Welche Rolle hätte sie und welches Risiko besteht?', solution:'Die Pension wäre Gläubigerin. Kann das Unternehmen nicht zahlen, kann die Pension Zinsen oder das verliehene Geld verlieren.'}
     ]
   }
 ];
@@ -759,9 +799,8 @@ function renderExam(){
       const label=document.createElement('label');
       label.htmlFor='exam-response-'+number;
       label.textContent=number+'. '+task.question;
-      const response=document.createElement(task.number===undefined?'textarea':'input');
+      const response=document.createElement('textarea');
       response.id=label.htmlFor;
-      if(task.number!==undefined){response.inputMode='decimal';response.className='field'}
       activeExamTasks.push({task,response});
       section.append(label,response);
     }

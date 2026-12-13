@@ -1,7 +1,7 @@
 // Ziel im Lernstoff, dann je Zeile Begriff und Varianten | Kurzantwort | Vertiefung.
 const bvwLexikon = `
 @s3b0
-Kaufvertrag/Kaufverträge|Der Verkäufer liefert die Ware und sorgt dafür, dass sie dem Käufer gehört. Der Käufer nimmt die Ware an und zahlt.|Bestellt ein Hotel 20 Badetücher und nimmt der Händler die Bestellung rechtzeitig und unverändert an, sind beide gebunden.
+Kaufvertrag/Kaufverträge|Der Verkäufer liefert die Ware und sorgt dafür, dass sie dem Käufer gehört. Der Käufer nimmt die Ware an und zahlt.|Bestellt ein Hotel 20 Badetücher und sagt der Händler rechtzeitig zu genau diesen Bedingungen zu, gilt der Vertrag.
 Vertragspartner/Vertragsparteien/Käufer und Verkäufer|Die Vertragspartner sind die Personen oder Unternehmen, die den Vertrag miteinander abschließen.|Beim Einkauf eines Hotels sind das etwa das Hotel als Käufer und die Wäscherei als Verkäuferin.
 Käufer/Pflichten des Käufers|Der Käufer muss die richtige, vertragsgemäß gelieferte Ware annehmen und den vereinbarten Preis rechtzeitig zahlen.|Kauft das Hotel auf Ziel, zahlt es bis zum vereinbarten späteren Termin.
 Verkäufer/Pflichten des Verkäufers|Der Verkäufer muss die vereinbarte Ware richtig und pünktlich liefern und dem Käufer das Eigentum übertragen.|Bei einem vereinbarten Eigentumsvorbehalt gehört die Ware dem Käufer erst nach vollständiger Zahlung.
@@ -14,12 +14,12 @@ KSchG/Konsumentenschutzgesetz/Konsumentenschutz/Verbraucherschutz|KSchG bedeutet
 FAGG/Fern- und Auswärtsgeschäfte-Gesetz|Das Fern- und Auswärtsgeschäfte-Gesetz schützt Verbraucher etwa beim Onlinekauf. Meist gilt ein 14-tägiges Rücktrittsrecht.|Das FAGG gilt für bestimmte B2C-Geschäfte im Fernabsatz oder außerhalb von Geschäftsräumen. Es gibt Ausnahmen, etwa bei Maßanfertigungen. Bei B2B und C2C gilt es nicht.
 VGG/Verbrauchergewährleistungsgesetz|Das Verbrauchergewährleistungsgesetz regelt die Gewährleistung bei vielen B2C-Käufen von Waren und digitalen Leistungen.|Hat dein privat gekaufter neuer Laptop schon bei Übergabe einen Defekt, kannst du vom Händler grundsätzlich zuerst Reparatur oder Austausch verlangen.
 @s3b4
-ECG/E-Commerce-Gesetz|Das E-Commerce-Gesetz regelt unter anderem die Informationspflichten von Onlineanbietern.|Ein Webshop muss den Anbieter erkennbar machen und erklären, wie man Eingabefehler vor der Bestellung berichtigt.
+ECG/E-Commerce-Gesetz|Das E-Commerce-Gesetz regelt unter anderem die Informationspflichten von Onlineanbietern.|Ein Webshop muss den Anbieter erkennbar machen und erklären, wie man Eingabefehler vor der Bestellung korrigiert.
 PHG/Produkthaftungsgesetz|PHG bedeutet Produkthaftungsgesetz. Es regelt die Haftung für bestimmte Schäden, die ein fehlerhaftes Produkt verursacht.|Verletzt ein defekter Wasserkocher jemanden, geht es um Produkthaftung. Für den kaputten Wasserkocher selbst prüfst du die Gewährleistung.
 @s3b6r1c0
 B2B/Business to Business/Unternehmergeschäft|B2B bedeutet Business to Business. Beide Seiten handeln für ihr Unternehmen.|Ein Hotel bestellt Bettwäsche für Gästezimmer bei einem Händler. Das FAGG gilt hier nicht.
 @s3b6r2c0
-B2C/Business to Consumer/Verbrauchergeschäft|B2C bedeutet Business to Consumer. Ein Unternehmen verkauft an einen Verbraucher, der privat kauft.|Die Rezeptionistin kauft beim selben Händler Bettwäsche für zu Hause. Bei einem erfassten Webshopkauf schützt sie auch das FAGG.
+B2C/Business to Consumer/Verbrauchergeschäft/Verbraucherkauf|B2C bedeutet Business to Consumer. Ein Unternehmen verkauft an einen Verbraucher, der privat kauft.|Die Rezeptionistin kauft beim selben Händler Bettwäsche für zu Hause. Bei einem erfassten Webshopkauf schützt sie auch das FAGG.
 @s3b6r3c0
 C2C/Consumer to Consumer/Privatkauf|C2C bedeutet Consumer to Consumer. Eine Privatperson verkauft an eine andere Privatperson.|Du kaufst gebrauchte Ski von einer Privatperson über eine Plattform. Das FAGG gibt dir dafür kein Rücktrittsrecht.
 @s3b5
@@ -33,24 +33,32 @@ Abschlussfreiheit|Du kannst grundsätzlich wählen, ob du einen Vertrag abschlie
 Inhaltsfreiheit|Die Parteien dürfen die Bedingungen eines Vertrags innerhalb der gesetzlichen Grenzen selbst festlegen.|Sie können etwa Liefertermin und Preis aushandeln.
 @s3ba1
 VKrG/Verbraucherkreditgesetz|Das Verbraucherkreditgesetz schützt Verbraucher bei bestimmten Kreditverträgen. Die Abkürzung lautet VKrG.|Die Bank muss unter anderem über Kreditkosten und effektiven Jahreszins informieren, damit du Angebote vergleichen kannst.
-@s4b0
+@s4b5r1c0
 Anpreisung/Werbung|Eine Anpreisung macht auf ein Produkt aufmerksam und lädt meist erst dazu ein, ein Angebot zu machen.|Ein Fahrrad im Werbeprospekt um 500 € ist normalerweise noch kein verbindliches Angebot an jeden Leser.
+@s4b5r2c0
 Anfrage|Mit einer Anfrage bittet ein Interessent um Informationen. Er verpflichtet sich damit noch nicht zum Kauf.|„Können Sie uns 30 Handtücher liefern und wie viel kostet das?“ ist eine Anfrage.
-Angebot/verbindliches Angebot/Offert/Antrag|Ein Angebot ist ein Vertragsvorschlag. Ist es verbindlich, reicht ein rechtzeitiges, unverändertes Ja für den Vertrag.|Der Anbieter muss sich binden wollen. Ware, Menge und Preis müssen feststehen oder bestimmbar sein und das Angebot muss den Empfänger erreichen.
-Bindungswille|Der Anbieter will sich rechtlich festlegen, sobald der Empfänger das Angebot passend und rechtzeitig annimmt.|Bei einer bloßen Werbung fehlt dieser Wille häufig.
-Annahme/Vertragsannahme|Annahme bedeutet, dass die andere Seite einem Angebot rechtzeitig und ohne Änderungen zustimmt.|„Ja, aber um 450 € statt 500 €“ ist ein neuer Vorschlag. Die ursprüngliche Vereinbarung kommt dadurch noch nicht zustande.
-Bestellung|Mit der Bestellung erklärt der Käufer, welche Ware er zu welchen Bedingungen kaufen will.|Nimmt er damit ein verbindliches Angebot unverändert und rechtzeitig an, entsteht der Vertrag. Sonst kann die Bestellung selbst das Angebot sein.
-Zustandekommen eines Kaufvertrags/Vertragsabschluss/Vertragsschluss|Ein Kaufvertrag entsteht durch ein verbindliches Angebot und eine rechtzeitige, passende Annahme.|Angebot und Annahme müssen übereinstimmen. Auch der Käufer kann das Angebot machen, etwa mit einer Onlinebestellung.
+@s4b0
+Angebot/verbindliches Angebot/Offert/Antrag|Der Verkäufer sagt dir, welche Ware er dir in welcher Menge zu welchem Preis verkaufen will.|Ist das Angebot verbindlich, reicht dein rechtzeitiges Ja zu diesen Bedingungen. Auch der Käufer kann das Angebot machen.
+@s4b7
+Bindungswille|Der Verkäufer will zu den genannten Bedingungen verkaufen, wenn du rechtzeitig zustimmst.|Er bietet dir ein Fahrrad um 500 € an. Nimmst du rechtzeitig an, kann er nicht einfach 550 € verlangen.
+@s4b0
+Annahme/Vertragsannahme/unveränderte Annahme|Du stimmst einem Angebot rechtzeitig zu, ohne Preis, Menge oder andere Bedingungen zu ändern.|„Ich nehme das Rad um 500 €“ passt zum Angebot über 500 €. „Ich zahle nur 450 €“ ist ein neues Angebot.
+@s4ba0
+Bestellung|Mit der Bestellung erklärt der Käufer, welche Ware er zu welchen Bedingungen kaufen will.|Bestellt der Käufer rechtzeitig zu genau den angebotenen Bedingungen, entsteht der Vertrag. Sonst kann die Bestellung selbst das Angebot sein.
+@s4b0
+Zustandekommen eines Kaufvertrags/Vertragsabschluss/Vertragsschluss|Ein Kaufvertrag entsteht durch zwei übereinstimmende Willenserklärungen. Einer macht das Angebot, der andere nimmt es rechtzeitig zu denselben Bedingungen an.|Angebot und Annahme müssen übereinstimmen. Auch der Käufer kann das Angebot machen, etwa mit einer Onlinebestellung.
 @s4b2
-Bindungsdauer/Bindungsfrist/Annahmefrist|Die Bindungsdauer ist die Zeit, in der das Angebot rechtzeitig angenommen werden kann.|Eine gesetzte Frist geht vor. Ohne Frist gilt im direkten Gespräch meist sofort, bei schriftlichen Angeboten eine angemessene Zeit zum Übermitteln, Überlegen und Antworten.
-Freibleibend/unverbindliches Angebot/Freizeichnungsklausel|Mit „freibleibend“ will sich der Anbieter noch nicht endgültig binden.|„Solange der Vorrat reicht“ schränkt die Zusage auf die verfügbare Menge ein. Prüfe immer den genauen Wortlaut.
+Bindungsdauer/Bindungsfrist/Annahmefrist|So lange muss sich der Anbieter an sein Angebot halten. „Gültig bis Freitag“ heißt, dass dein Ja spätestens am Freitag ankommen muss.|Ohne Frist sagst du im Gespräch oder am Telefon grundsätzlich gleich zu. Bei einer E-Mail bleibt eine angemessene Zeit zum Überlegen und Antworten.
+Freibleibend/unverbindliches Angebot/Freizeichnungsklausel|Der Verkäufer behält sich vor, ob er zu diesem Preis und zu diesen Bedingungen verkauft. Deine Bestellung allein reicht dann meist noch nicht.|Wirbt er mit „500 € freibleibend“, kannst du das Fahrrad bestellen. Der Verkäufer muss deiner Bestellung aber noch zustimmen.
+@s4b0
+Willenserklärung|Damit sagst oder zeigst du, was du verbindlich vereinbaren willst.|„Ich kaufe das Rad um 500 €“ kann eine Annahme sein, wenn dir genau dieses Angebot vorliegt.
+@s4b8
+Schlüssiges Handeln/konkludentes Handeln/stillschweigende Willenserklärung/eindeutiges Verhalten/schlüssig|Du zeigst mit dem, was du tust, dass du zustimmst. Du musst dafür nichts sagen.|Du legst ein Brot auf das Kassenband und bezahlst. Damit zeigst du, dass du es kaufen willst.
+Formfreiheit/Vertragsformen|Du kannst einen Kauf meist mündlich, schriftlich, elektronisch oder durch dein Handeln abschließen.|An der Kasse kannst du zum Beispiel einfach die Ware hinlegen und bezahlen. Für manche Verträge schreibt das Gesetz eine bestimmte Form vor.
 @s4b3
-Willenserklärung|Mit einer Willenserklärung zeigst du, dass du eine bestimmte rechtliche Wirkung willst.|„Ich kaufe das Rad um 500 €“ kann eine Annahme sein, wenn dir genau dieses Angebot vorliegt.
-Schlüssiges Handeln/konkludentes Handeln/stillschweigende Willenserklärung|Dein Verhalten zeigt eindeutig, was du vereinbaren willst, auch ohne ausdrückliche Worte.|Du legst Ware auf das Kassenband und zahlst den verlangten Preis. Bloßes Schweigen reicht grundsätzlich nicht.
-Formfreiheit/Vertragsformen|Ein Kaufvertrag kann grundsätzlich mündlich, schriftlich, elektronisch oder durch eindeutiges Verhalten entstehen.|Ein schriftlicher Vertrag erleichtert den Nachweis. Für bestimmte Geschäfte verlangt das Gesetz eine besondere Form.
 Gültigkeitsvoraussetzungen/Gültigkeit/Freiwilligkeit|Beide Seiten müssen geschäftsfähig sein und freiwillig zustimmen. Der Vertragsinhalt muss möglich und erlaubt sein.|Prüfe zuerst die Beteiligten, dann Angebot und Annahme und schließlich den Inhalt. Eine rechtswidrige Drohung kann die Erklärung anfechtbar machen.
 @s4b4
-Geschäftsfähigkeit/Minderjährige/Altersgrenzen|Wer geschäftsfähig ist, kann selbst wirksame Verträge schließen. Bei Kindern und Jugendlichen kommt es auf Alter und Geschäft an.|Unter 7 sind vor allem kleine, altersübliche Alltagskäufe nach Erfüllung wirksam. Ab 7 sind auch rein vorteilhafte Geschäfte möglich. Ab 14 darf man über eigenes Einkommen und frei überlassene Mittel verfügen, soweit der Lebensunterhalt gesichert bleibt. Ab 18 ist man grundsätzlich voll geschäftsfähig.
+Geschäftsfähigkeit/Minderjährige/Altersgrenzen|Geschäftsfähigkeit bedeutet, dass du selbst einen gültigen Vertrag abschließen kannst. Bei Kindern und Jugendlichen kommt es auf das Alter und den Kauf an.|Ein Kind darf etwa ein Eis kaufen und gleich bezahlen. Mit 14 darfst du eigenes Geld ausgeben, wenn genug für deinen Lebensunterhalt bleibt. Mit 18 bist du grundsätzlich voll geschäftsfähig.
 @s4ba0
 Allgemeine Anfrage|Du bittest um einen Überblick über das Angebot eines Verkäufers.|„Bitte schicken Sie uns Ihren Katalog mit Preisliste.“
 Konkrete Anfrage/bestimmte Anfrage|Du fragst nach den Bedingungen für eine bestimmte Ware und Menge.|„Was kosten 40 weiße Badetücher mit Lieferung bis Freitag?“
@@ -58,7 +66,7 @@ Verlangtes Angebot|Der Verkäufer bietet etwas an, weil ein Interessent vorher a
 Unverlangtes Angebot|Der Anbieter macht von sich aus ein Angebot, ohne vorherige Anfrage.|Ob es verbindlich ist, hängt vom Inhalt und Bindungswillen ab.
 @s5b0
 Gesetzliche Bestandteile/gesetzliche Bestandteile des Kaufvertrags|Käufer, Verkäufer, Art und Qualität der Ware, Menge und Preis müssen feststehen oder bestimmbar sein.|Beispiel – Das Hotel kauft beim Großhändler 20 kg Bio-Rindfleisch zu 15 € je kg. Zusätzlich kann man Lieferung und Zahlung regeln.
-Kaufgegenstand/Ware|Der Kaufgegenstand ist das, was verkauft wird.|Bei einer Bestellung über 20 kg Rindfleisch ist Rindfleisch die Ware und 20 kg die Menge.
+Kaufgegenstand/Ware/Warenart|Der Kaufgegenstand ist das, was verkauft wird.|Bei einer Bestellung über 20 kg Rindfleisch ist Rindfleisch die Ware und 20 kg die Menge.
 Qualität/Beschaffenheit/Muster/Probe|Die Qualität beschreibt die Eigenschaften der Ware. Man kann sie etwa mit einem Muster festlegen.|Das Hotel verlangt weiße Handtücher aus reiner Baumwolle, die dem vereinbarten Muster entsprechen.
 Menge/Quantität|Die Menge sagt, wie viel der Verkäufer liefern muss.|20 Stück, 5 Liter und 10 kg sind unterschiedliche Mengenangaben.
 Kaufpreis/Preis/Festpreis|Der Kaufpreis ist der Betrag, den der Käufer für die Ware schuldet. Ein Festpreis bleibt wie vereinbart gleich.|20 kg zu 15 € je kg ergeben 300 €. Ein variabler Preis braucht eine nachvollziehbare Berechnungsgrundlage.
@@ -67,11 +75,11 @@ Kaufmännische Bestandteile/Liefer- und Zahlungsbedingungen|Sie legen fest, wie 
 Lieferort|Der Lieferort ist der vereinbarte Ort, an dem der Verkäufer die Ware liefern muss.|Die Parteien vereinbaren die Warenannahme des Hotels als Lieferort.
 Lieferzeit/Liefertermin/Lieferfrist|Die Lieferzeit bestimmt, wann die Ware geliefert werden muss.|„Am 3. Mai“ ist ein Termin, „binnen zehn Tagen“ eine Frist.
 Zahlungsbedingungen/Zahlungsziel/Zahlungsfrist|Die Zahlungsbedingungen regeln, wann und wie gezahlt wird. Das Zahlungsziel gibt an, bis wann gezahlt werden muss.|„30 Tage netto ab Rechnungsdatum“ heißt, dass der volle Betrag innerhalb dieser Frist zu zahlen ist.
-@s5b2
+@s9b1
 Rabatt/Preisnachlass|Ein Rabatt senkt den vereinbarten Preis, etwa weil du viel bestellst.|10 % Mengenrabatt auf 1.000 € sind 100 €. Du zahlst vor weiteren Abzügen 900 €.
 Skonto/Skontofrist|Skonto ist ein Preisnachlass, den du bei Zahlung innerhalb einer bestimmten kurzen Frist abziehen darfst.|Bei 900 € Rechnungsbetrag und 2 % Skonto sparst du 18 €. Innerhalb der Skontofrist zahlst du 882 €.
 Netto/Nettopreis/Brutto/Bruttopreis|Bei Preisen bedeutet netto ohne Umsatzsteuer und brutto inklusive Umsatzsteuer. Bei „30 Tage netto“ bedeutet netto ohne Abzug.|100 € netto plus beispielsweise 20 € Umsatzsteuer ergeben 120 € brutto.
-@s5b3
+@s9b2
 Bezugskalkulation|Du ziehst vom Listeneinkaufspreis zuerst Rabatt und dann Skonto ab. Danach addierst du die Bezugskosten und erhältst den Einstandspreis.|1.000 € minus 10 % Rabatt ergeben 900 €. Davon ziehst du 2 % Skonto ab und addierst 30 € Fracht. Das ergibt 912 €.
 Listeneinkaufspreis/Listenpreis|Das ist der Einkaufspreis vor Abzug von Rabatt und Skonto.|Stehen 1.000 € in der Preisliste, beginnt die Bezugskalkulation bei 1.000 €.
 Zieleinkaufspreis/Zielpreis|Der Zieleinkaufspreis ist der Listeneinkaufspreis abzüglich Rabatt.|1.000 € minus 10 % Rabatt ergeben 900 €. Von diesem Betrag berechnest du das Skonto.
@@ -91,28 +99,30 @@ Besitz|Wer eine Sache besitzt, hat sie tatsächlich bei sich oder unter Kontroll
 @s6b2
 Pönale/Vertragsstrafe/Konventionalstrafe|Die Pönale ist eine vorher vereinbarte Strafe für eine Vertragsverletzung.|Vereinbart sind 50 € je Tag Lieferverzug. Bei drei Tagen wären das unter den vereinbarten Voraussetzungen 150 €.
 Reugeld|Gegen Zahlung des vereinbarten Reugelds darfst du vom Vertrag zurücktreten.|Beispiel – Du darfst die Bestellung gegen 80 € Reugeld stornieren.
-Umtausch/Rückgabe|Du gibst die Ware zurück und erhältst andere Ware. Bei fehlerfreier Ladenware ist das meist freiwillig.|Passt dir die Farbe nicht, entscheidet die Vereinbarung mit dem Geschäft. Bei einem Mangel prüfst du die Gewährleistung.
+@s6b3
+Umtausch/Rückgabe/Umtauschrecht|Im Laden hast du bei fehlerfreier Ware grundsätzlich keinen gesetzlichen Anspruch auf Umtausch. Der Händler kann ihn freiwillig anbieten.|Passt dir nur die Farbe nicht, frag nach den Umtauschbedingungen. Bei einem Fehler prüfst du die Gewährleistung.
 @s6ba1
 Stornogebühr/Storno|Eine Stornogebühr ist ein Betrag, den man bei einer Absage nach den wirksamen Vertragsbedingungen zahlen muss.|Prüfe bei einer Hotelbuchung, bis wann du kostenlos absagen kannst und welcher Betrag danach gilt.
 @s6ba2
 Verpackung|Die Verpackung schützt die Ware und erleichtert Transport und Lagerung.|Auf einer Kaffeepackung stehen außerdem Informationen für Käufer. Die Gestaltung kann den Verkauf fördern.
-Gefahrtragung/Gefahrenübergang/Gefahrübergang/Transportrisiko|Gefahrtragung klärt, wer einen zufälligen Verlust oder Schaden wirtschaftlich tragen muss.|Geht ein Paket ohne Verschulden verloren, prüfst du die Lieferbedingungen und das Gesetz. Wer das Porto bezahlt, trägt nicht automatisch das Risiko.
-@s6ba3
+@s7b2
+Gefahrtragung/Gefahrenübergang/Gefahrübergang/Transportrisiko|Wer das Transportrisiko trägt, muss für den Verlust aufkommen, wenn die Ware unterwegs ohne Verschulden verloren geht oder beschädigt wird.|Wer das Porto bezahlt, trägt nicht automatisch auch das Transportrisiko.
+@s9b0r4c0
 Kauf auf Ziel/Zielkauf/auf Ziel|Der Käufer bekommt die Ware jetzt und bezahlt erst zu einem späteren Termin.|Das Restaurant erhält den Kühlschrank heute und hat 30 Tage Zeit zum Zahlen. Ein Eigentumsvorbehalt muss gesondert vereinbart sein.
 @s7b0
 Ordnungsgemäße Erfüllung/Erfüllung des Kaufvertrags|Beide Seiten halten den Vertrag ein. Der Verkäufer liefert wie vereinbart, der Käufer nimmt an und zahlt pünktlich.|Kontrolliere Ware, Menge, Qualität, Ort, Zeit, Rechnung und Zahlung.
 @s7b1
 Promptgeschäft/Sofortgeschäft|Die vereinbarte Leistung ist grundsätzlich sofort fällig.|Beim Kauf einer lagernden Kaffeemühle zur sofortigen Mitnahme liegt ein Promptgeschäft vor.
-Termingeschäft/gewöhnliches Termingeschäft|Beim Warenkauf ist ein Liefertermin vereinbart. Eine spätere Lieferung kann noch sinnvoll sein.|Kommen die neuen Hotelstühle einen Tag zu spät, sind sie meist noch verwendbar. Für Börsengeschäfte siehe Terminmarkt.
+Termingeschäft/gewöhnliches Termingeschäft|Du vereinbarst mit dem Verkäufer einen Liefertermin. Auch wenn er zu spät liefert, kannst du die Ware noch verwenden.|Die Stühle sollen am Montag kommen. Das Hotel kann sie auch am Dienstag noch verwenden.
 Fixgeschäft|Der genaue Liefertermin ist entscheidend. Eine spätere Lieferung wäre zum Beispiel für den Käufer nutzlos.|Eine Hochzeitstorte für das Hochzeitsfest kommt erst am Folgetag. Ein Datum allein macht einen Kauf noch nicht zum Fixgeschäft.
 @s7b2
 Erfüllungsort|Der Erfüllungsort ist der Ort, an dem eine Partei ihre Leistung erbringen muss.|Für die Lieferung kann das Lager des Verkäufers oder die Hotelküche vereinbart sein.
-Lieferklausel/Lieferklauseln/Lieferbedingungen|Lieferklauseln regeln unter anderem, wer den Transport bezahlt und wann das Risiko auf den Käufer übergeht.|Frage getrennt nach dem Ort des Kostenübergangs und dem Ort des Gefahrenübergangs.
-Einpunktklausel|Bei einer Einpunktklausel gehen Kosten und Risiko am selben Ort auf den Käufer über.|Übernimmt der Käufer beides bei Abholung im Lager, gibt es nur einen Übergangsort.
-Zweipunktklausel|Bei einer Zweipunktklausel wechseln Kosten und Risiko an verschiedenen Orten.|Der Verkäufer zahlt die Fracht bis zum Hotel, der Käufer trägt laut wirksamer Vereinbarung schon ab Übergabe an den Spediteur das Risiko.
+Lieferklausel/Lieferklauseln/Lieferbedingungen|Lieferklauseln regeln, wer den Transport bezahlt und wer den Verlust trägt, wenn die Ware unterwegs zufällig kaputtgeht oder verloren geht.|Das Hotel kann zum Beispiel die Lieferung bezahlt bekommen und trotzdem schon ab dem Versandlager das Transportrisiko tragen.
+Einpunktklausel|Ab demselben Ort bezahlt der Käufer den weiteren Transport und trägt den Verlust, falls die Ware unterwegs zufällig beschädigt wird.|Der Käufer holt die Ware am Lager ab. Ab dort übernimmt er Transportkosten und Transportrisiko.
+Zweipunktklausel|Ab welchem Ort bezahlt der Käufer den Transport? Ab welchem Ort trägt er einen zufälligen Schaden an der Ware? Bei der Zweipunktklausel sind das zwei verschiedene Orte.|Ein Lieferant bezahlt den Transport bis zum Hotel. Laut Vertrag trägt das Hotel schon ab dem Versandlager den Verlust, falls die Ware unterwegs zufällig kaputtgeht.
 Frei Haus|Der Verkäufer bezahlt den Transport bis zum vereinbarten Ziel.|Prüfe gesondert, wann das Risiko übergeht. Die Kostenregel allein beantwortet diese Frage nicht immer.
 @s7ba0
-Versand/Verbraucherversand|Beim Versand bringt ein Beförderer die Ware zum Käufer. Beim üblichen Verbraucherkauf trägt der Händler das Risiko bis zur Ablieferung.|Eine Ausnahme kann gelten, wenn der Verbraucher selbst einen vom Händler nicht angebotenen Beförderer beauftragt.
+Versand/Verbraucherversand|Kaufst du privat bei einem Unternehmen, trägt meist der Händler den Verlust, wenn das Paket vor der Übergabe an dich verloren geht.|Beauftragst du selbst einen Paketdienst, den der Händler nicht angeboten hat, trägst du das Risiko schon bei der Übergabe an diesen Dienst.
 Kostenübergang/Transportkosten/Fracht|Der Kostenübergang bezeichnet den Punkt, ab dem der Käufer die weiteren Transportkosten trägt.|Der Gefahrenübergang kann an einer anderen Stelle liegen.
 @s7ba1
 Selbstabholung|Der Käufer holt die Ware am vereinbarten Ort selbst ab.|Holt Herr Berger das Regal selbst ab, trägt er die Kosten und das Risiko seines anschließenden Transports.
@@ -129,7 +139,7 @@ Lieferverzug|Der Verkäufer liefert nicht rechtzeitig, obwohl die Lieferung fäl
 Verzug|Eine fällige Leistung wird nicht rechtzeitig wie geschuldet erbracht.|Liefert der Verkäufer verspätet, ist es Lieferverzug. Zahlt der Käufer zu spät, ist es Zahlungsverzug.
 @s8ba0
 Nachfrist|Eine Nachfrist ist zusätzliche Zeit, in der die säumige Vertragspartei doch noch leisten kann.|Bei einer verspäteten Möbellieferung kannst du den Rücktritt für den Fall erklären, dass auch eine angemessene Nachfrist verstreicht.
-Deckungskauf|Der Verkäufer liefert nicht rechtzeitig. Der Käufer besorgt die Ware bei einem anderen Anbieter.|Kostet der Ersatz 80 € mehr, kann unter den gesetzlichen Voraussetzungen Ersatz der Mehrkosten verlangt werden.
+Deckungskauf|Der Verkäufer liefert zu spät. Du trittst wirksam zurück und kaufst die Ware bei einem anderen Anbieter.|Ist der erste Verkäufer an der Verspätung schuld und kostet der Ersatz mehr, kannst du die notwendigen Mehrkosten als Schadenersatz verlangen.
 Schadenersatz|Schadenersatz soll einen entstandenen Schaden ausgleichen. Beim Vertragsbruch kommt es unter anderem auf Ursache und Verschulden an.|Bei verschuldetem Lieferverzug können nachgewiesene Mehrkosten eines nötigen Ersatzkaufs dazugehören.
 @s8b1
 Mangel/Sachmangel/Mängel/mangelhafte Ware|Eine Ware hat einen Mangel, wenn sie nicht die vereinbarten oder rechtlich zu erwartenden Eigenschaften hat.|Eine neue Waschmaschine, die nicht schleudert, ist mangelhaft.
@@ -147,8 +157,11 @@ Mängelrüge/Reklamation/Rügen|Mit der Mängelrüge teilt der Käufer dem Verk�
 Rügefrist|Die Rügefrist ist die angemessene Zeit, um einen Mangel dem Verkäufer zu melden.|Bei einem verborgenen Mangel zählt die Entdeckung. Es gibt keine feste Tageszahl für alle Waren.
 @s8b2
 Gewährleistung|Gewährleistung heißt, dass der Verkäufer gesetzlich für Mängel haftet, die bei der Übergabe schon da waren.|Meist verlangst du zuerst Reparatur oder Austausch. Unter bestimmten Voraussetzungen kannst du den Preis senken oder den Vertrag auflösen.
-Gewährleistungsfrist|Die gesetzliche Grundfrist beträgt bei beweglichen Sachen zwei Jahre und bei unbeweglichen drei Jahre ab Übergabe.|Bei gebrauchten Waren im Verbrauchergeschäft ist eine Verkürzung nur unter besonderen Voraussetzungen möglich. Die Frist für die Beweisvermutung ist davon zu unterscheiden.
-Beweislastvermutung/Beweislastumkehr/Vermutungsfrist/Beweislast|Zeigt sich ein Mangel innerhalb der Vermutungsfrist, wird grundsätzlich angenommen, dass er bei Übergabe schon vorhanden war.|Beim üblichen B2C-Warenkauf nach VGG gilt ein Jahr, nach ABGB grundsätzlich sechs Monate. Der Verkäufer kann das Gegenteil nachweisen.
+@s8b6
+Gewährleistungsfrist/Gewährleistungsfristen|Ab der Übergabe gelten für bewegliche Sachen normalerweise zwei Jahre, für unbewegliche drei Jahre.|Auch beim gebrauchten Fahrrad vom Händler gelten grundsätzlich zwei Jahre. Die Verkürzung auf ein Jahr müssen Händler und Privatkäufer einzeln aushandeln.
+@s8ba1
+Beweislastvermutung/Beweislastumkehr/Vermutungsfrist/Beweislast|Zeigt sich beim üblichen privaten Warenkauf vom Händler im ersten Jahr ein Mangel, nimmt man an, dass er schon bei der Übergabe da war.|Der Verkäufer kann das Gegenteil beweisen. Bei Käufen nach den allgemeinen Regeln des ABGB gilt die Vermutung grundsätzlich sechs Monate.
+@s8b2
 Verbesserung/Reparatur|Der Verkäufer behebt den Mangel an der gelieferten Sache.|Der Händler lässt den defekten Schalter der Kaffeemaschine kostenlos ersetzen.
 Austausch/Ersatzlieferung|Der Verkäufer liefert im Rahmen der Gewährleistung eine mangelfreie Sache als Ersatz.|Für die gesprungenen neuen Teller liefert der Händler unbeschädigte Teller.
 Preisminderung|Der Käufer behält die mangelhafte Ware und der Preis wird entsprechend dem geringeren Wert herabgesetzt.|Das kommt etwa infrage, wenn eine Reparatur und ein Austausch unmöglich sind.
@@ -160,14 +173,16 @@ Produkthaftung|Produkthaftung betrifft Schäden an Menschen oder unter bestimmte
 Arglist/arglistig verschwiegener Mangel|Der Verkäufer kennt einen Fehler und verschweigt ihn absichtlich, obwohl er darüber aufklären müsste.|Er versteckt einen bekannten Motorschaden. Lerne dafür keine pauschale Gewährleistungsfrist von 30 Jahren.
 @s8b4
 Beleg/Rechnung|Ein Beleg dokumentiert einen Geschäftsvorgang. Eine Rechnung zeigt, welche Leistung zu welchem Preis verrechnet wird.|Zur Kontrolle vergleichst du Rechnung, Bestellung, Lieferschein und tatsächliche Lieferung.
-Rechnungsprüfung/Belegprüfung/Rechnung prüfen/Beleg prüfen/Belegfehler|Prüfe formal die Pflichtangaben, sachlich die Übereinstimmung mit Bestellung und Lieferung und rechnerisch alle Beträge.|Kennzeichne die betroffene Position, schreibe Istwert und Sollwert dazu und fordere vom Aussteller die Berichtigung an.
+Rechnungsprüfung/Belegprüfung/Rechnung prüfen/Beleg prüfen/Belegfehler|Prüfe formal die Pflichtangaben, sachlich die Übereinstimmung mit Bestellung und Lieferung und rechnerisch alle Beträge.|Kennzeichne die betroffene Position, schreibe Istwert und Sollwert dazu und fordere vom Aussteller eine korrigierte Rechnung an.
 Umsatzsteuer/USt/Mehrwertsteuer/MwSt|Umsatzsteuer ist eine Steuer auf steuerpflichtige Umsätze. Sie wird beim Verkauf zum Nettopreis hinzugerechnet.|Bei einem angenommenen Steuersatz von 20 % ergeben 100 € netto und 20 € Steuer zusammen 120 € brutto.
-@s8ba5
-Formaler Fehler/Formfehler/formelle Fehler/formale Prüfung/formale Fehler|Eine vorgeschriebene Angabe auf dem Beleg fehlt oder ist falsch.|Fehlt das Rechnungsdatum, markiere die fehlende Angabe und verlange eine berichtigte Rechnung.
+@s8b4r1c0
+Formaler Fehler/Formfehler/formelle Fehler/formale Prüfung/formale Fehler|Eine vorgeschriebene Angabe auf dem Beleg fehlt oder ist falsch.|Fehlt das Rechnungsdatum, markiere die fehlende Angabe und verlange eine korrigierte Rechnung.
+@s8b4r2c0
 Sachlicher Fehler/sachliche Prüfung/sachliche Fehler|Die Rechnung stimmt inhaltlich nicht mit der tatsächlichen Lieferung oder Vereinbarung überein.|Geliefert wurden 10 Stück. Stehen 12 Stück auf der Rechnung, ist die Menge falsch, selbst wenn 12 × 20 € korrekt berechnet wurde.
+@s8b4r3c0
 Rechnerischer Fehler/Rechenfehler/rechnerische Prüfung/rechnerische Fehler|Die Angaben stimmen, aber der Betrag wurde falsch ausgerechnet.|Auf der Rechnung stehen 10 Stück zu 20 € und als Summe 240 €. Richtig sind 200 €.
 @s8ba6
-Prüfvermerk/Beleg kennzeichnen/Rechnung beanstanden/Beanstandung|Im Prüfvermerk hältst du fest, wo der Fehler ist, was verrechnet wurde, was richtig wäre und welche Korrektur du verlangst.|„RE-1042, Pos. 2 beanstandet. Verrechnet wurden 12 Stück zu 20 € statt 10 Stück laut LS-57. Richtig sind 200 € netto statt 240 €. Bitte Rechnung berichtigen.“
+Prüfvermerk/Beleg kennzeichnen/Rechnung beanstanden/Beanstandung|Im Prüfvermerk hältst du fest, wo der Fehler ist, was verrechnet wurde, was richtig wäre und welche Korrektur du verlangst.|„RE-1042, Pos. 2 beanstandet. Verrechnet wurden 12 Stück zu 20 € statt 10 Stück laut LS-57. Richtig sind 200 € netto statt 240 €. Bitte Rechnung korrigieren.“
 Istwert/Sollwert/Ist- und Sollwert|Der Istwert ist der vorgefundene Wert. Der Sollwert ist der Wert, der laut Vereinbarung und Lieferung richtig wäre.|Rechnung 12 Stück, Lieferschein und Lieferung 10 Stück. Istwert 12, Sollwert 10, Differenz 2 Stück.
 @s8b5
 Annahmeverzug|Der Käufer nimmt eine ordnungsgemäß angebotene Lieferung nicht wie vereinbart an.|Das Hotel verweigert ohne Grund die richtige und pünktliche Getränkelieferung. Der Lieferant sollte den Vorgang dokumentieren.
@@ -179,7 +194,7 @@ Mahnung/Mahnwesen/Mahnungen|Mit einer Mahnung fordert der Gläubiger den Schuldn
 Betreibungskostenpauschale/Betreibungskosten|Sie soll Kosten für das Einfordern einer verspäteten Zahlung abdecken.|Beim B2B-Zahlungsverzug kommt grundsätzlich eine Pauschale von 40 € in Betracht.
 @s10b0
 E-Commerce/Onlinehandel/elektronischer Geschäftsverkehr|E-Commerce ist die elektronische Abwicklung von Geschäften, etwa über einen Webshop.|Ein Hotel bestellt Handtücher im Internet. Auch ein B2B-Geschäft kann E-Commerce sein.
-Fernabsatz/Fernabsatzvertrag/Fernabsatzgeschäft|Beim Fernabsatz schließen die Parteien den Vertrag ausschließlich über Fernkommunikation im Rahmen eines dafür organisierten Systems ab.|Ein Webshop oder ein telefonischer Versandhandel sind typische Beispiele. Eine einzelne E-Mail allein reicht nicht immer.
+Fernabsatz/Fernabsatzvertrag/Fernabsatzgeschäft|Käufer und Verkäufer schließen den Vertrag aus der Ferne ab, ohne sich persönlich zu treffen. Der Verkäufer hat seinen Verkauf dafür eingerichtet.|Ein Webshop oder ein telefonischer Versandhandel sind typische Beispiele. Eine einzelne E-Mail allein reicht nicht immer.
 Fernkommunikationsmittel|Damit können die Parteien verhandeln und abschließen, ohne gleichzeitig am selben Ort zu sein.|Beispiele sind Telefon, E-Mail und Webshop.
 @s10ba0
 Informationspflichten/Informationspflicht|Ein Unternehmer muss Verbraucher vor dem Abschluss über wichtige Vertragsbedingungen informieren.|Im Webshop gehören unter anderem Eigenschaften, Gesamtpreis, Lieferkosten und ein bestehendes Rücktrittsrecht dazu.
@@ -193,9 +208,9 @@ Empfangsbestätigung/Bestellbestätigung|Sie sagt, dass die Bestellung angekomme
 Dauerhafter Datenträger|Der Empfänger kann persönliche Informationen darauf speichern, später abrufen und unverändert wiedergeben.|Eine speicherbare E-Mail mit Vertragsbestätigung ist ein typisches Beispiel.
 @s11b1
 Rücktrittsrecht/Rücktritt/Widerruf/Widerrufsrecht|Du darfst dich unter bestimmten Bedingungen vom Vertrag lösen. Bei vielen B2C-Onlinekäufen hast du dafür 14 Tage Zeit.|Die Frist beginnt bei Waren meist mit dem Erhalt. Ausnahmen gelten etwa für personalisierte Ware. Für fehlerfreie Ladenware gibt es kein allgemeines Rücktrittsrecht.
-Rücktrittsfrist/Widerrufsfrist|Nach dem FAGG hast du meist 14 Kalendertage ab Erhalt der Ware, bei Dienstleistungen ab Vertragsabschluss.|Bei mehreren getrennt gelieferten Waren einer einheitlichen Bestellung zählt grundsätzlich die letzte Ware. Fehlende Belehrung kann die Frist verlängern.
-Rücktrittsbelehrung/Widerrufsbelehrung|Der Unternehmer informiert darüber, ob und wie du zurücktreten kannst und welche Frist gilt.|Fehlt die vorgeschriebene Belehrung, verlängert sich die FAGG-Frist grundsätzlich um zwölf Monate. Wird innerhalb dieser Zeit nachbelehrt, bleiben ab Belehrung 14 Tage.
+Rücktrittsfrist/Widerrufsfrist|Nach dem FAGG hast du meist 14 Kalendertage ab Erhalt der Ware, bei Dienstleistungen ab Vertragsabschluss.|Bei mehreren getrennt gelieferten Waren einer einheitlichen Bestellung zählt grundsätzlich die letzte Ware. Erklärt dir der Händler das Rücktrittsrecht nicht, kann die Frist länger sein.
 @s11ba0
+Rücktrittsbelehrung/Widerrufsbelehrung/Belehrung|Der Händler erklärt dir, ob du den Kauf rückgängig machen darfst, wie das geht und wie viel Zeit du hast.|Fehlt diese Pflichtinformation, verlängert sich die Frist nach dem FAGG in der Regel um zwölf Monate. Bekommst du die Information später innerhalb dieser Zeit, hast du ab dann 14 Tage.
 Rücktrittserklärung|Damit teilst du dem Unternehmer eindeutig mit, dass du vom Vertrag zurücktrittst.|Beim FAGG reicht die rechtzeitige Absendung. Eine E-Mail mit Bestellnummer ist gut nachweisbar.
 Ausnahmen vom Rücktrittsrecht/personalisierte Ware|Bei personalisierter oder schnell verderblicher Ware gibt es meist kein gesetzliches Rücktrittsrecht nach dem FAGG.|Ein gewöhnliches Badetuch kannst du bei einem erfassten Onlinekauf grundsätzlich zurückgeben. Bei eingesticktem Wunschnamen greift regelmäßig die Ausnahme.
 Rückzahlung/Erstattung|Nach dem FAGG erstattet der Händler in der Regel binnen 14 Tagen ab Rücktrittserklärung den Kaufpreis samt Standardversand.|Er verwendet grundsätzlich dasselbe Zahlungsmittel. Beim Warenkauf darf er unter Umständen auf Ware oder Versandnachweis warten.
@@ -219,9 +234,10 @@ Juristische Person|Eine juristische Person ist eine rechtlich selbstständige Or
 @s14ba3
 Unternehmen/Betrieb|Ein Unternehmen ist eine Organisation, die dauerhaft selbstständig wirtschaftet. Gewinn ist dafür nicht zwingend das Ziel.|Ein laufender Hotelbetrieb mit Personal, Zimmern und Buchungssystem gehört zum Unternehmen. Die Firma ist der eingetragene Name des Unternehmers.
 Firma/Firmenname|Die Firma ist der im Firmenbuch eingetragene Name, unter dem ein Unternehmer auftritt und unterschreibt.|„Wolke 7 GmbH“ ist die Firma. Das betriebene Hotel ist Teil des Unternehmens.
-@s14b1
+@s14b6
 Firmenkern|Der Firmenkern ist der kennzeichnende Teil des Firmennamens ohne den Rechtsformzusatz.|Bei „Wolke 7 GmbH“ ist „Wolke 7“ der Firmenkern.
 Rechtsformzusatz|Der Zusatz zeigt, in welcher Rechtsform das Unternehmen geführt wird.|Bei „Wolke 7 GmbH“ ist „GmbH“ der Rechtsformzusatz.
+@s14b1
 Personenfirma|Eine Personenfirma verwendet den Namen einer oder mehrerer Personen.|„Huber e. U.“ ist ein Beispiel.
 Sachfirma|Eine Sachfirma bezieht sich auf den Gegenstand oder die Tätigkeit des Unternehmens.|Eine Bezeichnung mit Bezug zum Hotelbetrieb braucht auch genügend Unterscheidungskraft.
 Fantasiefirma/Phantasiefirma|Eine Fantasiefirma hat einen erfundenen oder frei gewählten Namen.|„Wolke 7 GmbH“ ist ein Beispiel für ein Hotel.
@@ -249,17 +265,20 @@ Unternehmensgründung/Gründung/Geschäftsidee|Aus einer Geschäftsidee wird ein
 Übernahme/Betriebsübernahme|Bei der Übernahme führst du einen bestehenden Betrieb weiter.|Ausstattung und Stammkunden können einen Vorteil bringen. Prüfe auch die laufenden Verpflichtungen.
 Franchising/Franchise|Eine selbstständige Person nutzt gegen Entgelt das Geschäftskonzept und die Marke eines anderen Unternehmens.|Eine Franchisenehmerin betreibt ein eigenes Restaurant nach den Vorgaben der Kette und zahlt Gebühren.
 Gewerbe/Gewerbeberechtigung|Eine Gewerbeberechtigung erlaubt es, eine bestimmte gewerbliche Tätigkeit selbstständig auszuüben.|Prüfe zuerst, ob die Tätigkeit unter die Gewerbeordnung fällt und welche Voraussetzungen gelten.
+@s14b7
 Freies Gewerbe/freie Gewerbe|Für ein freies Gewerbe brauchst du grundsätzlich keinen besonderen Befähigungsnachweis.|Die allgemeinen Voraussetzungen und die Anmeldung bleiben trotzdem erforderlich.
-Reglementiertes Gewerbe/reglementierte Gewerbe/Befähigungsnachweis|Für ein reglementiertes Gewerbe muss die erforderliche fachliche Befähigung grundsätzlich nachgewiesen werden.|Je nach Gewerbe können dafür etwa eine Prüfung, eine Ausbildung und Berufserfahrung zählen.
+Reglementiertes Gewerbe/reglementierte Gewerbe/Befähigungsnachweis/reglementiert|Für dieses Gewerbe musst du grundsätzlich zeigen, dass du die nötigen Kenntnisse und Fähigkeiten hast. Das nennt man Befähigungsnachweis.|Je nach Gewerbe zählen dafür zum Beispiel eine Ausbildung, Berufserfahrung oder eine Prüfung.
 @s15b0
 Vollmacht/Vollmachten|Eine Vollmacht erlaubt einer Person, im Namen einer anderen Person oder eines Unternehmens zu handeln.|Ein bevollmächtigter Mitarbeiter bestellt wirksam für das Hotel. Vertragspartner ist das Hotelunternehmen.
 Geschäftsführung/Geschäftsführer|Geschäftsführung bedeutet, das Unternehmen intern zu leiten und Entscheidungen über den Betrieb zu treffen.|Die Geschäftsführung organisiert Personal und Abläufe. Beim Abschluss eines Vertrags nach außen geht es um Vertretung.
 Vertretung/Außenverhältnis|Vertretung heißt, gegenüber anderen im Namen des Unternehmens rechtswirksam zu handeln.|Wer einen wirksamen Liefervertrag für das Hotel unterschreibt, vertritt es nach außen.
 Innenverhältnis|Das Innenverhältnis betrifft die Regeln zwischen den Beteiligten innerhalb des Unternehmens.|Eine interne Ausgabengrenze kann einen Prokuristen intern binden, auch wenn sie gegenüber dem Lieferanten nicht wirkt.
 @s15b1
-Prokura/Prokurist/Prokuristin|Die Prokura ist eine weitreichende Vollmacht. Ein Prokurist darf zum Beispiel Kredite für das Unternehmen aufnehmen.|Der Unternehmer erteilt sie ausdrücklich und lässt sie ins Firmenbuch eintragen. Für den Verkauf oder die Belastung von Grundstücken braucht der Prokurist eine besondere Ermächtigung.
+Prokura/Prokurist/Prokuristin|Die Prokura ist eine weitreichende Vollmacht. Ein Prokurist darf etwa Personal einstellen, Verträge schließen und Kredite aufnehmen.|Der eingetragene Unternehmer erteilt sie ausdrücklich und lässt sie ins Firmenbuch eintragen. Ein Grundstück darf der Prokurist nur mit besonderer Erlaubnis verkaufen oder als Sicherheit für einen Kredit einsetzen.
 Erteilung der Prokura/Prokura erteilen|Nur ein im Firmenbuch eingetragener Unternehmer oder sein gesetzlicher Vertreter darf Prokura ausdrücklich erteilen.|Ein Prokurist darf selbst keine weitere Prokura erteilen. Der Eintrag macht die erteilte Prokura öffentlich sichtbar.
-Grenzen der Prokura|Prokuristen dürfen keine Prokura erteilen. Für Verkauf oder Belastung von Grundstücken brauchen sie eine Sondervollmacht.|Eine interne Betragsgrenze beschränkt die Prokura gegenüber Dritten grundsätzlich nicht.
+@s15b7
+Grenzen der Prokura|Ein Prokurist darf selbst keine Prokura erteilen oder den Betrieb auflösen. Ein Grundstück verkaufen oder als Sicherheit für einen Kredit einsetzen darf er nur mit besonderer Erlaubnis.|Kredite aufnehmen und Personal einstellen darf er grundsätzlich. Bei Gesamtprokura muss die zweite berechtigte Person mitunterschreiben.
+@s15b1
 ppa./pp./per procura|Mit ppa. oder pp. zeigt eine Person bei der Unterschrift an, dass sie als Prokurist handelt.|Prüfe zusätzlich, ob die Person allein oder gemeinsam zeichnen muss.
 @s15b2
 Einzelprokura|Die Person darf im Rahmen der Prokura allein für das Unternehmen handeln.|Für einen üblichen Liefervertrag reicht ihre eigene Unterschrift.
@@ -267,10 +286,14 @@ Gesamtprokura|Mehrere Prokuristen müssen nach der festgelegten Zeichnungsregel 
 Gemischte Prokura/gemischte Gesamtprokura|Ein Prokurist vertritt das Unternehmen gemeinsam mit einem vertretungsbefugten Organ.|Zum Beispiel unterschreiben ein Prokurist und eine Geschäftsführerin gemeinsam.
 Filialprokura|Die Prokura bezieht sich auf eine bestimmte Niederlassung.|Damit die Beschränkung auch gegenüber Dritten wirkt, müssen die gesetzlichen Voraussetzungen erfüllt sein, insbesondere unterscheidbare Firmen der Niederlassungen.
 @s15b3
-Handlungsvollmacht/Handlungsbevollmächtigter|Die Handlungsvollmacht erlaubt übliche Geschäfte im eigenen Aufgabenbereich. Sie steht nicht im Firmenbuch.|Sie kann ausdrücklich oder durch eindeutiges Verhalten erteilt werden. Für eine Darlehensaufnahme oder einen Prozess braucht die Person eine besondere Ermächtigung.
+Handlungsvollmacht/Handlungsbevollmächtigter|Mit einer Handlungsvollmacht darfst du die üblichen Geschäfte in deinem Aufgabenbereich erledigen. Sie steht nicht im Firmenbuch.|Der Chef lässt dich regelmäßig für das Hotel Getränke bestellen und bezahlt die Lieferungen. So kann er dir auch ohne ausdrückliche Worte die Vollmacht dafür geben. Für einen Kredit brauchst du eine besondere Erlaubnis.
+@s15b6r1c0
 Generalhandlungsvollmacht|Sie umfasst die gewöhnlichen Geschäfte des gesamten Betriebs.|Auch damit braucht man etwa für die Aufnahme eines Darlehens eine besondere Ermächtigung.
+@s15b6r2c0
 Arthandlungsvollmacht/Artvollmacht|Sie erlaubt eine bestimmte Art von Geschäften, die im Betrieb gewöhnlich sind.|Der Einkäufer darf regelmäßig Getränke für das Restaurant bestellen.
+@s15b6r3c0
 Spezialhandlungsvollmacht/Einzelhandlungsvollmacht/Spezialvollmacht|Sie gilt für ein bestimmtes einzelnes Geschäft.|Eine Mitarbeiterin darf genau den vereinbarten Backofen kaufen. Das erlaubt ihr keine weiteren Maschinenkäufe.
+@s15b3
 i. V./in Vollmacht|Der Zusatz i. V. weist bei einer Unterschrift auf eine Vertretung mit Vollmacht hin.|Welche Geschäfte die Person abschließen darf, ergibt sich aus der erteilten Vollmacht.
 i. A./im Auftrag|Der Zusatz i. A. steht für „im Auftrag“. Die Person handelt für jemand anderen.|Das Kürzel allein zeigt nicht zuverlässig, wie weit ihre Befugnisse reichen.
 @s15b5r4c0
@@ -344,6 +367,7 @@ Bankarten/Arten von Kreditinstituten|Unterscheide Zentralbanken mit Aufgaben fü
 @s20b1
 Aktivgeschäft/Kreditgeschäft|Im Aktivgeschäft vergibt die Bank Kredite. Der Kunde schuldet ihr Geld.|Das Hotel schuldet der Bank 50.000 € für die Finanzierung einer Küche. Die Bank kann die Rückzahlung verlangen.
 Kredit/Darlehen|Ein Kreditgeber stellt Geld zur Verfügung, das der Kreditnehmer nach Vereinbarung zurückzahlen muss.|Für die Nutzung des Geldes fallen meist Zinsen und zusätzliche Kosten an.
+@s20ba0
 Kontokorrentkredit/Kreditrahmen|Die Bank erlaubt, ein laufendes Konto bis zu einer vereinbarten Grenze zu überziehen.|Ein Hotel nutzt den Rahmen vorübergehend für Löhne, bis die Zahlungen der Reiseveranstalter eintreffen.
 Investitionskredit|Ein Investitionskredit finanziert länger genutzte Anschaffungen.|Das Hotel kauft damit einen neuen Küchenblock und zahlt das Geld über mehrere Jahre zurück.
 Hypothekarkredit/Immobilienkredit mit Hypothek|Ein Hypothekarkredit ist ein Kredit, der durch ein Pfandrecht an einer Immobilie abgesichert ist.|Die Bank finanziert den Hotelumbau und lässt ein Pfandrecht im Grundbuch eintragen.
@@ -358,19 +382,25 @@ Devisen|Devisen sind unbare Werte in einer fremden Währung, etwa ein Fremdwähr
 Effektengeschäft/Effekten/Wertpapiergeschäft|Beim Effektengeschäft geht es um die Ausgabe, den Handel und die Verwahrung von Wertpapieren.|Die Bank führt einen Aktienkauf aus und verwahrt die Aktien im Depot.
 Emission/Neuemission|Emission bedeutet, dass Wertpapiere ausgegeben werden, um Kapital aufzunehmen.|Eine Gesellschaft kann neue Aktien oder Anleihen ausgeben.
 Depot/Wertpapierdepot|Ein Depot ist ein Konto zur Verwahrung und Verwaltung von Wertpapieren.|Im Depot siehst du etwa, wie viele Aktien und Fondsanteile du hältst.
-@s20ba0
+@s20b0
 Kreditinstitut/Bank/Bankgeschäfte/Bankleistungen|Ein Kreditinstitut ist ein Unternehmen, das Bankgeschäfte tätigen darf, etwa Kredite vergeben.|Je nach Bank gehören Einlagen, Kredite, Zahlungsverkehr und Wertpapiergeschäfte zum Angebot.
+@s20ba0
 Bankgarantie/Garantiegeschäft|Die Bank verspricht einem Begünstigten eine Zahlung, wenn die vereinbarten Bedingungen erfüllt sind.|Ein Lieferant kann sich damit gegen ein vereinbartes Zahlungsrisiko absichern.
 Leasing|Beim Leasing zahlst du regelmäßig für die Nutzung eines Gegenstands, der grundsätzlich dem Leasinggeber gehört.|Ein Hotel nutzt einen Kleinbus gegen monatliche Raten. Ob es ihn später kaufen darf, steht im Vertrag.
 @s20ba1
 Finanzmarkt|Auf dem Finanzmarkt treffen Menschen und Unternehmen mit Geldbedarf auf solche, die Geld anlegen wollen.|Teilbereiche sind Geldmarkt und Kapitalmarkt.
+@s20b5r1c0
 Geldmarkt|Am Geldmarkt wird Geld vor allem kurzfristig aufgenommen und angelegt.|Banken können sich dort zum Beispiel bis zum nächsten Tag Geld leihen.
+@s20b5r2c0
 Kapitalmarkt|Am Kapitalmarkt geht es vor allem um mittel- und langfristige Finanzierung.|Unternehmen können dort durch die Ausgabe von Aktien oder Anleihen Kapital beschaffen.
 @s20ba2
 Bankbilanz/Aktivseite/Passivseite|Die Aktivseite zeigt, wofür die Bank ihre Mittel verwendet. Die Passivseite zeigt, woher die Mittel stammen.|Ein vergebener Kredit steht bei der Bank auf der Aktivseite, ein Kundenguthaben auf der Passivseite.
 Forderung|Eine Forderung ist das Recht, von jemand anderem eine Leistung zu verlangen, etwa Geld.|Nach der Kreditvergabe hat die Bank gegenüber dem Kreditnehmer eine Forderung auf Rückzahlung.
+@s20b4
 Eigengeschäft/Eigenhandel|Bei einem Eigengeschäft handelt die Bank auf eigene Rechnung und trägt selbst das Risiko.|Die Bank kauft für ihr eigenes Vermögen Anleihen.
+@s20b3
 Dienstleistungsgeschäft/Bankdienstleistungen/Provision|Die Bank führt für Kunden Aufträge aus und kann dafür Gebühren oder Provisionen erhalten.|Beispiele sind Depotführung und die Vermittlung eines Wertpapierkaufs.
+@s20ba0
 Lombardkredit|Beim Lombardkredit verpfändet der Kreditnehmer bewegliche Vermögenswerte oder Rechte als Sicherheit.|Ein Wertpapierdepot kann als Sicherheit dienen. Sinkt sein Wert, kann die Bank je nach Vertrag weitere Sicherheiten verlangen.
 @s20ba3
 BWG/Bankwesengesetz|Das österreichische Bankwesengesetz regelt wichtige Voraussetzungen und Pflichten für Kreditinstitute.|Dazu gehören unter anderem Regeln zur Berechtigung für Bankgeschäfte und zum Bankgeheimnis.
@@ -418,7 +448,9 @@ Bereitstellungsprovision|Die Bank verlangt dafür Geld, dass sie einen noch nich
 Sichteinlage/Giroguthaben/Girokonto|Eine Sichteinlage ist ein Bankguthaben, über das du grundsätzlich täglich verfügen kannst.|Ein Guthaben auf dem Girokonto steht etwa für laufende Überweisungen bereit.
 Termineinlage/Festgeld|Bei einer Termineinlage ist Geld für eine bestimmte Zeit oder bis zum Ablauf einer Kündigungsfrist gebunden.|Bei Festgeld für zwölf Monate kannst du oft nicht oder nur mit Zinsverlust vorzeitig an das Geld.
 Spareinlage/Sparbuch/Sparkonto|Eine Spareinlage ist Geld, das bei einer Bank zum Sparen angelegt wird.|Es gibt täglich verfügbare und gebundene Sparformen. Achte auf Verzinsung und Bindung.
+@s22b5
 Anlageberatung|Bei der Anlageberatung empfiehlt die Bank eine Anlage, die zur persönlichen Situation des Kunden passen soll.|Sie klärt Ziele, Zeitraum, Erfahrungen, finanzielle Lage, Verlusttragfähigkeit und Risikobereitschaft.
+@s22b0
 BIB/Basisinformationsblatt|Das Basisinformationsblatt zeigt Risiken, Kosten und mögliche Entwicklungen einer Geldanlage.|Vergleiche etwa bei zwei Fonds die Risikoindikatoren und Kosten. Die dargestellten Szenarien sind keine garantierten Ergebnisse.
 @s22b2
 Magisches Dreieck/magisches Dreieck der Geldanlage/Anlagedreieck|Sicherheit, Rentabilität und Liquidität sind die drei Anlageziele. Keine Anlage erfüllt alle drei gleichzeitig optimal.|Ein täglich verfügbares Konto lässt dich rasch ans Geld. Festgeld kann mehr Zinsen bringen, bindet das Geld aber länger.
@@ -453,11 +485,17 @@ Basiswert|Der Basiswert ist die Größe, auf die sich ein Derivat bezieht.|Bei e
 Optionsschein|Ein Optionsschein ist ein Wertpapier mit einem Optionsrecht, dessen Wert von einem Basiswert abhängt.|Er kann wertlos verfallen. Zusätzlich besteht das Risiko, dass der Herausgeber nicht zahlen kann.
 @s23b2
 Anleihe/Schuldverschreibung/Bond|Mit einer Anleihe leihst du dem Herausgeber Geld. Du bist Gläubiger und hast Anspruch auf die vereinbarten Zahlungen.|Bei einer Anleihe mit 1.000 € Nennwert und 4 % festem Jahreskupon sind 40 € Zinsen pro Jahr vereinbart. Der Herausgeber kann ausfallen.
+@s23b10r1c0
 Emittent/Herausgeber|Der Emittent gibt ein Wertpapier aus.|Gibt eine Firma eine Anleihe aus, ist sie die Emittentin und schuldet den Anlegern die vereinbarten Zahlungen.
+@s23b10r4c0
 Nennwert/Nominalwert/Nominale|Der Nennwert ist der auf der Anleihe festgelegte Betrag, auf den sich die Kuponberechnung und meist die Rückzahlung beziehen.|Eine Anleihe mit 1.000 € Nennwert kann bei einem Kurs von 98 % für 980 € gehandelt werden, vor weiteren Kosten.
+@s23b10r3c0
 Kupon/Kuponsatz/Coupon/Koupon|Der Kupon einer Anleihe legt die vereinbarten Zinsen bezogen auf den Nennwert fest.|Bei 1.000 € Nennwert und 4 % Jahreskupon sind das 1.000 € × 0,04 = 40 € pro Jahr.
+@s23b2
 Kuponbetrag/Zinszahlung/jährlicher Kuponbetrag|Für den jährlichen Kuponbetrag multiplizierst du den Nennwert mit dem Kuponsatz als Dezimalzahl.|2.000 € Nennwert mal 0,03 ergeben bei 3 % Kupon 60 € Zinsen pro Jahr.
+@s23b10r5c0
 Laufzeit|Die Laufzeit ist die vereinbarte Dauer bis zum Ende eines Kredits oder zur Rückzahlung einer Anleihe.|Eine fünfjährige Anleihe läuft von der Ausgabe bis zur vereinbarten Fälligkeit fünf Jahre.
+@s23b2
 Zinswippe/Marktzins/Zinsänderungsrisiko|Steigen die Marktzinsen, sinken meist die Kurse bestehender Festzinsanleihen. Fallen die Zinsen, steigen meist die Kurse.|Neue vergleichbare Anleihen bieten etwa 5 % statt bisher 3 %. Die alte Anleihe wird für Käufer erst bei einem niedrigeren Preis attraktiver.
 @s23b4
 Aktie/Aktien|Eine Aktie ist ein Anteil an einer Aktiengesellschaft. Der Aktionär trägt Chancen und Risiken des Unternehmens mit.|Du kannst durch Dividenden und Kursgewinne verdienen. Fällt der Kurs, kannst du Geld verlieren.
@@ -466,6 +504,7 @@ Stammaktie|Eine Stammaktie vermittelt im Regelfall die üblichen Aktionärsrecht
 Vorzugsaktie|Eine Vorzugsaktie gibt ihrem Inhaber bestimmte Vorteile, häufig bei der Gewinnverteilung.|Im Gegenzug kann etwa das Stimmrecht eingeschränkt sein. Maßgeblich sind die Bedingungen der Aktie.
 Stimmrecht|Das Stimmrecht erlaubt, bei Beschlüssen mitzuentscheiden.|Ein Aktionär stimmt in der Hauptversammlung über die Verwendung des Gewinns ab.
 Dividende|Eine Dividende ist der Teil des Gewinns, den eine AG an ihre Aktionäre ausschüttet.|Bei 10 Aktien und 2 € Dividende je Aktie erhältst du 20 € vor Steuern. Eine Ausschüttung ist nicht garantiert.
+@s23ba2
 KGV/Kurs-Gewinn-Verhältnis|Das KGV zeigt, wie oft der Jahresgewinn je Aktie im Aktienkurs steckt. Du teilst den Kurs durch den Gewinn je Aktie.|60 € Kurs geteilt durch 5 € Gewinn je Aktie ergeben ein KGV von 12. Vergleiche vor allem ähnliche Unternehmen.
 Dividendenrendite|Die Dividendenrendite setzt die jährliche Dividende je Aktie zum Aktienkurs ins Verhältnis.|2 € Dividende ÷ 50 € Kurs × 100 ergeben 4 %. Kursveränderungen sind dabei nicht enthalten.
 @s23b5
@@ -473,12 +512,15 @@ Investmentfonds/Fonds|Ein Investmentfonds sammelt das Geld vieler Anleger und in
 Investmentzertifikat/Fondsanteil/Investmentanteil|Ein Investmentzertifikat ist ein Anteil an einem Investmentfonds. Sein Wert hängt vom Fondsvermögen ab.|Mit einem Anteil an einem Aktienfonds bist du am Fonds beteiligt. Die einzelnen Aktien im Fonds hältst du nicht direkt selbst.
 Kapitalanlagegesellschaft/KAG/Fondsgesellschaft|Die Kapitalanlagegesellschaft verwaltet das Geld des Fonds nach den festgelegten Anlageregeln.|Sie setzt die Strategie um und entscheidet etwa, welche Wertpapiere gekauft werden.
 Verwahrstelle/Depotbank|Die Verwahrstelle verwahrt die Vermögenswerte des Fonds und übernimmt Kontrollaufgaben.|Sie prüft etwa bestimmte Abläufe bei Ausgabe und Rücknahme von Anteilen.
+@s23ba3
 ETF/Exchange Traded Fund|Ein ETF ist ein Fonds, dessen Anteile an der Börse gehandelt werden. Viele ETFs bilden einen Index nach.|Ein Aktien-ETF kann die Entwicklung eines Aktienindex nachbilden. Fallen die enthaltenen Aktien, kann auch der ETF an Wert verlieren.
+@s23b5
 Index/Aktienindex|Ein Index fasst die Wertentwicklung einer ausgewählten Gruppe von Werten in einer Kennzahl zusammen.|Ein Aktienindex zeigt die gemeinsame Entwicklung der enthaltenen Aktien nach festgelegten Regeln.
 Rechenwert/Rechenwert je Anteil/Nettoinventarwert je Anteil/NAV je Anteil|Rechenwert je Fondsanteil = (Fondsvermögen − Schulden) ÷ Anzahl der Anteile.|Bei 105.000 € Vermögen, 5.000 € Schulden und 2.000 Anteilen ergeben sich 50 € je Anteil.
 @s23ba0
 Primärmarkt|Am Primärmarkt werden neue Wertpapiere erstmals an Anleger ausgegeben.|Eine AG gibt neue Aktien aus und bekommt dadurch Eigenkapital.
 Sekundärmarkt|Am Sekundärmarkt verkaufen Anleger bereits ausgegebene Wertpapiere an andere Anleger.|Kaufst du eine bestehende Aktie an der Börse, erhält der Verkäufer den Kaufpreis.
+@s23b11
 Kurs/Börsenkurs/Aktienkurs/Kursbildung|Der Kurs entsteht durch Angebot und Nachfrage. Bei Aktien beeinflussen ihn etwa Gewinne, Zinsen und Nachrichten.|Bei Aktien ist der Kurs meist ein Geldbetrag je Aktie, bei Anleihen häufig ein Prozentsatz des Nennwerts.
 @s23ba1
 Laufende Verzinsung|Die laufende Verzinsung einer Anleihe ist der jährliche Zinsbetrag geteilt durch den aktuellen Kaufpreis, ausgedrückt in Prozent.|30 € ÷ 980 € × 100 ergeben rund 3,06 %. Ein späterer Rückzahlungsgewinn ist noch nicht berücksichtigt.
@@ -508,14 +550,15 @@ Risikostreuung/Diversifikation/Streuung|Du verteilst dein Geld auf verschiedene 
 Eigenkapital/Fremdkapital|Eigenkapital stammt von Eigentümern oder einbehaltenen Gewinnen. Fremdkapital ist Geld, das zurückgezahlt werden muss.|Gibt eine AG neue Aktien aus, erhält sie Eigenkapital. Gibt sie Anleihen aus, nimmt sie Fremdkapital auf.
 @s3ba0
 Rechtliche Grundlagen/Rechtsgrundlagen|Das ABGB regelt Verträge allgemein. Für Unternehmen gilt auch das UGB. Beim Verbraucherkauf prüfst du KSchG, VGG und FAGG.|Beim Onlinekauf sind außerdem die Regeln für den elektronischen Geschäftsverkehr wichtig. Kläre zuerst, wer mit wem handelt.
-@s4b0
-Auftragsbestätigung|Mit einer Auftragsbestätigung kann der Verkäufer die Bestellung des Käufers annehmen. Entscheidend ist, was er tatsächlich bestätigt.|Bestätigt er die Bedingungen rechtzeitig und unverändert, kann der Vertrag damit zustande kommen. Eine bloße Eingangsbestätigung genügt dafür noch nicht.
+@s4b6
+Auftragsbestätigung|Mit einer Auftragsbestätigung kann der Verkäufer die Bestellung des Käufers annehmen. Entscheidend ist, was er tatsächlich bestätigt.|Bestätigt er rechtzeitig genau die Bedingungen der Bestellung, kann der Vertrag damit zustande kommen. Eine bloße Eingangsbestätigung genügt dafür noch nicht.
 @s4ba0
 Überlegungszeit/Übermittlungszeit|Überlegungszeit brauchst du zum Prüfen des Angebots. Übermittlungszeit braucht die Nachricht auf dem Hin- und Rückweg.|Bei einem schriftlichen Angebot ohne feste Frist spielen beide Zeiten eine Rolle.
 @s5b0
 Besichtigung/Beschreibung|Durch Besichtigung prüft der Käufer die Ware selbst. Eine Beschreibung legt die Eigenschaften in Worten oder Zahlen fest.|Beim Kauf einer Küche kannst du das Modell ansehen und zusätzlich Maße und Material schriftlich vereinbaren.
-@s8ba3
+@s9b0r1c0
 Vorauszahlung/Vorkasse|Bei der Vorauszahlung bezahlt der Käufer vor der Lieferung.|Das senkt das Zahlungsrisiko des Verkäufers. Der Käufer trägt dafür das Risiko, trotz Zahlung keine Ware zu erhalten.
+@s8ba3
 Verjährung|Eine Verjährungsfrist begrenzt, wie lange ein Anspruch gegen den Einwand der Verjährung durchgesetzt werden kann.|Unterscheide bei Gewährleistung die Frist für das Auftreten des Mangels von der Frist für die gerichtliche Geltendmachung.
 Importeur/Hersteller|Der Hersteller produziert die Ware. Der Importeur führt sie aus einem anderen Wirtschaftsgebiet ein.|Bei einem fehlerhaften Produkt kann neben dem Hersteller unter bestimmten Voraussetzungen auch der Importeur für Schäden haften.
 @s8ba4
@@ -533,7 +576,7 @@ Vertragsbestätigung|Eine Vertragsbestätigung hält die Bedingungen eines gesch
 Vorteile und Risiken im Onlinehandel/Vorteile und Nachteile von E-Commerce|Du kannst jederzeit Preise vergleichen. Dafür kannst du die Ware vorher oft nicht prüfen.|Zu den Risiken gehören unseriöse Anbieter, Datenmissbrauch und Schwierigkeiten beim Durchsetzen von Ansprüchen.
 @s11ba4
 Wertminderung/Wertersatz|Wertminderung bedeutet, dass die Ware nach dem Umgang damit weniger wert ist.|Nach einem FAGG-Rücktritt kommt Ersatz grundsätzlich nur bei ordnungsgemäßer Belehrung und bei einer Nutzung über die notwendige Prüfung hinaus infrage.
-@s14b1
+@s14ba3
 Firmenfortführung|Bei einer Übernahme darf der neue Unternehmer den bisherigen Firmennamen unter bestimmten Voraussetzungen weiterverwenden.|Grundsätzlich braucht er die ausdrückliche Zustimmung des bisherigen Unternehmers oder seiner Erben.
 @s14b2
 Musterunterschrift|Eine Musterunterschrift zeigt, wie eine vertretungsbefugte Person für das Unternehmen unterschreibt.|Sie kann in der Urkundensammlung des Firmenbuchs hinterlegt sein.
@@ -543,8 +586,7 @@ Geschäftsbezeichnung|Die Geschäftsbezeichnung ist ein Name, unter dem ein Betr
 Umsatz/Umsatzerlöse|Umsatz ist der Wert der verkauften Waren und Leistungen eines Zeitraums vor Abzug der betrieblichen Kosten.|Verkauft das Café 100 Frühstücke zu je 10 € netto, sind das 1.000 € Nettoumsatz. Für den Gewinn müssen noch Kosten abgezogen werden.
 @s14ba1
 Gesamtvertretung/Einzelvertretung|Bei Einzelvertretung darf eine Person allein handeln. Bei Gesamtvertretung müssen mehrere Berechtigte zusammenwirken.|Im Firmenbuch kannst du nachsehen, welche Kombination für das Unternehmen gilt.
-@s15b3
-Besondere Ermächtigung/Sonderermächtigung|Eine besondere Ermächtigung erlaubt ausdrücklich ein Geschäft, das die übliche Vollmacht nicht abdeckt.|Ein Handlungsbevollmächtigter braucht sie zum Beispiel für die Aufnahme eines Darlehens.
+@s15b7r5c0
 Wechselverbindlichkeit/Prozessführung|Aus einem Wechsel entsteht eine Zahlungspflicht. Prozessführung heißt, das Unternehmen vor Gericht zu vertreten.|Für beide Geschäfte reicht eine gewöhnliche Handlungsvollmacht allein nicht aus.
 @s16b4
 Gesellschaftsvermögen/Privatvermögen|Gesellschaftsvermögen gehört der Gesellschaft. Privatvermögen gehört der einzelnen Person.|Bei der GmbH haftet grundsätzlich die Gesellschaft mit ihrem Vermögen. Bei der OG können auch die privaten Ersparnisse der Gesellschafter betroffen sein.
@@ -586,10 +628,10 @@ Börsennotierung|Börsennotierung bedeutet, dass ein Wertpapier an einer Börse 
 Vertrag|Ein Vertrag ist eine rechtlich bindende Vereinbarung zwischen mindestens zwei Parteien.|Beim Kaufvertrag tauschen sie Ware gegen Geld. Andere Verträge betreffen zum Beispiel die Miete eines Raums.
 Lieferant|Ein Lieferant stellt einem Kunden die vereinbarten Waren bereit oder liefert sie ihm.|Der Großhändler beliefert das Hotel regelmäßig mit Getränken.
 @s4b3
-Ausdrückliche Willenserklärung/ausdrücklich|Eine ausdrückliche Willenserklärung zeigt direkt durch Worte oder eindeutige Zeichen, was jemand vereinbaren will.|„Ich nehme Ihr Angebot an“ ist ausdrücklich. Auch ein eindeutiges Verhalten ohne direkte Erklärung kann zum Vertragsabschluss führen.
+Ausdrückliche Willenserklärung/ausdrücklich|Eine ausdrückliche Willenserklärung zeigt direkt durch Worte oder eindeutige Zeichen, was jemand vereinbaren will.|„Ich nehme Ihr Angebot an“ ist ausdrücklich. Auch wer an der Kasse die Ware auf das Band legt und bezahlt, kann damit einen Kauf abschließen.
 @s5b0
 Einzelpreis/Stückpreis|Der Einzelpreis gibt den Preis für eine Einheit an, etwa für ein Stück oder ein Kilogramm.|Bei 12 Gläsern zu je 4 € beträgt der Einzelpreis 4 € und der Gesamtpreis vor Nachlässen 48 €.
-@s5b2
+@s9b1
 Mengenrabatt|Ein Mengenrabatt ist ein Preisnachlass, den der Verkäufer wegen der abgenommenen Menge gewährt.|Bei 100 Stück zu je 2 € und 5 % Mengenrabatt spart der Käufer 10 €.
 @s6ba0
 Vertragsklausel/Klausel/Nebenbestimmung|Eine Klausel ist eine einzelne Regel im Vertrag oder in den AGB.|Eine Klausel kann etwa festlegen, wer die Lieferkosten trägt. Nicht jede vorformulierte Bedingung ist automatisch wirksam.
@@ -619,6 +661,26 @@ Rückzahlungsbetrag/Tilgungsbetrag einer Anleihe|Der Rückzahlungsbetrag ist der
 Gewinn je Aktie/EPS|Der Gewinn je Aktie zeigt, wie viel Unternehmensgewinn rechnerisch auf eine Aktie entfällt.|Vereinfacht ergeben 100.000 € Gewinn für die Stammaktionäre bei 20.000 gleichberechtigten Aktien 5 € je Aktie. Davon wird nicht zwingend alles ausgeschüttet.
 @s23ba3
 Fondskosten/laufende Kosten|Fondskosten sind Entgelte beim Kauf, beim Halten oder beim Verkauf eines Fondsanteils. Sie verringern den Ertrag.|Prüfe Ausgabeaufschlag, laufende Kosten, mögliche Erfolgsgebühren und gesonderte Handels- und Depotkosten.
+@s4b5
+Vertragsanbahnung/Vier Schritte der Vertragsanbahnung|Die vier typischen Schritte sind Anpreisung, Anfrage, Angebot und Annahme. Der Vertrag braucht nur Angebot und passende Annahme.|Du siehst Werbung für ein Fahrrad, fragst nach, bekommst ein Angebot um 500 € und sagst rechtzeitig zu.
+@s4b8
+Schweigen/Stillschweigen|Du antwortest gar nicht auf ein Angebot. Das gilt grundsätzlich nicht als Zustimmung.|Schickt dir ein Verkäufer ein Angebot, musst du normalerweise nichts kaufen, wenn du nicht antwortest.
+@s4b3
+Voraussetzungen eines gültigen Kaufvertrags/Voraussetzungen für einen Kaufvertrag|Ihr braucht mindestens zwei Beteiligte, übereinstimmende Willenserklärungen, Freiwilligkeit und Geschäftsfähigkeit. Der Kauf muss erlaubt und möglich sein.|Käufer und Verkäufer müssen sich über dieselbe Ware und denselben Preis einig sein.
+@s7ba0
+Beförderer/Paketdienst|Ein Beförderer transportiert die Ware für den Käufer oder Verkäufer.|Das kann zum Beispiel ein Paketdienst sein, der dir deine Onlinebestellung bringt.
+@s15b8
+Grundstück belasten/Belastung von Grundstücken/Grundstücksbelastung/ein Grundstück belasten|Das Grundstück dient zum Beispiel als Sicherheit für einen Kredit. Dafür lässt man eine Hypothek eintragen.|Zahlt das Unternehmen den Kredit nicht zurück, kann die Bank unter bestimmten Voraussetzungen das Grundstück verkaufen lassen.
+@s15b7
+Besondere Ermächtigung/Sondervollmacht/Sonderermächtigung|Die Person braucht für ein bestimmtes Geschäft eine zusätzliche Erlaubnis des Unternehmens.|Wer nur eine Handlungsvollmacht für Einkäufe hat, darf ohne besondere Erlaubnis keinen Bankkredit aufnehmen.
+@s9b0r2c0
+Anzahlung|Du bezahlst einen Teil des Kaufpreises im Voraus.|Den restlichen Betrag zahlst du zum vereinbarten Termin, etwa bei der Lieferung.
+@s9b0r3c0
+Promptzahlung|Du bezahlst sofort, etwa wenn du die Ware oder die Rechnung bekommst.|Bei einer prompten Lieferung geht es dagegen darum, wann der Verkäufer liefert.
+@s9b0r5c0
+Teilzahlung/Ratenkauf|Du bezahlst den Kaufpreis in mehreren Teilen.|Beim Ratenkauf vereinbart ihr, wann die einzelnen Raten fällig werden.
+@s9b0
+Zahlungsvereinbarungen/Zahlungsvereinbarung|Du vereinbarst mit dem Verkäufer, wann und wie du bezahlst.|Bei Vorauszahlung bezahlst du alles vor der Lieferung. Beim Zielkauf zahlst du erst später.
 `;
 
 // Resolve exact names before looking for overlapping words in the chapter text.
@@ -716,9 +778,18 @@ function explainConcept(question){
   if(row)return lexEntry(row,key);
   if(/prokur|handlungsvollmacht/.test(key)&&/grundstuck|immobilie/.test(key)&&/verkauf|belast|verausser/.test(key)){
     const entry=findName(key.includes('handlungsvollmacht')?'handlungsvollmacht':'prokura');
-    return {...entry,brief:['Nur mit besonderer Ermächtigung. Für den Verkauf oder die Belastung eines Grundstücks reicht die gewöhnliche Vollmacht allein nicht.'],details:[entry.short,entry.detail]};
+    return {...entry,brief:['Nur mit besonderer Ermächtigung. Ein Grundstück zu belasten heißt zum Beispiel, es als Sicherheit für einen Kredit zu verwenden.'],details:[entry.short,entry.detail]};
   }
   if(/sicher/.test(key)&&/online|internet|webshop/.test(key))return lexEntry(findName('https'),key);
+  if(/prokur|handlungsvollmacht/.test(key)&&/darf|durfen|erlaubt|kann|konnen/.test(key)){
+    const section=base.find(s=>s.id==='s15');
+    const t=section.blocks[7].table;
+    const cols=[...(/prokur/.test(key)?[1]:[]),...(/handlungsvollmacht/.test(key)?[2]:[])];
+    const i=[null,/ware|einkauf/,/personal|mitarbeiter|vertrag/,/kredit|darlehen/,/gericht|prozess/,/wechsel/,/grundstuck|immobilie|hypothek/,/prokura erteil|auflos/].findIndex(rx=>rx&&rx.test(key));
+    if(i>0)return {section,heading:t[i][0],id:'s15b7r'+i+'c0',brief:cols.map(c=>t[0][c]+' – '+t[i][c]),details:['Bei einer Handlungsvollmacht kommt es auf den vereinbarten Aufgabenbereich an.']};
+    const field=cols.length===1&&cols[0]===2?'handlungsvollmacht':'grenzen der prokura';
+    if(cols.length===1)return lexEntry(findName(field),key);
+  }
   const table=tableLookup(question);
   if(table)return table;
   if(/kaufvertrag/.test(key)&&/(?:wie|wodurch).*(?:zustande|entsteht|entstehen|abgeschlossen)/.test(key))return lexEntry(findName('vertragsabschluss'),key);
