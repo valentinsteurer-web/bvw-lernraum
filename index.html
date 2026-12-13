@@ -147,7 +147,7 @@ dialog .preview button:not(.primary):hover { background: #e8f2ed; }
   <div class=row><h2 id=quiz-title>Wissen abfragen</h2><form method=dialog><button>Schließen ×</button></form></div>
   <label for=quiz-topic>Thema</label>
   <select id=quiz-topic></select>
-  <div class="row quiz-actions"><button id=quiz-repeat>Nochmal üben (0)</button><button id=exam-launch>Probe-Schularbeit und Praxisfälle</button></div>
+  <div class="row quiz-actions"><button id=quiz-repeat>Nochmal üben (0)</button><button id=exam-launch class=primary>Probe-Schularbeit und Praxisfälle</button></div>
   <section class=quiz-paper aria-live=polite aria-atomic=true>
     <small id=quiz-chapter></small>
     <h3 id=quiz-question></h3>
@@ -159,7 +159,7 @@ dialog .preview button:not(.primary):hover { background: #e8f2ed; }
     <h3>Rückmeldung</h3><div id=quiz-answer></div>
     <button id=quiz-source>Zum passenden Lernstoff</button>
   </section>
-  <div class="row quiz-actions"><button id=quiz-reveal class=primary>Antwort prüfen</button><button id=quiz-next>Nächste Frage</button></div>
+  <div class="row quiz-actions"><button id=quiz-reveal class=primary>Antwort prüfen</button><button id=quiz-prev disabled>← Vorige Frage</button><button id=quiz-next>Nächste Frage →</button></div>
   <div class="row quiz-actions"><button id=quiz-known>Kann ich</button><button id=quiz-mark>Für später merken</button></div>
 </dialog>
 <dialog id=add><div class=row><h2>Stoff hinzufügen</h2><button onclick="add.close()">Schließen ×</button></div>
@@ -496,6 +496,7 @@ const quizEntries = base.flatMap(section =>
   (quizBank[section.id] || []).map(([question],i) =>
     ({section, question, criteria:quizCriteria[section.id][i]})));
 let quizQueue = [], currentQuestion, previousQuestion;
+let quizHistory=[], quizPosition=-1;
 const reviewKey=entry=>entry.section.id+' '+entry.question;
 const reviewStorage='bvw-quiz-review-v1';
 let quizReview=new Set();
@@ -525,7 +526,33 @@ for (const n of parts) {
   quizTopic.append(group);
 }
 
+function saveQuizAnswer(){
+  const page=quizHistory[quizPosition];
+  if(page){
+    page.response=quizResponse.value;
+    page.feedbackVisible=!quizSolution.hidden;
+  }
+}
+function showQuizQuestion(){
+  const page=quizHistory[quizPosition];
+  currentQuestion=page.entry;
+  $('quiz-chapter').textContent=currentQuestion.section.title;
+  $('quiz-question').textContent=currentQuestion.question;
+  quizResponse.value=page.response;
+  $('quiz-status').textContent='';
+  quizSolution.hidden=true;
+  $('quiz-answer').textContent='';
+  if(page.feedbackVisible&&page.response.trim())renderQuizFeedback(page.response);
+  $('quiz-prev').disabled=quizPosition===0;
+  syncQuizReview();
+}
 function nextQuizQuestion() {
+  saveQuizAnswer();
+  if(quizPosition+1<quizHistory.length){
+    quizPosition++;
+    showQuizQuestion();
+    return;
+  }
   if (!quizQueue.length) {
     const choice = quizTopic.value;
     quizQueue = quizEntries.filter(entry => {
@@ -547,22 +574,17 @@ function nextQuizQuestion() {
       [quizQueue[0],quizQueue[quizQueue.length-1]]=[quizQueue.at(-1),quizQueue[0]];
     }
   }
-  currentQuestion = previousQuestion = quizQueue.pop();
-  $('quiz-chapter').textContent = currentQuestion.section.title;
-  $('quiz-question').textContent = currentQuestion.question;
-  quizResponse.value = '';
-  $('quiz-status').textContent = '';
-  quizSolution.hidden = true;
-  quizReveal.disabled = false;
-  $('quiz-answer').textContent = '';
-  syncQuizReview();
+  previousQuestion=quizQueue.pop();
+  quizHistory.push({entry:previousQuestion,response:'',feedbackVisible:false});
+  quizPosition++;
+  showQuizQuestion();
 }
 
 $('quiz-launch').onclick=()=>{
   if (!currentQuestion) nextQuizQuestion();
   quiz.showModal();
 };
-quizTopic.onchange=()=>{quizQueue=[];nextQuizQuestion()};
+quizTopic.onchange=()=>{quizQueue=[];quizHistory=[];quizPosition=-1;nextQuizQuestion()};
 $('quiz-repeat').onclick=()=>{quizTopic.value='review';quizTopic.onchange()};
 $('quiz-mark').onclick=()=>{
   quizReview.add(reviewKey(currentQuestion));
@@ -578,6 +600,13 @@ $('quiz-known').onclick=()=>{
 };
 syncQuizReview();
 $('quiz-next').onclick=()=>{nextQuizQuestion();quizResponse.focus()};
+$('quiz-prev').onclick=()=>{
+  if(quizPosition<=0)return;
+  saveQuizAnswer();
+  quizPosition--;
+  showQuizQuestion();
+  quizResponse.focus();
+};
 quizReveal.onclick=()=>{
   const response=quizResponse.value.trim();
   if(!response){
@@ -586,6 +615,12 @@ quizReveal.onclick=()=>{
     return;
   }
   $('quiz-status').textContent='';
+  renderQuizFeedback(response);
+  const output=$('quiz-answer');
+  output.tabIndex=-1;
+  output.focus();
+};
+function renderQuizFeedback(response){
   const normalized=response.toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/\p{M}/gu,'');
   const missing=currentQuestion.criteria.filter(([pattern])=>!pattern.test(normalized));
   const output=$('quiz-answer');
@@ -606,9 +641,7 @@ quizReveal.onclick=()=>{
     output.append(list);
   }
   quizSolution.hidden=false;
-  output.tabIndex=-1;
-  output.focus();
-};
+}
 $('quiz-source').onclick=()=>{
   quiz.close();
   const {section}=currentQuestion;
