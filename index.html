@@ -107,6 +107,10 @@ dialog .preview button:not(.primary):hover { background: #e8f2ed; }
 }
 #ask-query { min-height: 75px; }
 #ask-result { margin-top: 16px; }
+.chapter-ask { margin-top: 12px; color: var(--g); border: 1px solid var(--line); }
+#exam-tasks { display: grid; gap: 12px; margin-bottom: 12px; }
+#exam-tasks label { display: block; margin-top: 14px; font-weight: 650; }
+#exam-result li { margin-bottom: 10px; }
 </style>
 
 <header><div class=bar><button id=menu aria-label="Inhalt öffnen" onclick="nav.classList.toggle('open')">☰</button><button class=brand onclick="go(1)"><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.8"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></svg>BVW <span>Lernraum</span></button><label class=search><svg width=21 height=21 viewBox="0 0 24 24" fill=none stroke="#58716b" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input id=q type=search placeholder="Alle Lernteile durchsuchen …" aria-label="Alle Lernteile durchsuchen"><kbd>/</kbd></label><div class=header-actions><button id=quiz-launch class=quiz-launch>Abfragen</button><button class=primary onclick="add.showModal()">＋ Stoff hinzufügen</button></div><button id=ask-launch class=ask-launch>Frage zum Stoff</button></div></header>
@@ -126,12 +130,24 @@ dialog .preview button:not(.primary):hover { background: #e8f2ed; }
     <button id=ask-source>Zum passenden Lernstoff</button>
   </section>
 </dialog>
+<dialog id=exam aria-labelledby=exam-title>
+  <div class=row><h2 id=exam-title>Probe-Schularbeit</h2><form method=dialog><button>Schließen ×</button></form></div>
+  <p>Eigene Übung aus deinem BVW-Stoff, angelehnt an den österreichischen Tourismus-Lehrplan. Die Lösungen erscheinen nach der Abgabe.</p>
+  <p><a href="https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&amp;Anlage=2%2F3&amp;Gesetzesnummer=20009369" target="_blank" rel="noopener">Tourismus-Lehrplan im RIS</a></p>
+  <label for=exam-mode>Übung auswählen</label><select id=exam-mode>
+    <option value=all>Gemischte Probe-Schularbeit</option><option value=0>Praxisfall: Rechnung und Lieferschein</option>
+    <option value=1>Praxisfall: Rechtsform und Vollmacht</option><option value=2>Praxisfall: Kredit und Geldanlage</option>
+  </select>
+  <form id=exam-form><div id=exam-tasks></div><button class=primary>Abgeben und auswerten</button></form>
+  <div id=exam-result aria-live=polite></div>
+</dialog>
 <template id=art><svg viewBox="0 0 282 188" fill="none" stroke="#184c43" stroke-width="2.4" stroke-linejoin="round"><circle cx="146" cy="96" r="85" fill="#c5e7db" stroke="none"/><g transform="rotate(-9 138 102)"><path d="M36 58L138 79L237 57V147L139 169L36 145Z" fill="#17816d"/><path d="M45 51Q89 46 138 72Q186 48 228 51V139Q181 135 138 158Q94 137 45 138Z" fill="#fffdf3"/><path d="M52 44Q94 39 138 69Q182 39 221 44V132Q181 128 138 154Q91 128 52 132Z" fill="#fffdf6"/><path d="M138 69V154M65 64Q91 62 123 80M65 77Q91 75 123 93M65 90Q91 88 114 101M154 81Q181 65 207 64M154 94Q181 78 207 77M154 107Q181 91 199 92" stroke="#75a99d"/><path d="M78 132L78 163L88 157L96 166V135" fill="#f3ac4e"/></g><g transform="rotate(32 204 87)"><rect x="194" y="15" width="17" height="100" rx="4" fill="#ffc15d"/><path d="M194 115L203 136L211 115ZM194 29H211M203 34V114" fill="#fff3cd"/></g><path d="M33 22V42M23 32H43M254 111V127M246 119H262M102 13V25M96 19H108" stroke-linecap="round"/></svg></template>
 <dialog id=zoom><div class=row><b>Abbildung</b><button onclick="zoom.close()">Schließen ×</button></div><div style="overflow:auto;max-height:74dvh"><img id=large onclick="this.classList.toggle('big')"></div><small>Zum Zoomen ins Bild tippen.</small></dialog>
 <dialog id=quiz aria-labelledby=quiz-title>
   <div class=row><h2 id=quiz-title>Wissen abfragen</h2><form method=dialog><button>Schließen ×</button></form></div>
   <label for=quiz-topic>Thema</label>
   <select id=quiz-topic></select>
+  <div class="row quiz-actions"><button id=quiz-repeat>Nochmal üben (0)</button><button id=exam-launch>Probe-Schularbeit und Praxisfälle</button></div>
   <section class=quiz-paper aria-live=polite aria-atomic=true>
     <small id=quiz-chapter></small>
     <h3 id=quiz-question></h3>
@@ -144,6 +160,7 @@ dialog .preview button:not(.primary):hover { background: #e8f2ed; }
     <button id=quiz-source>Zum passenden Lernstoff</button>
   </section>
   <div class="row quiz-actions"><button id=quiz-reveal class=primary>Antwort prüfen</button><button id=quiz-next>Nächste Frage</button></div>
+  <div class="row quiz-actions"><button id=quiz-known>Kann ich</button><button id=quiz-mark>Für später merken</button></div>
 </dialog>
 <dialog id=add><div class=row><h2>Stoff hinzufügen</h2><button onclick="add.close()">Schließen ×</button></div>
 <p>Wähle eine Datei oder schreibe eigenen Text. Erst nach deiner Bestätigung wird der Stoff in diesem Browser gespeichert.</p>
@@ -191,7 +208,7 @@ function sectionExtras(section) {
     ? '<section class="chapter-recap target" id="'+section.id+'brecap"><h3>Kurz zusammengefasst</h3><p>'+
       esc(section.recap)+'</p></section>'
     : '';
-  return notes + recap + sectionReferences(section);
+  return notes + '<button class="chapter-ask" data-ask-section="'+section.id+'">Zu diesem Kapitel fragen</button>' + recap + sectionReferences(section);
 }
 function sectionReferences(section) {
   if (!section.references?.length) return '';
@@ -226,7 +243,7 @@ if(b.table)return '<small>Seitlich scrollen, um alle Spalten zu sehen.</small><d
 if(b.img)return '<figure id="'+id+'"><img tabindex=0 src="'+b.img+'" alt="'+esc(b.cap||'Abbildung')+'"><figcaption>'+esc(b.cap)+' · Zum Vergrößern antippen</figcaption><details><summary>'+(b.page?'Seitentext':'Bildtext')+'</summary>'+esc(b.ocr)+'</details></figure>'
 return '<p id="'+id+'" class="target '+(b.li?'li':'')+'">'+(b.h||esc(b.text).replaceAll('\n','<br>'))+'</p>'}
 document.addEventListener('click',e=>{if(e.target.matches('figure img')){large.src=e.target.src;large.className='';zoom.showModal()}})
-document.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('figure img'))e.target.click();if(add.open||zoom.open||$('quiz').open||$('ask').open)return;if(e.key==='/'&&e.target!==q){e.preventDefault();q.focus()}if(e.key==='Escape'){nav.classList.remove('open');go(part)}}
+document.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('figure img'))e.target.click();if(add.open||zoom.open||$('quiz').open||$('ask').open||$('exam').open)return;if(e.key==='/'&&e.target!==q){e.preventDefault();q.focus()}if(e.key==='Escape'){nav.classList.remove('open');go(part)}}
 function go(n,id,term='',type=''){
 part=n;q.value='';nav.classList.remove('open');let list=all(n),a=list.find(s=>s.title.startsWith('Lernteil ')),h=list.find(s=>s.kind==='Heading 1')
 navigation(list.find(s=>s.id===id||id?.startsWith(s.id+'b'))?.id||topics(n)[0].id)
@@ -479,8 +496,27 @@ const quizEntries = base.flatMap(section =>
   (quizBank[section.id] || []).map(([question],i) =>
     ({section, question, criteria:quizCriteria[section.id][i]})));
 let quizQueue = [], currentQuestion, previousQuestion;
+const reviewKey=entry=>entry.section.id+' '+entry.question;
+const reviewStorage='bvw-quiz-review-v1';
+let quizReview=new Set();
+try {
+  const saved=JSON.parse(localStorage.getItem(reviewStorage)||'[]');
+  if(Array.isArray(saved))quizReview=new Set(saved);
+} catch {}
+function syncQuizReview(){
+  const count=quizEntries.filter(entry=>quizReview.has(reviewKey(entry))).length;
+  $('quiz-repeat').textContent='Nochmal üben ('+count+')';
+  $('quiz-repeat').disabled=count===0;
+  $('quiz-mark').disabled=!!currentQuestion&&quizReview.has(reviewKey(currentQuestion));
+}
+function saveQuizReview(){
+  try {localStorage.setItem(reviewStorage,JSON.stringify([...quizReview]));}
+  catch {$('quiz-status').textContent='Die Merkliste gilt in dieser Sitzung.'}
+  syncQuizReview();
+}
 
 quizTopic.add(new Option('Alle Lernteile', 'all'));
+quizTopic.add(new Option('Gemerkte Fragen', 'review'));
 for (const n of parts) {
   const group = document.createElement('optgroup');
   group.label = title(n);
@@ -492,8 +528,17 @@ for (const n of parts) {
 function nextQuizQuestion() {
   if (!quizQueue.length) {
     const choice = quizTopic.value;
-    quizQueue = quizEntries.filter(({section}) =>
-      choice==='all' || choice==='part-'+section.n || choice===section.id);
+    quizQueue = quizEntries.filter(entry => {
+      const {section}=entry;
+      return choice==='all' || choice==='part-'+section.n || choice===section.id ||
+        (choice==='review'&&quizReview.has(reviewKey(entry)));
+    });
+    if(!quizQueue.length){
+      quizTopic.value='all';
+      nextQuizQuestion();
+      $('quiz-status').textContent='Die Merkliste ist leer. Du übst wieder alle Themen.';
+      return;
+    }
     for (let i=quizQueue.length-1;i>0;i--) {
       const j = Math.floor(Math.random()*(i+1));
       [quizQueue[i],quizQueue[j]]=[quizQueue[j],quizQueue[i]];
@@ -510,6 +555,7 @@ function nextQuizQuestion() {
   quizSolution.hidden = true;
   quizReveal.disabled = false;
   $('quiz-answer').textContent = '';
+  syncQuizReview();
 }
 
 $('quiz-launch').onclick=()=>{
@@ -517,6 +563,20 @@ $('quiz-launch').onclick=()=>{
   quiz.showModal();
 };
 quizTopic.onchange=()=>{quizQueue=[];nextQuizQuestion()};
+$('quiz-repeat').onclick=()=>{quizTopic.value='review';quizTopic.onchange()};
+$('quiz-mark').onclick=()=>{
+  quizReview.add(reviewKey(currentQuestion));
+  $('quiz-status').textContent='Für später gemerkt.';
+  saveQuizReview();
+};
+$('quiz-known').onclick=()=>{
+  const removed=reviewKey(currentQuestion);
+  quizReview.delete(removed);
+  if(quizTopic.value==='review')quizQueue=quizQueue.filter(entry=>reviewKey(entry)!==removed);
+  saveQuizReview();
+  nextQuizQuestion();
+};
+syncQuizReview();
 $('quiz-next').onclick=()=>{nextQuizQuestion();quizResponse.focus()};
 quizReveal.onclick=()=>{
   const response=quizResponse.value.trim();
@@ -585,7 +645,20 @@ const askEntries=base.flatMap(section=>{
     labelTerms:new Set(askTerms(entry.label)),bodyTerms:new Set(askTerms(entry.body))}));
 });
 let answerSource;
-$('ask-launch').onclick=()=>{askDialog.showModal();askQuery.focus()};
+let askChapter;
+function openAsk(chapter){
+  askChapter=chapter;
+  $('ask-title').textContent=chapter?'Frage zu: '+chapter.title:'Frage zum Stoff';
+  askResult.hidden=true;
+  askStatus.textContent='';
+  askDialog.showModal();
+  askQuery.focus();
+}
+$('ask-launch').onclick=()=>openAsk();
+main.addEventListener('click',event=>{
+  const button=event.target.closest('.chapter-ask');
+  if(button)openAsk(base.find(section=>section.id===button.dataset.askSection));
+});
 $('ask-form').onsubmit=event=>{
   event.preventDefault();
   askResult.hidden=true;
@@ -595,7 +668,12 @@ $('ask-form').onsubmit=event=>{
     const score=matched.reduce((total,term)=>total+(entry.labelTerms.has(term)?5:2),0);
     return {entry,count:matched.length,score:score+entry.weight};
   }).filter(({count})=>count>0&&count>=Math.ceil(terms.length*.6))
-    .sort((a,b)=>b.count-a.count||b.score-a.score);
+    .sort((a,b)=>b.count-a.count||
+      Number(b.entry.section===askChapter)-Number(a.entry.section===askChapter)||b.score-a.score);
+  if(!ranked.length&&askChapter&&terms.length===0){
+    const recap=askChapter.recap;
+    if(recap)ranked.push({entry:{section:askChapter,id:askChapter.id,body:recap}});
+  }
   if(!ranked.length){
     askStatus.textContent='Dazu habe ich keine passende Antwort im Lernstoff gefunden. Versuch es mit einem Begriff wie ABGB, Prokura oder Anleihe.';
     return;
@@ -628,6 +706,105 @@ $('ask-form').onsubmit=event=>{
 $('ask-source').onclick=()=>{
   askDialog.close();
   go(answerSource.section.n,answerSource.id);
+};
+
+const examCases=[
+  {
+    title:'Kaufvertrag: Lieferung für ein Mühlviertler Hotel',
+    scenario:'Ein Hotel bestellt über einen Webshop 24 Saunatücher zu je 18 € netto für den Betrieb. Der Lieferant bestätigt Bestellung und Termin. Der Lieferschein LS-18 und die Lieferung weisen 24 Stück aus. Auf der Rechnung RE-91 stehen in Position 2 dagegen 27 Stück zu je 18 € netto. Umsatzsteuer bleibt für diese Aufgabe außer Betracht.',
+    tasks:[
+      {question:'Erkläre, durch welche zwei Erklärungen der Vertrag zustande kommt und ob das FAGG gilt.', solution:'Die Bestellung ist hier das Angebot, die Auftragsbestätigung die Annahme. Das Hotel kauft für den Betrieb. Es ist B2B und das FAGG gilt nicht.'},
+      {question:'Wie hoch ist der richtige Nettobetrag für die Tücher? Gib nur den Betrag in Euro ein.', number:432, solution:'24 × 18 € ergeben 432 € netto.'},
+      {question:'Schreibe einen Prüfvermerk mit Rechnungsnummer, Position, Istwert, Sollwert und gewünschter Abhilfe. Ordne den Fehler ein.', solution:'RE-91, Pos. 2 beanstandet. Ist: 27 Stück zu je 18 €, insgesamt 486 € netto. Soll: 24 Stück, insgesamt 432 € netto laut Bestellung und LS-18. Differenz: 54 € netto. Berichtigung angefordert. Es ist ein sachlicher Fehler, weil die verrechnete Menge falsch ist.'},
+      {question:'Eine Privatperson bestellt im selben Shop ein normales Saunatuch für zu Hause. Was ändert sich beim Rücktritt?', solution:'Es ist ein B2C-Fernabsatzgeschäft. Bei diesem normalen Saunatuch gilt grundsätzlich die Rücktrittsfrist von 14 Tagen ab Erhalt, sofern keine Ausnahme greift.'}
+    ]
+  },
+  {
+    title:'Unternehmensgründung: Café im Salzkammergut',
+    scenario:'Lena möchte ein Café leiten. Armin will Geld einbringen und die Zahlen kontrollieren. Er möchte nur begrenzt für Schulden haften. Gemeinsam überlegen sie, ob sie eine OG, eine KG oder eine GmbH gründen sollen.',
+    tasks:[
+      {question:'Welche Rolle passt zu Armin, wenn die beiden eine KG gründen? Was bedeutet sie für Leitung und Haftung?', solution:'Armin kann Kommanditist werden. Er hat grundsätzlich Kontrollrechte und führt die Geschäfte nicht. Er haftet Gläubigern grundsätzlich bis zur eingetragenen Haftsumme, soweit seine geleistete Einlage diese nicht deckt.'},
+      {question:'Begründe, warum eine OG schlecht zu Armins Wunsch passt. Was ist bei der GmbH anders?', solution:'Bei der OG haften alle Gesellschafter persönlich, unbeschränkt und solidarisch. Gläubiger können die ganze offene Summe von einem Gesellschafter verlangen. Bei der GmbH haftet grundsätzlich die Gesellschaft mit ihrem Vermögen. Persönliche Bürgschaften sind gesondert zu prüfen.'},
+      {question:'Bei einer GmbH erhält der Einkäufer eine Arthandlungsvollmacht für gewöhnliche Wareneinkäufe. Darf er damit einen Bankkredit aufnehmen?', solution:'Ein gewöhnlicher Einkauf fällt unter diese Handlungsvollmacht. Für ein Darlehen braucht der Einkäufer eine besondere Ermächtigung. Prokura würde grundsätzlich auch die Aufnahme eines Kredits umfassen.'},
+      {question:'Welches Register hilft dem Lieferanten zu prüfen, wer für die GmbH zeichnen darf?', solution:'Im Firmenbuch stehen die vertretungsbefugten Personen und ihre Zeichnungsregel. Daraus kann der Lieferant beispielsweise ablesen, ob jemand allein oder gemeinsam unterschreiben muss.'}
+    ]
+  },
+  {
+    title:'Kreditinstitute und Geldanlage: Investition einer Pension',
+    scenario:'Eine Pension möchte einen neuen Frühstücksraum finanzieren. Eine Bank bietet einen Kredit mit variablem Sollzins an. Der Referenzzins beträgt 3 Prozent und der Aufschlag 1,5 Prozentpunkte. Einen getrennten Teil der Rücklage will die Pension jederzeit für Reparaturen verfügbar halten.',
+    tasks:[
+      {question:'Wie hoch ist der variable Sollzins? Gib nur die Zahl in Prozent ein.', number:4.5, solution:'3 Prozent plus 1,5 Prozentpunkte ergeben 4,5 Prozent Sollzins.'},
+      {question:'Welche zwei Unterlagen kann die Bank für die Bonitätsprüfung verlangen? Welche Frage beantwortet die Prüfung?', solution:'Zum Beispiel Jahresabschlüsse und eine Liquiditäts- oder Finanzplanung. Die Bank prüft, ob der Betrieb den Kredit samt Zinsen voraussichtlich bezahlen kann und will.'},
+      {question:'Welches Ziel des magischen Dreiecks ist für die Reparaturrücklage besonders wichtig? Warum ist lang gebundenes Festgeld dafür ungünstig?', solution:'Verfügbarkeit ist besonders wichtig. Für eine unerwartete Reparatur muss die Pension rasch an das Geld kommen. Festgeld ist bis zum vereinbarten Termin gebunden.'},
+      {question:'Eine Anleihe mit 2.000 € Nennwert zahlt einen jährlichen Kupon von 3 Prozent. Wie viele Euro Zinsen sind das pro Jahr? Gib nur den Betrag ein.', number:60, solution:'2.000 × 0,03 ergeben 60 € pro Jahr vor Steuern und Kosten, sofern der Emittent zahlt.'}
+    ]
+  }
+];
+const examDialog=$('exam');
+const examMode=$('exam-mode');
+const examTasks=$('exam-tasks');
+const examResult=$('exam-result');
+let activeExamTasks=[];
+
+function renderExam(){
+  const cases=examMode.value==='all'?examCases:[examCases[Number(examMode.value)]];
+  examTasks.replaceChildren();
+  examResult.replaceChildren();
+  activeExamTasks=[];
+  for(const practiceCase of cases){
+    const section=document.createElement('section');
+    section.className='quiz-paper';
+    const heading=document.createElement('h3');
+    heading.textContent=practiceCase.title;
+    const scenario=document.createElement('p');
+    scenario.textContent=practiceCase.scenario;
+    section.append(heading,scenario);
+    for(const task of practiceCase.tasks){
+      const number=activeExamTasks.length+1;
+      const label=document.createElement('label');
+      label.htmlFor='exam-response-'+number;
+      label.textContent=number+'. '+task.question;
+      const response=document.createElement(task.number===undefined?'textarea':'input');
+      response.id=label.htmlFor;
+      if(task.number!==undefined){response.inputMode='decimal';response.className='field'}
+      activeExamTasks.push({task,response});
+      section.append(label,response);
+    }
+    examTasks.append(section);
+  }
+}
+examMode.onchange=renderExam;
+$('exam-launch').onclick=()=>{
+  quiz.close();
+  if(!activeExamTasks.length)renderExam();
+  examDialog.showModal();
+};
+$('exam-form').onsubmit=event=>{
+  event.preventDefault();
+  examResult.replaceChildren();
+  let correct=0,numbers=0;
+  const list=document.createElement('ol');
+  for(const {task,response} of activeExamTasks){
+    const item=document.createElement('li');
+    const raw=response.value.trim();
+    let status=raw?'Vergleiche deine Antwort mit der Lösung.':'Offen gelassen.';
+    if(task.number!==undefined){
+      numbers++;
+      if(raw){
+        const value=Number(raw.replace(/\s/g,'').replace(',','.'));
+        const matches=Number.isFinite(value)&&Math.abs(value-task.number)<0.0001;
+        if(matches)correct++;
+        status=matches?'Rechenantwort richtig.':'Rechenantwort weicht ab.';
+      }
+    }
+    item.textContent=status+' '+task.solution;
+    list.append(item);
+  }
+  const heading=document.createElement('h3');
+  heading.textContent=numbers?correct+' von '+numbers+' Rechenantworten richtig':'Lösungen zum Selbstvergleich';
+  examResult.append(heading,list);
+  heading.tabIndex=-1;
+  heading.focus();
 };
 
 index();go(1)
