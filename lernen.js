@@ -360,6 +360,8 @@ function saveQuizReview(){
 }
 
 quizTopic.add(new Option('Alle Lernteile', 'all'));
+quizTopic.add(new Option('79 neue Fragen', 'new'));
+quizTopic.add(new Option('Noch nicht geübt', 'unseen'));
 quizTopic.add(new Option('Gemerkte Fragen', 'review'));
 quizTopic.add(new Option('Gezielt wiederholen', 'weak'));
 const formats=document.createElement('optgroup');
@@ -392,6 +394,7 @@ function showQuizQuestion(){
   currentQuestion=page.entry;
   $('quiz-chapter').textContent='Frage '+(quizPosition+1)+' · '+currentQuestion.section.title;
   hideRoundSummary();
+  $('length-setting').hidden=!!sprintEnd;
   questionInputs(page);
   updateQuizProgress();animateQuestion();
   if(quiz.open)quiz.scrollTop=0;
@@ -429,8 +432,8 @@ function nextQuizQuestion() {
     const choice = quizTopic.value;
     quizQueue=createQueue(choice);
     if(!quizQueue.length){
-      quizTopic.value='all';quizTopic.onchange();
-      $('quiz-status').textContent=choice==='weak'?'Alles wiederholt. Du übst wieder alle Themen.':'Die Merkliste ist leer. Du übst wieder alle Themen.';
+      quizTopic.value='all';switchTopic(true);
+      $('quiz-status').textContent=choice==='unseen'?'Du hast bereits alle Fragen geübt. Weiter geht es mit allen Themen.':choice==='weak'?'Alles wiederholt. Du übst wieder alle Themen.':'Die Merkliste ist leer. Du übst wieder alle Themen.';
       return;
     }
     if (quizQueue.length>1 && quizQueue.at(-1)===previousQuestion) {
@@ -455,11 +458,11 @@ let currentTopic='all';
 const roundTopics=new Map();
 function switchTopic(fresh=false){
   const next=quizTopic.value;
-  if(!fresh&&sprintEnd){
+  if(!fresh){
     saveQuizAnswer();
     roundTopics.set(currentTopic,{queue:quizQueue,history:quizHistory,position:quizPosition,previous:previousQuestion,pending:pendingQuiz});
     const old=roundTopics.get(next);
-    if(old&&old.position>=0&&!['review','weak'].includes(next)){
+    if(old&&old.position>=0&&!['review','weak','unseen'].includes(next)&&!old.history.at(-1)?.ended){
       currentTopic=next;
       quizQueue=old.queue;quizHistory=old.history;quizPosition=old.position;previousQuestion=old.previous;pendingQuiz=old.pending;
       showQuizQuestion();
@@ -505,13 +508,16 @@ quizReveal.onclick=()=>{
   const output=$('quiz-answer');
   output.tabIndex=-1;
   output.focus({preventScroll:true});
-  ($('round-summary').hidden?output:$('round-summary')).scrollIntoView({block:'nearest'});
+  const actions=quiz.querySelector('.action-bar');
+  const fits=actions.getBoundingClientRect().bottom-quizSolution.getBoundingClientRect().top<quiz.clientHeight-95;
+  if(fits)actions.scrollIntoView({block:'nearest'});
+  else output.scrollIntoView({block:'start'});
 };
 function renderQuizFeedback(response,record=false){displayResult(response,record)}
 $('quiz-source').onclick=()=>{
   quiz.close();
   const {section}=currentQuestion;
-  go(section.n,section.id);
+  go(section.n,currentQuestion.target||section.id);
 };
 
 const askDialog=$('ask');

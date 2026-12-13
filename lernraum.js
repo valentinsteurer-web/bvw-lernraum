@@ -104,6 +104,16 @@ function continueAt(){
   const i=chapters.indexOf(last)+1;
   return chapters.slice(i).concat(chapters.slice(0,i)).find(s=>!completed.has(s.id));
 }
+function moduleArt(n){
+  const paths=[
+    '',
+    'M49 10h45l12 12v44H49zM94 10v13h12M59 23h21m-21 9h30m-30 9h20M16 48l19-10 18 10v18l-18 9-19-9zm0 0 19 9 18-9M35 57v18M96 48l22-22 6 6-22 22-10 4zM70 58h14',
+    'M5 67h127M14 67V37l23-9v39M44 67V17h47v50M55 17V9h25v8M98 67V29l23 8v30M60 67V52h15v15M22 43v4m7-4v4m-7 7v4m7-4v4m77-15v4m7-4v4m-7 7v4m7-4v4M54 26h6v6h-6zM65 26h6v6h-6zM76 26h6v6h-6zM54 39h6v6h-6zM65 39h6v6h-6zM76 39h6v6h-6z',
+    'M8 68h121M23 68V52h14v16M49 68V41h14v27M75 68V50h14v18M101 68V31h14v37M11 45l41-24 28 11 38-25m-19 1 19-1-6 18'
+  ];
+  return '<svg class="module-art" viewBox="0 0 138 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[n]+'"/></svg>';
+}
+
 function dashboard(){
   const target=continueAt();
   const amount=completed.size,total=chapters.length;
@@ -112,19 +122,19 @@ function dashboard(){
   const modules=parts.map(n=>{
     const list=topics(n),num=countDone(list);
     return `<button class="module tone${n}" onclick="go(${n})">
-      <span class=module-head><span class=tile>${icon(icons[n],25)}</span><span class=tag>Lernteil 0${n}</span>${icon('up',19)}</span>
+      ${moduleArt(n)}<span class=module-head><span class=tile>${icon(icons[n],25)}</span><span class=tag>Lernteil 0${n}</span>${icon('up',19)}</span>
       <span class=module-title>${shortTitles[n]}</span>
-      <span class=module-meta>${num} von ${list.length} Kapiteln gelernt</span><span class="meter chapter-strip" aria-hidden="true">${list.map(s=>`<i class="${completed.has(s.id)?'filled':''}"></i>`).join('')}</span><span class=quiz-stat>${quizStats(n)}</span>
+      <span class=module-meta>${num} von ${list.length} Kapiteln gelernt</span><span class="meter chapter-strip" aria-hidden="true">${list.map(s=>`<i class="${completed.has(s.id)?'filled':''}"></i>`).join('')}</span><span class=quiz-stat>${icon('quiz',14)} ${quizStats(n)}</span>
     </button>`;
   }).join('');
   main.innerHTML=`
     <section class=landscape>
       <div class=overview>
-        <div class=kicker>${icon('cap',19)} Prüfungsvorbereitung</div>
+        <div class=kicker>${icon('cap',19)} Prüfungsvorbereitung <span class=hero-count>${amount} / ${total} Kapitel gelernt</span></div>
         <h1>${learned?'Alle Kapitel gelernt!':'BVW-Schularbeit'}</h1>
         <div class=hero-actions>
           <div class=resume><button class=primary onclick="go(${target.n},'${target.id}')">${learned?'Wiederholen':last?'Weiterlernen':'Lernen starten'} ${icon('arrow',18)}</button></div>
-          <div class=score>${progressRing(amount,total,'Kapitel gelernt')}<span><strong>${amount} von ${total}</strong> Kapiteln gelernt</span></div>
+          <button class="quick-five" onclick="quickFive()">${icon('quiz',18)} ${sprintEnd?'Kurzrunde':'5 Fragen üben'}</button>
         </div>
         ${last?'<p class=resume-title>'+esc(target.title)+'</p>':''}
       </div>
@@ -133,9 +143,9 @@ function dashboard(){
     ${recommendation()}
     <div class="section-title row"><h2>Deine Lernteile</h2><button class=highlight onclick="recaps()">${icon('list',18)} Kurzfassungen</button></div>
     <div class=modules>${modules}</div>
-    <div class="section-title row"><h2>Üben und wiederholen</h2></div>
+    <div class="section-title row"><h2>Üben und wiederholen</h2><button class="highlight open-insights" onclick="showInsights()">${icon('chart',18)} Lernstand</button></div>
     <div class=practice>
-      <button onclick="$('quiz-launch').click()" class=tone2><span class=tile>${icon('quiz',23)}</span><span>Abfragen<small>${quizEntries.length} Fragen zum Stoff</small></span>${icon('more',18)}</button>
+      <button onclick="$('quiz-launch').click()" class=tone2><span class=tile>${icon('quiz',23)}</span><span>Abfragen<small>${quizEntries.length} Fragen · 3 Formate</small></span>${icon('more',18)}</button>
       <button onclick="$('exam-launch').click()" class="tone3 featured"><span class=tile>${icon('exam',23)}</span><span>Probe-Schularbeit<small>${examCases.length} Praxisfälle · ${examCases.flatMap(e=>e.tasks).length} Aufgaben</small></span>${icon('more',18)}</button>
       <button onclick="openReview()" class=tone1><span class=tile>${icon('star',23)}</span><span>Merkliste<small>${reviewCount===1?'1 gemerkte Frage':reviewCount+' gemerkte Fragen'}</small></span>${icon('more',18)}</button>
     </div>
@@ -205,7 +215,7 @@ function article(s){
     ${lessonItems(s).map(x=>x.render()).join('')}${sectionExtras(s)}${actions}</article>`;
 }
 function practiceChapter(id){
-  if(id==='weak'||quizTopic.value!==id||!currentQuestion){quizTopic.value=id;quizTopic.onchange()}
+  if(id==='weak'||id==='unseen'||quizTopic.value!==id||!currentQuestion){quizTopic.value=id;quizTopic.onchange()}
   quiz.showModal();
 }
 function remember(id){
@@ -553,6 +563,101 @@ for(const line of pairs.trim().split('\n')){
   const [id,topic,...matches]=line.split('|');
   addExercise(id,'Ordne zu – '+topic,{type:'match',pairs:matches.filter(m=>m.includes('=')).map(m=>m.split('=')),distractors:matches.filter(m=>!m.includes('='))});
 }
+// Zusätzliche Aufgaben. Die erste Angabe verweist auf den Abschnitt oder die Tabelle.
+const moreExercises=`
+3a0|Zwei Betriebe dürfen eine gesetzliche Regel durch eine eigene Vereinbarung ersetzen. Wie heißt so eine Regel?|Nachgiebiges Recht|Zwingendes Recht|Rücktrittsrecht|Eigentumsvorbehalt|Nachgiebige Regeln gelten, wenn die Vertragspartner nichts anderes vereinbaren.
+3b6|Eine Hotelchefin kauft im Sportgeschäft Ski für ihren privaten Urlaub. Welche Geschäftsart liegt vor?|B2C|B2B|C2C|C2B|Für diesen Kauf handelt die Hotelchefin als Privatperson. Entscheidend ist der Zweck des Kaufs.
+3a1|Die Bank erklärt dir vor dem Abschluss eines privaten Kredits die Kosten. Welches Gesetz passt dazu?|VKrG|PHG|ECG|UGB|Das Verbraucherkreditgesetz regelt unter anderem die Informationen vor der Kreditvergabe.
+3b4|Weitere Gesetze|Schäden durch fehlerhafte Produkte=PHG|Elektronischer Geschäftsverkehr=ECG|Verbraucherkredite=VKrG|ABGB|UGB
+4b6|Eine Pension bestellt nach einem unverbindlichen Prospekt. Der Händler liefert die bestellten Gläser ohne weitere Nachricht. Worin liegt die Annahme?|In der passenden Lieferung|Im Prospekt|In der Bestellung der Pension|Im Lesen des Prospekts|Die Pension macht das Angebot mit ihrer Bestellung. Der Händler nimmt es hier durch die Lieferung an.
+4b7|Die Ware und der Preis stehen fest. Der Händler schreibt aber „freibleibend“. Was fehlt für ein verbindliches Angebot?|Der Bindungswille|Die Geschäftsfähigkeit|Die Warenart|Die Zahlungsfrist|Mit „freibleibend“ behält sich der Händler die Entscheidung vor.
+4b8|Du legst ein Getränk auf die Kassa und bezahlst wortlos. Wie zeigst du deine Zustimmung?|Durch schlüssiges Handeln|Allein durch Schweigen|Durch eine Anfrage|Durch eine Anpreisung|Am Bezahlen erkennt man deine Zustimmung auch ohne Worte.
+4b3|Jemand zwingt einen Lieferanten durch eine Drohung zur Unterschrift. Welche Voraussetzung ist betroffen?|Freiwilligkeit|Mengenangabe|Lieferfähigkeit|Vertragsform|Eine Unterschrift unter Zwang ist keine freie Entscheidung.
+4b3|Voraussetzungen für einen Kaufvertrag|Beide wollen dasselbe=Übereinstimmende Willenserklärungen|Beide dürfen den Vertrag selbst schließen=Geschäftsfähigkeit|Der Kauf ist gesetzlich zulässig=Erlaubtheit|Freiwilligkeit|Bindungsdauer
+5b1|Im Vertrag steht „am Montag bis 9 Uhr, Hintereingang der Hotelküche“. Was bezeichnet der Hintereingang?|Lieferort|Lieferzeit|Zahlungsort|Warenart|Der Lieferort bestimmt, wohin die Ware gebracht werden muss.
+5b0|Auf welche beiden Angaben bezieht sich die gesetzliche Grundregel zu Ware und Gegenleistung?|Kaufgegenstand und Kaufpreis|Lieferort und Zahlungsfrist|Verpackung und Herkunft|Lieferzeit und Zahlungsform|Ware und Preis müssen feststehen oder sich bestimmen lassen.
+5b1|Im Angebot steht „20 kg Äpfel aus Österreich“. Welche Angabe beschreibt die Menge?|20 kg|Äpfel|Österreich|Die Herkunft|Die Menge sagt, wie viel bestellt wird. Die Warenart sagt, was bestellt wird.
+5b1|„Zahlbar innerhalb von 14 Tagen per Überweisung“ – welche Angabe beschreibt die Zahlungsform?|Per Überweisung|Innerhalb von 14 Tagen|Bei Rechnungserhalt|Am Lieferort|Die Zahlungsform sagt, wie bezahlt wird. Die Frist sagt, bis wann.
+5b1|Du vergleichst zwei Bestellungen. Nur „Baumwolle“ wurde durch „Leinen“ ersetzt. Welche Angabe ändert sich bei den Tischdecken?|Material und damit Qualität|Bestellmenge|Lieferfrist|Kaufpreis|Das Material ist eine vereinbarte Eigenschaft der Tischdecken.
+5b1|Bestellung für die Hotelküche|Rindfleisch=Warenart|Frisch aus Österreich=Qualität|15 € pro kg=Preis pro Einheit|Menge|Lieferzeit
+6b3|Ein defekter Wasserkocher beschädigt die Küchenzeile. Welcher Begriff passt zum Schaden an der Küchenzeile?|Produkthaftung|Eigentumsvorbehalt|Reugeld|Umtauschrecht|Hier geht es um den Folgeschaden an einer anderen Sache.
+6b2|Ein Lieferant muss wegen einer Verspätung die vereinbarte Pönale zahlen. Was gilt grundsätzlich für seine Lieferpflicht?|Sie besteht weiter|Sie geht auf den Käufer über|Sie entfällt automatisch|Sie wird zu einem Reugeld|Die vereinbarte Strafe für die Verspätung befreit ihn grundsätzlich nicht von der Lieferung.
+6b0|Ein Gastwirt soll die AGB beim Bestellen akzeptieren. Der Link dazu funktioniert nicht. Was fehlt ihm?|Die Möglichkeit, die Regeln vorher zu lesen|Eine amtliche Beglaubigung|Die Rechnung im Original|Eine Bestätigung seiner Bank|Er muss die Bedingungen vor dem Vertragsabschluss einsehen können.
+6a2|Aufgaben der Verpackung|Polsterung gegen Bruch=Schutz|Hinweis zur Kühlung=Information|Stapelbare Kisten=Lagerung und Transport|Werbung|Zahlung
+7a2|Du erhältst nach dem Kauf einen Download für ein digitales Kochbuch. Welche Art der Übergabe ist das?|Elektronische Übergabe|Körperliche Übergabe|Symbolische Übergabe|Selbstabholung|Du erhältst die Datei auf digitalem Weg.
+7b0|Ein Lieferant bringt die richtige Ware pünktlich, stellt aber eine Rechnung für ein anderes Hotel aus. Was hat er versäumt?|Eine richtige Rechnung auszustellen|Die Lieferzeit einzuhalten|Die Qualität zu prüfen|Die Bestellmenge festzulegen|Auch die korrekte Rechnung gehört zu den Pflichten des Verkäufers.
+7a3|Auf dem Lieferschein stehen 30 Tassen. Wie prüfst du, ob diese Menge tatsächlich angekommen ist?|Tassen zählen und mit dem Lieferschein vergleichen|Nur das Rechnungsdatum lesen|Nur die Bestellung unterschreiben|Den Gesamtpreis prüfen|Der Lieferschein zeigt die angegebene Menge. Die tatsächliche Menge prüfst du an der Ware.
+7a2|Übergabe im Hotel|Der Kurier reicht dir das Paket=Körperlich|Du bekommst den Schlüssel zum Warenlager=Symbolisch|Du lädst die gekaufte Datei herunter=Elektronisch|Fixgeschäft|Zielkauf
+8a5|In Position 2 der Rechnung für die Bar stehen 15 Flaschen. Bestellt und geliefert wurden 12. Welcher Prüfvermerk auf der Kopie ist am genauesten?|Pos. 2 · sachlich · verrechnet 15, richtig 12|Pos. 2 · formal · Menge falsch|Pos. 2 · rechnerisch · Preis prüfen|Pos. 2 · sachlich · Ware prüfen|Der Vermerk nennt die Position, die Fehlerart, den verrechneten und den richtigen Wert.
+8a7|Eine Hotelküche entdeckt erst bei der ersten Nutzung einen zuvor nicht erkennbaren Defekt. Wann soll sie ihn dem Lieferanten melden?|Innerhalb angemessener Frist ab Entdeckung|Erst bei der nächsten Bestellung|Erst nach Ablauf der Gewährleistung|Nur wenn der Lieferant nachfragt|Beim versteckten Mangel beginnt die Frist für die Rüge mit der Entdeckung.
+8b7|Der Verkäufer weiß von einem Riss und deckt ihn vor dem Verkauf absichtlich ab. Welche Bezeichnung trifft das Verhalten am besten?|Arglistiges Verschweigen|Annahmeverzug|Zahlungsverzug|Gewöhnliche Abnutzung|Der Verkäufer kennt den Mangel und verbirgt ihn bewusst.
+8b0|Die bestellten Sessel sind auch nach dem vereinbarten Termin noch brauchbar. Was ist bei einem gewöhnlichen Termingeschäft für den Rücktritt typisch?|Eine angemessene Nachfrist setzen|Die Ware sofort entsorgen|Auf die Rechnung warten|Dem Verkäufer Reugeld überweisen|Der Käufer kann den Rücktritt für den Fall erklären, dass die Nachfrist erfolglos verstreicht.
+8a4|Ein Restaurant zahlt seine Rechnungen immer wieder zu spät. Wie kann der Lieferant das Risiko bei der nächsten Bestellung senken?|Vorauszahlung vereinbaren|Ein längeres Zahlungsziel geben|Auf die Bonitätsprüfung verzichten|Die Rechnung erst Monate später schicken|Bei Vorauszahlung erhält der Lieferant das Geld vor der Lieferung.
+8b1|Mängel richtig einteilen|Schon beim Auspacken erkennbar=Offener Mangel|Lässt sich reparieren=Behebbarer Mangel|Beeinträchtigt die Funktion kaum=Geringfügiger Mangel|Geheimer Mangel|Unbehebbarer Mangel
+9b0|Ein Hotel zahlt vor der Lieferung einen Teil des Kaufpreises. Der Rest wird bei Übergabe fällig. Was ist die erste Zahlung?|Anzahlung|Vorauszahlung des Gesamtpreises|Promptzahlung des Gesamtpreises|Skonto|Die Anzahlung deckt nur einen Teil des Kaufpreises ab.
+9b0|Die Ware kommt heute. Das Hotel darf die gesamte Rechnung erst in einem Monat bezahlen. Was ist vereinbart?|Zielkauf|Anzahlung|Vorauszahlung|Promptzahlung|Beim Zielkauf erhält der Käufer die Ware vor der Zahlung und hat eine Zahlungsfrist.
+9b0|Ein Restaurant bezahlt die Kühlanlage in gleich hohen monatlichen Teilbeträgen. Welche Vereinbarung trifft es am genauesten?|Ratenkauf|Zielkauf mit einer Zahlung|Vorauszahlung|Mengenrabatt|Beim Ratenkauf sind mehrere Zahlungen zu festen Terminen vereinbart.
+9b1|Was bedeutet „30 Tage netto“ auf einer Rechnung für die Zahlung?|Innerhalb von 30 Tagen ohne Abzug zahlen|Nach 30 Tagen automatisch Skonto abziehen|Nur den Preis ohne Umsatzsteuer zahlen|In 30 Raten zahlen|„Netto“ bedeutet bei dieser Zahlungsbedingung, dass der gesamte Rechnungsbetrag fällig ist.
+9b2|Wie heißt der Preis nach Abzug des Lieferantenrabatts und vor dem Skonto?|Zieleinkaufspreis|Einstandspreis|Bareinkaufspreis|Listeneinkaufspreis|Vom Listeneinkaufspreis ziehst du zuerst den Lieferantenrabatt ab.
+9b1|Ein Hotel zahlt die Rechnung sofort. Darf es auch ohne Skontovereinbarung einfach weniger überweisen?|Nein, dafür braucht es eine entsprechende Vereinbarung|Ja, bei jeder Überweisung|Ja, wenn die Rechnung per E-Mail kam|Ja, bei jeder B2B-Bestellung|Schnelles Zahlen allein gibt dem Käufer kein Recht auf einen Preisabzug.
+9b0|Zeitpunkt der Zahlung|Alles vor der Lieferung=Vorauszahlung|Gleich bei der Übergabe=Promptzahlung|Gesamtbetrag erst später=Zielkauf|Anzahlung|Ratenkauf
+10b0|Eine Kundin kauft über die telefonische Bestellhotline eines Versandhauses. Sie trifft den Verkäufer nie. Welcher Begriff passt?|Fernabsatz|Ladenkauf|Selbstbedienung im Geschäft|Haustürgeschäft|Ein organisierter Verkauf aus der Ferne kann auch telefonisch stattfinden.
+10a0|Ein Shop nennt den Warenpreis. Die Versandkosten stehen schon fest. Welche Information brauchst du für den Preisvergleich noch?|Den Gesamtpreis inklusive Steuern und Versand|Nur das Gründungsjahr|Nur den Lagerort|Nur das Versanddatum|Erst der Gesamtpreis zeigt, wie viel dich der Kauf wirklich kostet.
+10b2|Eine Manufaktur verkauft online direkt an Hotels in ganz Europa. Welchen Vorteil nutzt sie besonders?|Größere Reichweite|Wegfall aller Transportkosten|Kein Risiko für Kundendaten|Keine Lieferfristen mehr|Mit dem Onlineshop erreicht der Verkäufer Kunden über Ländergrenzen hinweg.
+10b3|Onlinehandel aus Käufersicht|Mehrere Angebote nebeneinander öffnen=Preisvergleich|Kein Weg zum Laden=Fahrtkosten sparen|Material vor dem Kauf nicht angreifen können=Eingeschränkte Warenprüfung|Verkäuferprovision|Lagerkosten
+11b0|Eine Privatperson verkauft einer anderen privat einen gebrauchten Koffer über eine Plattform. Gilt dafür das FAGG?|Nein, es ist ein C2C-Geschäft|Ja, weil eine Plattform beteiligt ist|Ja, weil der Koffer gebraucht ist|Ja, wenn der Käufer privat handelt|Beim Kaufvertrag zwischen zwei Privatpersonen fehlt der Unternehmer als Verkäufer.
+11b1|Du trittst rechtzeitig von einem gewöhnlichen Onlinekauf beim Händler zurück. Welche Begründung musst du beim gesetzlichen FAGG-Rücktritt angeben?|Keine|Einen nachgewiesenen Mangel|Ein günstigeres Angebot|Einen Lieferverzug|Innerhalb der Rücktrittsfrist musst du beim regulären FAGG-Rücktritt keinen Grund nennen.
+11b2|Du hast den Rücktritt per E-Mail erklärt. Was machst du mit der bereits erhaltenen Ware im Regelfall?|Binnen 14 Tagen zurückschicken|Bis zur nächsten Bestellung behalten|Erst nach einer Mahnung zurückschicken|Auf einen Defekt warten|Die Rücksendefrist läuft ab der Rücktrittserklärung.
+11b1|Rücktritt oder Umtausch|Normale Jacke online privat beim Händler gekauft=Grundsätzlich 14 Tage Rücktritt|Zimmer online für ein bestimmtes Wochenende gebucht=Ausnahme für festen Termin|Fehlerfreie Jacke im Laden gekauft und später bereut=Umtausch aus Kulanz|Gewährleistungsfall|Zahlungsverzug
+14b6|Bei „Bergblick GmbH“ wird der Firmenname zerlegt. Welcher Teil nennt die Rechtsform?|GmbH|Bergblick|Der gesamte Name|Der Firmensitz|„Bergblick“ ist der Firmenkern, „GmbH“ der Rechtsformzusatz.
+14b1|Die „Huber Reiseberatung GmbH“ verbindet einen Familiennamen mit der Tätigkeit. Welche Firmenart ist das?|Gemischte Firma|Reine Sachfirma|Reine Personenfirma|Fantasiefirma|Name und Tätigkeit sind in der Firma kombiniert.
+14a1|Im Firmenbuch steht, dass zwei Geschäftsführer gemeinsam vertreten. Wer muss für das Hotel unterschreiben, wenn nur diese beiden vertretungsberechtigt sind?|Beide gemeinsam|Der dienstältere allein|Einer mit dem Firmenstempel|Jeder Abteilungsleiter allein|Bei Gesamtvertretung handeln die eingetragenen Personen gemeinsam.
+14b2|Du willst vor einem Liefervertrag prüfen, wer die andere Firma vertreten darf. Wo findest du die aktuellen Vertretungsrechte?|Im Hauptbuch des Firmenbuchs|Im Preisverzeichnis|Im Liefervertrag eines anderen Kunden|Auf der Speisekarte|Das Hauptbuch zeigt, wer das Unternehmen rechtswirksam vertreten kann.
+14b1|Firmenarten|Berger GmbH=Personenfirma|Hotelberatung GmbH=Sachfirma|Wolke 7 GmbH=Fantasiefirma|Gemischte Firma|Firmenbuch
+15b3|Die Chefin lässt ihre Mitarbeiterin seit Monaten für das Hotel bestellen und bezahlt die Lieferungen. Worauf deutet dieses Verhalten hin?|Schlüssig erteilte Handlungsvollmacht|Schlüssig erteilte Prokura|Automatische Gesamtprokura|Ein Firmenbucheintrag|Eine Handlungsvollmacht kann durch Verhalten entstehen. Prokura muss ausdrücklich erteilt werden.
+15b7|Ein Mitarbeiter mit gewöhnlicher Handlungsvollmacht möchte für das Hotel einen Kredit aufnehmen. Was braucht er zusätzlich?|Eine besondere Ermächtigung|Nur das Firmenlogo|Die letzte Rechnung|Eine Unterschrift mit „i. V.“ allein|Ein Kredit geht über die gewöhnliche Handlungsvollmacht hinaus.
+15b2|Die Prokura von Anna gilt nur für die Niederlassung in Linz. Welche Bezeichnung passt zum örtlichen Umfang?|Filialprokura|Gesamtprokura|Einzelprokura|Arthandlungsvollmacht|Die Filialprokura bezieht sich auf eine bestimmte Niederlassung.
+15b1|Ein Vertrag ist mit „ppa.“ unterzeichnet. In welcher Funktion unterschreibt die Person?|Als Prokuristin oder Prokurist|Als Kommanditist allein aufgrund seiner Beteiligung|Als Aufsichtsrat|Als einfacher Bote|„ppa.“ weist darauf hin, dass die Person mit Prokura handelt.
+15b2|Arten der Prokura|Eine Person kann allein handeln=Einzelprokura|Nur gemeinsam unterschreiben=Gesamtprokura|Nur für eine bestimmte Niederlassung=Filialprokura|Spezialhandlungsvollmacht|Generalhandlungsvollmacht
+16b4|Bei einer Hotel-GmbH steht eine Grundsatzentscheidung der Gesellschafter an. Welches Organ fasst den Beschluss?|Generalversammlung|Hauptversammlung|Vorstand|Betriebsrat|Die Gesellschafter der GmbH entscheiden in der Generalversammlung.
+16b3|Ein Kommanditist hat seine eingetragene Haftsumme vollständig durch seine Einlage gedeckt. Was gilt grundsätzlich gegenüber Gläubigern?|Seine persönliche Haftung aus dieser Stellung entfällt|Er haftet doppelt|Er wird zum Komplementär|Er haftet wie ein OG-Gesellschafter|Die geleistete und im Unternehmen belassene Einlage deckt die Haftsumme.
+16b6|Muss eine Hotel-AG ihre Aktien zwingend an der Börse handeln lassen?|Nein, es gibt auch nicht börsennotierte AGs|Ja, ab der ersten Aktie|Ja, bei mehr als einem Aktionär|Ja, sobald ein Vorstand bestellt ist|Die Rechtsform AG setzt keine Börsennotierung voraus.
+16b4|Organe der GmbH|Leitet und vertritt die GmbH=Geschäftsführung|Gesellschafter entscheiden über Grundsatzfragen=Generalversammlung|Kontrollorgan, nur in bestimmten Fällen Pflicht=Aufsichtsrat|Vorstand|Hauptversammlung
+17b0|Welches Paar braucht laut Rechtsformenvergleich kein gesetzliches Mindestkapital?|OG und KG|GmbH und AG|KG und GmbH|AG und Einzelunternehmen|Für OG und KG gibt es kein gesetzlich festgelegtes Mindestkapital.
+17b0|Eine Person möchte allein gründen und grundsätzlich nur das Gesellschaftsvermögen haften lassen. Welche dieser Formen passt?|GmbH|Einzelunternehmen|OG|KG|Eine GmbH kann eine einzelne Person gründen. Die Gesellschaft haftet grundsätzlich mit ihrem Vermögen.
+17b0|Wer trägt bei einem Einzelunternehmen den gesamten Verlust?|Der Inhaber|Die Generalversammlung|Die Kommanditisten|Der Aufsichtsrat|Gewinn und Verlust liegen beim alleinigen Inhaber.
+17b0|Leitung im Rechtsformenvergleich|Leitet die AG=Vorstand|Leitet die GmbH=Geschäftsführung|Führt grundsätzlich die Geschäfte der KG=Komplementär|Kommanditist|Aufsichtsrat
+20b3|Ein Hotel wechselt US-Dollar-Banknoten in Euro. Um welches Geschäft geht es?|Valutenhandel|Devisenhandel mit Buchgeld|Aktienhandel|Kreditgeschäft|Valuten sind ausländische Banknoten und Münzen.
+20b3|Eine Bank kauft im Auftrag eines Gastes Aktien für sein Depot. Wie ordnet die Bank das Geschäft ein?|Dienstleistungsgeschäft|Eigengeschäft|Passivgeschäft|Einlagengeschäft|Die Bank führt den Auftrag für den Gast aus. Beim Eigengeschäft handelt sie für sich.
+20b1|Ein Betrieb hat einen Bankkredit erhalten. Warum steht der Kredit auf der Aktivseite der Bankbilanz?|Die Bank hat eine Forderung an den Betrieb|Die Bank schuldet dem Betrieb die Kreditsumme nach der Auszahlung|Der Betrieb hat ein Sparguthaben|Der Kredit ist eine Spareinlage|Der Kreditnehmer muss der Bank das geliehene Geld zurückzahlen.
+20a3|Ein Anrufer möchte den Kontostand eines Hotelgastes wissen. Welche Regel schützt die vertraulichen Finanzdaten grundsätzlich?|Bankgeheimnis|Bezugsrecht|Eigentumsvorbehalt|Annahmefrist|Die Bank darf Kundendaten grundsätzlich nicht an Unbefugte weitergeben.
+20b0|Arten von Banken|Geldpolitik und Banknoten=Zentralbank|Breites Angebot von Einlagen bis Krediten=Universalbank|Schwerpunkt auf einem bestimmten Bereich=Spezialbank|Börse|Investmentfonds
+21a0|Ein Hotel hat den Kredit schon erhalten. Die Bank prüft laufend, ob die Raten pünktlich kommen. Welche Phase ist das?|Kreditüberwachung|Kreditantrag|Vertragsabschluss|Erste Kreditprüfung|Die Kreditüberwachung läuft nach der Vergabe weiter.
+21a3|Ein Hotel überträgt seiner Bank zur Sicherheit eine Forderung gegen einen Reiseveranstalter. Wie heißt das?|Zession|Bürgschaft|Hypothek|Tilgung|Bei einer Zession geht die Forderung auf einen anderen Gläubiger über.
+21a1|Zwei Hotels wollen vergleichbare Kredite. Bei einem schätzt die Bank die Rückzahlung als unsicherer ein. Welcher Teil des Zinssatzes steigt deshalb am ehesten?|Risikoaufschlag|Refinanzierungssatz|Tilgungsbetrag|Kontoführungsgebühr|Mit dem Aufschlag berücksichtigt die Bank das höhere Ausfallrisiko.
+21a2|Bei der Kreditprüfung wird gefragt, ob der Betrieb seine Raten zum jeweiligen Termin bezahlen kann. Was wird geprüft?|Liquidität|Rechtsformzusatz|Geschäftsfähigkeit|Dividendenhöhe|Liquidität bedeutet hier, dass bei Fälligkeit genug Geld vorhanden ist.
+21a3|Sicherheiten für einen Kredit|Eine andere Person steht für die Schuld ein=Bürgschaft|Grundstück sichert die Rückzahlung=Hypothek|Wertgegenstand dient als Pfand=Verpfändung|Tilgung|Zession
+22b5|Eine Anlegerin würde ein hohes Risiko eingehen, braucht das Geld aber bald für die Miete. Was ist trotz ihrer Bereitschaft gering?|Verlusttragfähigkeit|Risikobereitschaft|Anlageberatung|Verzinsung|Ein Verlust würde ihre notwendigen Ausgaben gefährden. Deshalb kann sie finanziell wenig Verlust verkraften.
+22b0|Ein Hotel braucht sein Guthaben täglich für Zahlungen. Welche Einlage passt am besten?|Sichteinlage am Girokonto|Festgeld für ein Jahr|Gebundene Termineinlage|Sparguthaben mit langer Bindung|Auf eine Sichteinlage kann der Betrieb täglich zugreifen.
+22b2|Eine Anlegerin achtet zusätzlich auf die Umweltwirkung ihrer Anlage. Welches vierte Ziel ergänzt das magische Dreieck?|Nachhaltigkeit|Liquidität|Rentabilität|Sicherheit|Die drei klassischen Ziele können um Nachhaltigkeit ergänzt werden.
+22b0|Einlagen bei der Bank|Guthaben auf dem Girokonto=Sichteinlage|Festgeld mit vereinbartem Endtermin=Termineinlage|Guthaben auf dem Sparbuch=Spareinlage|Investmentzertifikat|Aktie
+23b2|Ein Unternehmen gibt Anleihen aus, um einen Umbau zu finanzieren. Welche Pflicht ergibt sich daraus?|Das geliehene Kapital vereinbarungsgemäß zurückzahlen|Allen Anlegern Stimmrechte geben|Aktien an die Gläubiger verteilen|Jedes Jahr eine Dividende beschließen|Bei einer Anleihe nimmt das Unternehmen Geld auf und schuldet die vereinbarten Zahlungen.
+23b5|Dein Fonds hält Aktien vieler Hotels. Eine einzelne Hotelaktie fällt stark. Warum kann der Verlust im Fonds kleiner ausfallen?|Andere Anlagen können den Verlust teilweise ausgleichen|Die Bank garantiert den Kurs|Fonds können nie verlieren|Jede Aktie zahlt sicher eine Dividende|Der Fonds verteilt das Geld auf mehrere Anlagen. Risiken bleiben bestehen.
+23b10|Begriffe rund um die Anleihe|Gibt das Wertpapier aus=Emittent|Betrag, auf den sich der Kupon bezieht=Nennwert|Zeit bis zur vereinbarten Rückzahlung=Laufzeit|Börsenkurs|Dividende
+`;
+for(const line of moreExercises.trim().split('\n')){
+  const [key,title,...fields]=line.split('|');
+  const [,id,kind,index]=key.match(/^(\d+)([ab])(\d+)$/);
+  const target='s'+id+'b'+(kind==='a'?'a':'')+index;
+  const meta={target,added:true};
+  if(fields[0].includes('=')){
+    const pairs=fields.slice(0,3).map(item=>item.split('='));
+    addExercise(id,'Ordne zu – '+title,{...meta,type:'match',pairs,distractors:fields.slice(3)});
+  }else{
+    const hint=fields.pop();
+    addExercise(id,title,{...meta,type:'pick',options:fields,hint});
+  }
+}
 const skillKey='bvw-uebungen-v2';
 const skill=readLocal(skillKey,{});
 // Bei umformulierten Fragen die vorhandene Merkliste und den Lernstand übernehmen.
@@ -598,7 +703,7 @@ function priority(e){
 function quizStats(n){
   const seen=quizEntries.filter(e=>e.section.n===n&&statFor(e));
   const ok=seen.filter(e=>statFor(e).run>0).length;
-  return seen.length?'Zuletzt richtig · '+ok+' von '+seen.length+' geübten Fragen':'Noch keine Fragen geprüft';
+  return seen.length?'Zuletzt richtig · '+ok+' von '+seen.length+' geübten Fragen':quizCount(n)+' Übungsfragen';
 }
 function weakTopics(){
   return chapters.map(s=>({s,count:quizEntries.filter(e=>e.section===s&&statFor(e)?.run===0).length}))
@@ -619,19 +724,23 @@ function buildPage(entry){
 function questionInputs(page){
   const e=page.entry,area=$('answer-options');
   area.onchange=null;area.replaceChildren();
+  area.className=e.type==='pick'?'choices':'';
   quizResponse.hidden=!!e.type;
   $('free-label').hidden=!!e.type;
   if(e.type==='pick'){
-    area.innerHTML=page.options.map((opt,i)=>'<label class="pick-option"><input type=radio name=pick value="'+i+'" '+(page.response===opt?'checked':'')+'>'+esc(opt)+'</label>').join('');
+    area.innerHTML=page.options.map((opt,i)=>'<label class="pick-option"><input type=radio name=pick value="'+i+'" '+(page.response===opt?'checked':'')+'><span class="letter" aria-hidden="true">'+(i+1)+'</span><span>'+esc(opt)+'</span></label>').join('');
     area.onchange=ev=>{quizResponse.value=page.options[Number(ev.target.value)];answerChanged()};
   }else if(e.type==='match'){
     const saved=page.response.split('|');
     area.innerHTML=e.pairs.map(([clue],i)=>'<label class=match-option>'+esc(clue)+'<select><option value="">Auswählen …</option>'+page.options.map(opt=>'<option '+(saved[i]===opt?'selected':'')+'>'+esc(opt)+'</option>').join('')+'</select></label>').join('');
     area.onchange=()=>{quizResponse.value=[...area.querySelectorAll('select')].map(x=>x.value).join('|');answerChanged()};
   }
-  $('quiz-chapter').textContent=(e.options?.length===2?'Richtig oder falsch':quizKinds[e.type]||'Freitext')+' · '+e.section.title;
+  $('quiz-chapter').textContent='Teil '+e.section.n+' · '+e.section.title;
+  $('format-tag').textContent=e.options?.length===2?'Richtig / Falsch':quizKinds[e.type]||'Freitext';
+  $('key-tip').hidden=false;
+  $('key-tip').textContent=(e.type==='pick'?'1–'+page.options.length+' auswählen   ·   ':'')+'Strg + Enter zum Prüfen oder Weitergehen';
   $('quiz-question').textContent=e.question;
-  function answerChanged(){quizSolution.hidden=true;$('quiz-status').textContent=''}
+  function answerChanged(){clearChoiceFeedback();quizSolution.hidden=true;$('quiz-status').textContent=''}
 }
 // Korrigiere ausschließlich längere Fachwörter, ohne die sichtbare Eingabe zu verändern.
 const quizWords=('allgemeines burgerliches gesetzbuch vertrag vertragsabschluss gewahrleistung mangel unternehmen lieferung geliefert liefern kaufer verkaufer bezahlen bezahlt kaufpreis anfrage angebot annahme annehmen zustimmung zustimmen vereinbart ublich ublichen vereinbarten preisnachlass rabatt skonto rechtzeitig schnell frist handler hochzeit bestellung lieferschein rechnung sachlich position markieren reparatur reparieren repariert verbesserung austausch austauschen ersatzlieferung umtauschen ersetzen lieferverzug annahmeverzug zahlungsverzug zahlungspflicht eingang eingegangen erhalten personalisiert organisation betrieb firmenbuch hauptbuch gesellschaftsvertrag urkundensammlung gewohnlich eingeschrankt aufgabenbereich erlaubnis ermachtigung solidarisch unbeschrankt beschrankt haftsumme einlage vorstand aufsichtsrat gesellschaft gesellschaftsvermogen passivgeschaft verbindlichkeit schuldet kurzfristig langfristig rechtlich geschaftsfahig zuruckzahlen sicherheit rentabilitat rendite verfugbarkeit liquiditat ertrag gebunden laufzeit taglich glaubiger eigentumer miteigentumer anteil zinssatz mehrere verschiedene verteilt').split(' ');
@@ -679,6 +788,19 @@ function gradeQuestion(response,page){
 function displayResult(response,record){
   const page=quizHistory[quizPosition],e=page.entry;
   const {yes,no,ok}=gradeQuestion(response,page);
+  if(e.type==='pick'){
+    document.querySelectorAll('#answer-options .pick-option').forEach((row,i)=>{
+      const state=page.options[i]===e.options[0]?'right':page.options[i]===response?'wrong':'';
+      row.dataset.result=state;
+      row.querySelector('.letter').textContent=state==='right'?'✓':state?'×':i+1;
+    });
+  }
+  if(e.type==='match'){
+    const selected=response.split('|');
+    document.querySelectorAll('#answer-options select').forEach((select,i)=>{
+      select.dataset.result=selected[i]===e.pairs[i][1]?'right':'wrong';
+    });
+  }
   const box=(label,cls,items)=>items.length?'<div class="feedback '+cls+'"><b>'+label+'</b><ul>'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'';
   $('quiz-answer').innerHTML=box(e.type?'Richtig':'Erkannte Kernpunkte','right',yes)+
     box(e.type?'So stimmt es':'Noch ergänzen oder prüfen',e.type?'wrong':'missing',no)+
@@ -726,7 +848,10 @@ function startSprint(){
 function endSprint(){
   if(!sprintEnd)return;
   sprintEnd=0;
+  $('length-setting').hidden=false;
   $('sprint-bar').hidden=true;
+  const limit=Number($('round-size').value);
+  if(limit){const left=Math.max(0,limit-quizHistory.length);quizQueue=left?quizQueue.slice(-left):[]}
   roundTopics.clear();syncQuizReview();
   const checked=sprintResults;
   updateQuizProgress();showRoundSummary(true);
@@ -744,16 +869,127 @@ function tickClocks(){
     else $('exam-time').textContent='Restzeit '+fmtTime(left);
   }
 }
-function createQueue(choice){
-  const filtered=quizEntries.filter(e=>choice==='free'&&!e.type||choice==='assign'&&e.type==='match'||choice==='select'&&e.type==='pick'||choice==='all'||choice==='part-'+e.section.n||choice===e.section.id||
+
+const roundSize=$('round-size');
+for(const selector of [quizTopic,roundSize]){
+  selector.addEventListener('change',()=>{
+    if(!quiz.open||!window.matchMedia('(pointer:fine)').matches)return;
+    $('quiz-question').tabIndex=-1;
+    $('quiz-question').focus({preventScroll:true});
+  });
+}
+function clearChoiceFeedback(){
+  for(const item of $('answer-options').querySelectorAll('[data-result]'))delete item.dataset.result;
+  $('answer-options').querySelectorAll('.letter').forEach((el,i)=>el.textContent=i+1);
+}
+function quickFive(){
+  if(!sprintEnd){
+    roundSize.value='5';
+    roundTopics.clear();
+    quizTopic.value='all';
+    switchTopic(true);
+  }
+  quiz.showModal();
+}
+roundSize.onchange=()=>{
+  // Behalte Eingaben und bereits geöffnete Fragen, passe nur den restlichen Stapel an.
+  roundTopics.clear();
+  const page=quizHistory[quizPosition];
+  if(!page||page.retry||page.ended||page.roundStart!==quizHistory.at(-1)?.roundStart){
+    switchTopic(true);return;
+  }
+  const seen=new Set(quizHistory.slice(page.roundStart).map(x=>x.entry));
+  const size=+roundSize.value;
+  if(size&&size<seen.size){switchTopic(true);return}
+  const choice=quizTopic.value;
+  const pool=createQueue(choice,0).filter(e=>!seen.has(e));
+  const left=size?size-seen.size:pool.length;
+  quizQueue=pool.slice(Math.max(0,pool.length-left));
+  hideRoundSummary();
+  $('quiz-status').textContent='';
+  updateQuizProgress();
+};
+quiz.addEventListener('keydown',event=>{
+  if(event.isComposing||event.repeat||event.altKey)return;
+  if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){
+    event.preventDefault();
+    (quizSolution.hidden?quizReveal:$('quiz-next')).click();
+    return;
+  }
+  if(event.ctrlKey||event.metaKey||event.shiftKey||event.target.matches('select,textarea,input:not([type=radio])'))return;
+  if(currentQuestion.type==='pick'&&/^[1-4]$/.test(event.key)){
+    const input=$('answer-options').querySelectorAll('input')[+event.key-1];
+    if(input){event.preventDefault();input.click();input.focus({preventScroll:true})}
+  }
+});
+function showInsights(){
+  const stats=list=>{
+    const checked=list.filter(e=>statFor(e));
+    const right=checked.filter(e=>statFor(e).run>0).length;
+    return {checked:checked.length,right,miss:checked.length-right,unseen:list.length-checked.length};
+  };
+  const overall=stats(quizEntries);
+  const root=$('report');
+  root.innerHTML=`<div class="report-total">${progressRing(overall.checked,quizEntries.length,'Geübte Fragen')}
+    <div><b>${overall.checked} von ${quizEntries.length} geübt</b><small>Pro Frage zählt der erste Versuch beim letzten Üben.</small></div></div>
+    <div class="summary-stats">
+      <span><b>${overall.right}</b>Richtig</span><span><b>${overall.miss}</b>Unsicher</span><span><b>${overall.unseen}</b>Offen</span>
+    </div>
+    <div class="report-start">
+      ${overall.miss?'<button class="primary" data-start="weak">Gezielt wiederholen</button>':''}
+      ${overall.unseen?'<button data-start="unseen">Offene Fragen üben →</button>':''}
+    </div>
+    ${parts.map(n=>`<section class="tone${n}"><h3>${icon(icons[n],18)} ${shortTitles[n]}</h3>
+    ${topics(n).map(s=>{
+      const list=quizEntries.filter(e=>e.section===s);
+      if(!list.length)return '';
+      const {right,miss,unseen}=stats(list);
+      return `<button class="chapter-result" data-start="${s.id}">
+        <span><strong>${esc(s.title)}</strong><small>${right} richtig · ${miss} unsicher · ${unseen} offen</small></span>
+        <span class="result-bar" aria-hidden="true"><i style="width:${right/list.length*100}%"></i><i style="width:${miss/list.length*100}%"></i></span>
+        <span>Üben ${icon('more',15)}</span>
+      </button>`;
+    }).join('')}</section>`).join('')}`;
+  root.onclick=event=>{
+    const id=event.target.closest('button')?.dataset.start;
+    if(id){$('insights').close();practiceChapter(id)}
+  };
+  $('insights').showModal();
+  $('insights').scrollTop=0;
+}
+function roundLinks(first,seen){
+  const nav=document.createElement('div');
+  nav.className='round-links';
+  for(let i=first;i<first+seen;i++){
+    const step=quizHistory[i],btn=document.createElement('button');
+    const status=step.graded?(step.ok?'Richtig':'Noch unsicher'):'Offen';
+    btn.dataset.state=step.graded?(step.ok?'ok':'miss'):'open';
+    btn.textContent=(i-first+1)+(step.graded?(step.ok?' ✓':' ×'):'');
+    btn.title=step.entry.question;
+    btn.setAttribute('aria-label','Frage '+(i-first+1)+' · '+status+' · '+btn.title);
+    if(i===quizPosition)btn.setAttribute('aria-current','step');
+    btn.onclick=()=>{
+      saveQuizAnswer();quizPosition=i;showQuizQuestion();focusAnswer();
+    };
+    nav.append(btn);
+  }
+  return nav;
+}
+
+function createQueue(choice,limit=Number(roundSize.value)){
+  const filtered=quizEntries.filter(e=>choice==='new'&&e.added||choice==='unseen'&&!statFor(e)||choice==='free'&&!e.type||choice==='assign'&&e.type==='match'||choice==='select'&&e.type==='pick'||choice==='all'||choice==='part-'+e.section.n||choice===e.section.id||
     (choice==='review'&&quizReview.has(reviewKey(e)))||(choice==='weak'&&priority(e)>=3));
   const stack=shuffle(filtered).sort((a,b)=>priority(a)-priority(b));
-  if(sprintEnd&&choice==='all'){
+  const size=sprintEnd?0:limit;
+  if(['all','new','unseen'].includes(choice)){
     const partsLeft=parts.map(n=>stack.filter(e=>e.section.n===n)),mixed=[];
-    while(partsLeft.some(list=>list.length))for(const list of partsLeft)if(list.length)mixed.push(list.pop());
-    return mixed.reverse();
+    while(partsLeft.some(list=>list.length)){
+      const byNeed=shuffle([...partsLeft]).sort((a,b)=>(b.length?priority(b.at(-1)):0)-(a.length?priority(a.at(-1)):0));
+      for(const list of byNeed)if(list.length)mixed.push(list.pop());
+    }
+    return mixed.slice(0,size||mixed.length).reverse();
   }
-  return stack;
+  return size?stack.slice(-size):stack;
 }
 
 // Für Freitext im Prüfungsmodus werden die Punkte nach dem Vergleich selbst vergeben.
@@ -1130,11 +1366,12 @@ function showTarget(el){
 
 // Gemeinsame Anzeige für Kapitel, Übungen und Prüfung.
 function progressRing(count,total,description){
-  const value=total?percent(count,total):0;
-  return '<span class="progress-ring" role="img" aria-label="'+esc(description)+' · '+value+' %">'+
+  const value=total>=100?Math.round(count*1000/total)/10:total?percent(count,total):0;
+  const label=String(value).replace('.',',');
+  return '<span class="progress-ring" role="img" aria-label="'+esc(description)+' · '+label+' %">'+
     '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/>'+
     '<circle class="ring-value" cx="32" cy="32" r="28" pathLength="100" stroke-dasharray="'+value+' 100" opacity="'+(value?1:0)+'"/></svg>'+
-    '<b>'+value+'<small>%</small></b></span>';
+    '<b>'+label+'<small>%</small></b></span>';
 }
 const chapterSymbols={s3:'scales',s4:'pen',s5:'list',s6:'file',s7:'parcel',s8:'warning',s9:'file',s10:'cart',s11:'shield',s14:'firm',s15:'key',s16:'people',s17:'grid',s20:'bank',s21:'calculator',s22:'triangle',s23:'chart',s24:'quiz'};
 function chapterIcon(s){
@@ -1226,18 +1463,25 @@ function updateQuizProgress(){
   $('quiz-progress').value=Math.min(1,ratio);
   $('quiz-progress').setAttribute('aria-label',sprintEnd?'Verstrichene Zeit':'Position in der Fragerunde');
   $('quiz').dataset.part=page.entry.section.n;
+  $('quiz-topic').querySelector('[value=unseen]').disabled=quizTopic.value!=='unseen'&&quizEntries.every(statFor);
 }
 function showRoundSummary(finished=false){
-  const {checked,seen}=roundData();
+  const {first,checked,seen}=roundData();
   const sprint=finished||!!sprintEnd;
   const scores=sprint?sprintResults:checked;
   const right=scores.filter(Boolean).length;
-  const open=sprint?0:seen-scores.length;
+  const open=sprint?0:roundData().total-scores.length;
   const box=$('round-summary');
   box.innerHTML=progressRing(right,scores.length,'Erster Versuch richtig')+
     '<div><b>'+(finished?'Kurzrunde beendet':scores.length?'Dein Ergebnis':'Noch keine Antwort geprüft')+'</b>'+
     '<p><span class="answer-good">'+right+' richtig</span> · <span class="answer-miss">'+(scores.length-right)+' beim ersten Versuch falsch</span>'+(open?' · '+open+' offen':'')+'</p>'+
     '<small>'+(scores.length?'Nur geprüfte Antworten zählen, jeweils der erste Versuch.':'Mit „Antwort prüfen“ nimmst du eine Antwort in die Auswertung auf.')+'</small></div>';
+  if(!sprint){
+    const details=box.lastElementChild;
+    const label=document.createElement('small');
+    label.textContent='Wähle eine Nummer, um zur Frage zurückzugehen.';
+    details.append(label,roundLinks(first,seen));
+  }
   box.classList.toggle('no-scores',scores.length===0);
   box.hidden=false;
   $('view-round').textContent='Ausblenden';

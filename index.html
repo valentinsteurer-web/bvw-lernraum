@@ -7,7 +7,7 @@
 <meta name=theme-color content="#0c121c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2372e1cd'/%3E%3Cpath d='M5 8L16 11L27 8V22L16 25L5 22ZM16 11V25' stroke='%23132332' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <link rel=stylesheet href="basis.css">
-<link rel=stylesheet href="lernraum.css?v=10">
+<link rel=stylesheet href="lernraum.css?v=11">
 </head>
 <body>
 <header><div class=bar>
@@ -99,33 +99,42 @@
   </section>
   <div class="row"><button id="word-back">← Zurück</button><button id="word-next">Weiter →</button></div>
 </dialog>
+<dialog id="insights" aria-labelledby="insights-title">
+ <div class=row><h2 id="insights-title">Dein Lernstand</h2><form method=dialog><button>Schließen ×</button></form></div>
+ <div id="report"></div>
+</dialog>
 <dialog id=quiz aria-labelledby=quiz-title>
-  <div class=row><h2 id=quiz-title>Wissen abfragen</h2><form method=dialog><button>Schließen ×</button></form></div>
-  <div id=sprint-bar hidden><b id=sprint-time></b><button id=end-sprint>Runde beenden</button></div><label for=quiz-topic>Thema</label>
-  <select id=quiz-topic autocomplete=off></select>
+  <div class=row><h2 id=quiz-title><span data-icon="quiz"></span>Wissen abfragen</h2><form method=dialog><button>Schließen ×</button></form></div>
+  <div id=sprint-bar hidden><b id=sprint-time></b><button id=end-sprint>Runde beenden</button></div>
+  <div class=round-settings>
+   <div><label for=quiz-topic>Thema</label><select id=quiz-topic autocomplete=off></select></div>
+   <div id="length-setting"><label for="round-size">Fragen pro Runde</label>
+    <select id="round-size" autocomplete=off><option value="5">5 Fragen</option><option value="10" selected>10 Fragen</option><option value="20">20 Fragen</option><option value="0">Alle Fragen</option></select>
+   </div>
+  </div>
   <div class="row quiz-actions"><button id=quiz-repeat>Nochmal üben (0)</button><button id=exam-launch class=primary>Probe-Schularbeit und Praxisfälle</button></div>
   <div class=round-line><span id=quiz-step></span><button id=view-round type=button aria-controls=round-summary aria-expanded=false>Auswertung</button></div>
   <progress id=quiz-progress max=1 value=0></progress>
   <section id=round-summary aria-live=polite hidden></section>
-  <section class=quiz-paper aria-live=polite aria-atomic=true>
-    <small id=quiz-chapter></small>
+  <section class="quiz-paper challenge" aria-live=polite aria-atomic=true>
+    <div class="challenge-top"><small id=quiz-chapter></small><span id="format-tag"></span></div>
     <h3 id=quiz-question></h3>
   </section>
   <div id=answer-options></div><label id=free-label for=quiz-response>Deine Antwort in eigenen Worten</label>
   <textarea id=quiz-response spellcheck=false placeholder="Schreib deine Antwort hier …" maxlength=1200></textarea>
-  <div id=quiz-status role=status></div>
+  <div class="key-tip" hidden id="key-tip"></div><div id=quiz-status role=status></div>
   <section id=quiz-solution class=quiz-paper aria-live=polite hidden>
     <h3>Rückmeldung</h3><div id=quiz-answer></div>
     <button id=quiz-source>Zum passenden Lernstoff</button>
   </section>
-  <div class="row quiz-actions"><button id=quiz-reveal class=primary>Antwort prüfen</button><button id=quiz-prev disabled>← Vorige Frage</button><button id=quiz-next>Nächste Frage →</button></div>
-  <div class="row quiz-actions"><button id=quiz-known>Kann ich</button><button id=quiz-mark>Für später merken</button></div>
+  <div class="row quiz-actions action-bar"><button id=quiz-reveal class=primary>Antwort prüfen</button><button id=quiz-prev disabled>← Vorige Frage</button><button id=quiz-next>Nächste Frage →</button></div>
+  <div class="row quiz-actions"><button id=quiz-known>Kann ich</button><button id=quiz-mark data-icon=star>Für später merken</button></div>
 </dialog>
 <dialog id=add><div class=row><h2>Stoff hinzufügen</h2><button onclick="add.close()">Schließen ×</button></div>
 <p>Wähle eine Datei oder schreibe eigenen Text. Erst nach deiner Bestätigung wird der Stoff in diesem Browser gespeichert.</p>
 <input id=file type=file accept=".docx,.pdf,image/*,.txt"><textarea id=note placeholder="Eigener Text oder ergänzende Notiz"></textarea><button class=primary id=scan>Vorschau erstellen</button><p id=statusbar role=status></p><div id=review></div></dialog>
-<script src="stoff.js?v=10"></script>
-<script src="begriffe.js?v=10"></script>
-<script src="lernen.js?v=10"></script>
-<script src="lernraum.js?v=10"></script>
+<script src="stoff.js?v=11"></script>
+<script src="begriffe.js?v=11"></script>
+<script src="lernen.js?v=11"></script>
+<script src="lernraum.js?v=11"></script>
 </body></html>
