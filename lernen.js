@@ -496,7 +496,7 @@ function noticeAnswer(question){
   const buyer=/b2c|c2c|privat|verbrauch|konsument/.test(text);
   const late=/zu spat|versaum|verpass|verspat|folgen|passiert|nicht (?:rechtzeitig )?(?:rug|meld)|verlust/.test(text);
   const time=/frist|wann|wie (?:viel|lang|schnell)|tage|versteckt|verborgen/.test(text);
-  const focus=buyer?'buyer':late?'loss':time?'time':example?'example':check?'check':report||(!duty&&verb)?'report':'rule';
+  const focus=buyer?'buyer':late?'loss':time?'time':example?'example':check?'check':report||(!duty&&verb&&!/muss|mussen|b2b/.test(text))?'report':'rule';
   const labels={buyer:'Rügepflicht bei B2C',loss:'Folgen einer verspäteten Rüge',time:'Frist für die Mängelrüge',
     example:'Beispiel für eine Mängelrüge',check:'Untersuchungs- und Rügepflicht',report:'Mängelrüge',rule:'Rügepflicht'};
   const keys=new Set([focus]);
@@ -570,6 +570,7 @@ let answerSource;
 let askChapter;
 function openAsk(chapter){
   askChapter=chapter;
+  $('lex-list').open=false;
   $('ask-title').textContent=chapter?'Frage zu: '+chapter.title:'Frage zum Stoff';
   askResult.hidden=true;
   askStatus.textContent='';
@@ -577,6 +578,7 @@ function openAsk(chapter){
   askQuery.focus();
 }
 $('ask-launch').onclick=()=>openAsk();
+setupLexicon();
 askQuery.oninput=()=>{askResult.hidden=true;askStatus.textContent=''};
 $('ask-length').onchange=()=>{
   if(!askResult.hidden&&askQuery.value.trim())$('ask-form').requestSubmit();
@@ -589,9 +591,17 @@ $('ask-form').onsubmit=event=>{
   event.preventDefault();
   askResult.hidden=true;
   const terms=askTerms(askQuery.value);
-  const direct=noticeAnswer(askQuery.value)||tradeAnswer(terms);
-  const ranked=askEntries.map(entry=>{
+  const question=askQuery.value;
+  const targeted=/\bfrist|wann|wie lang|beispiel|b2[bc]|c2c|verspät|spät|passiert|untersuchungs- und|folgen|schreib|nicht (?:rechtzeitig )?rüg/i.test(question);
+  const direct=(targeted&&noticeAnswer(question))||
+    (terms.includes('fagg')&&tradeAnswer(terms))||explainConcept(question)||noticeAnswer(question)||tradeAnswer(terms);
+  const definitionOnly=/^(was (ist|sind|bedeutet|heißt)|erklär|definiere)/i.test(question.trim());
+  const ranked=direct?[]:askEntries.map(entry=>{
     const matched=terms.filter(term=>entry.bodyTerms.has(term)||(entry.weight!==1&&entry.labelTerms.has(term)));
+    if(definitionOnly&&terms.length===1&&/[äöü]/i.test(question)){
+      const literal=question.toLowerCase().match(/[a-zäöüß]*[äöü][a-zäöüß]*/g)||[];
+      if(literal.some(word=>askNormalize(word)===terms[0]&&!lower(entry.body+' '+entry.label).includes(word)))return {count:0};
+    }
     const score=matched.reduce((total,term)=>total+(entry.labelTerms.has(term)?5:2),0);
     const definition=terms.length===1?Math.max(...entry.sentences.map(s=>definitionScore(s,terms[0]))):0;
     return {entry,count:matched.length,definition,score:score+entry.weight};
@@ -599,7 +609,7 @@ $('ask-form').onsubmit=event=>{
     .sort((a,b)=>b.count-a.count||b.definition-a.definition||b.score-a.score||
       Number(b.entry.section===askChapter)-Number(a.entry.section===askChapter));
   if(direct)ranked.unshift({entry:direct});
-  if(!ranked.length&&askChapter&&terms.length===0){
+  if(!ranked.length&&askChapter&&terms.length===0&&/zusammen|wichtig|kapitel|überblick/i.test(question)){
     const recap=askChapter.recap;
     if(recap)ranked.push({entry:{section:askChapter,id:askChapter.id,body:recap}});
   }
@@ -610,7 +620,7 @@ $('ask-form').onsubmit=event=>{
   askStatus.textContent='';
   const {entry}=ranked[0];
   answerSource=entry;
-  $('ask-heading').textContent=entry.heading||entry.section.title;
+  $('ask-heading').textContent=entry.heading||'Passende Textstelle · '+entry.section.title;
   const output=$('ask-answer');
   output.replaceChildren();
   const long=$('ask-length').value==='long';
@@ -622,6 +632,17 @@ $('ask-form').onsubmit=event=>{
   if(entry.brief){
     entry.brief.forEach(paragraph);
     if(long)entry.details.forEach(paragraph);
+    if(entry.links?.length>1){
+      const links=document.createElement('div');
+      links.className='ask-links';
+      for(const row of entry.links){
+        const button=document.createElement('button');
+        button.textContent='Zum Stoff · '+row.heading;
+        button.onclick=()=>{askDialog.close();go(row.section.n,row.id)};
+        links.append(button);
+      }
+      output.append(links);
+    }
   }else{
     const sentences=entry.sentences||askSentences(entry.body);
     let best=0, start=0;
@@ -632,12 +653,7 @@ $('ask-form').onsubmit=event=>{
     });
     paragraph(long?entry.body:sentences.slice(start,start+2).join(' ').trim());
   }
-  if(long&&!entry.brief){
-    const related=ranked.find(({entry:other})=>other.section===entry.section
-      && other.body!==entry.body && !entry.body.includes(other.body) && !other.body.includes(entry.body)
-      && other.id!==entry.id);
-    if(related)paragraph(related.entry.body);
-  }
+  $('ask-source').hidden=entry.links?.length>1;
   askResult.hidden=false;
   $('ask-heading').tabIndex=-1;
   $('ask-heading').focus();

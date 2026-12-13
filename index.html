@@ -7,7 +7,7 @@
 <meta name=theme-color content="#0c121c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2372e1cd'/%3E%3Cpath d='M5 8L16 11L27 8V22L16 25L5 22ZM16 11V25' stroke='%23132332' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <link rel=stylesheet href="basis.css">
-<link rel=stylesheet href="lernraum.css">
+<link rel=stylesheet href="lernraum.css?v=3">
 </head>
 <body>
 <header><div class=bar>
@@ -27,6 +27,11 @@
   <form id=ask-form>
     <label for=ask-query>Was möchtest du wissen?</label>
     <textarea id=ask-query placeholder="Was heißt ABGB?" maxlength=300 required></textarea>
+    <details id=lex-list>
+      <summary id=lex-count>Begriffe nachschlagen</summary>
+      <input id=lex-filter class=field type=search placeholder="Begriff oder Abkürzung suchen …" aria-label="Begriffe filtern">
+      <div id=lex-options></div>
+    </details>
     <label for=ask-length>Antwortlänge</label>
     <select id=ask-length><option value=short>Kurz</option><option value=long>Ausführlich</option></select>
     <button class=primary>Antwort suchen</button>
@@ -71,7 +76,8 @@
 <dialog id=add><div class=row><h2>Stoff hinzufügen</h2><button onclick="add.close()">Schließen ×</button></div>
 <p>Wähle eine Datei oder schreibe eigenen Text. Erst nach deiner Bestätigung wird der Stoff in diesem Browser gespeichert.</p>
 <input id=file type=file accept=".docx,.pdf,image/*,.txt"><textarea id=note placeholder="Eigener Text oder ergänzende Notiz"></textarea><button class=primary id=scan>Vorschau erstellen</button><p id=statusbar role=status></p><div id=review></div></dialog>
-<script src="stoff.js"></script>
-<script src="lernen.js?v=2"></script>
+<script src="stoff.js?v=3"></script>
+<script src="begriffe.js?v=3"></script>
+<script src="lernen.js?v=3"></script>
 <script src="lernraum.js"></script>
 </body></html>

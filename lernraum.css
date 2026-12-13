@@ -262,3 +262,14 @@ dialog .quiz-paper small{color:#30655c}
 @media(prefers-reduced-motion:reduce){
  button{transition:none!important;transform:none!important}
 }
+#lex-list{margin:0 0 15px}
+#lex-list summary{color:var(--accent);padding:4px 0}
+#lex-list summary:hover{background:var(--panel-hover)}
+#lex-options{max-height:min(28vh,245px);overflow:auto;scrollbar-width:thin}
+#lex-options h4{margin:10px 0 4px;color:var(--chrome-muted);font-size:13px}
+#lex-options button{font-weight:500;line-height:1.35;padding:7px 10px;background:var(--workspace);margin:2px;overflow-wrap:anywhere;max-width:95%;text-align:left}
+#lex-options button:hover{background:var(--panel-hover)}
+#ask-result{overflow-wrap:anywhere}
+#ask-answer p+p{border-top:1px solid #d7e5df;padding-top:12px}
+#ask-answer .ask-links button{white-space:normal;text-align:left}
+#ask-result #ask-heading{line-height:1.35}
