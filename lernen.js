@@ -31,9 +31,8 @@ for (const n of parts) for (const s of all(n)) {
   }
 }}
 function sectionExtras(section) {
-  const notes = (section.additions || []).map((entry, j) =>
-    '<section class="study-note target" id="'+section.id+'ba'+j+'"><h3>'+esc(entry.title)+'</h3><p>'+
-    esc(entry.text).replaceAll('\n','<br>')+'</p><p class="source-note">'+esc(entry.source)+'</p></section>').join('');
+  const notes = (section.additions || []).map((entry,j)=>noteMarkup(section,entry,j)).join('')+
+    (pitfalls[section.id]?unfold('Typischer Fehler','<p>'+esc(pitfalls[section.id])+'</p>','pitfall'):'');
   const recap = section.recap
     ? '<section class="chapter-recap target" id="'+section.id+'brecap"><h3>Kurz zusammengefasst</h3><p>'+
       esc(section.recap)+'</p></section>'
@@ -318,7 +317,7 @@ try {
 function syncQuizReview(){
   const count=quizEntries.filter(entry=>quizReview.has(reviewKey(entry))).length;
   $('quiz-repeat').textContent='Nochmal üben ('+count+')';
-  $('quiz-repeat').disabled=count===0;
+  $('quiz-repeat').disabled=count===0||quizTopic.disabled;
   $('quiz-mark').disabled=!!currentQuestion&&quizReview.has(reviewKey(currentQuestion));
 }
 function saveQuizReview(){
@@ -330,6 +329,11 @@ function saveQuizReview(){
 
 quizTopic.add(new Option('Alle Lernteile', 'all'));
 quizTopic.add(new Option('Gemerkte Fragen', 'review'));
+quizTopic.add(new Option('Gezielt wiederholen', 'weak'));
+const formats=document.createElement('optgroup');
+formats.label='Nach Aufgabenart';
+for(const [id,label] of Object.entries({free:'Freitext',calc:'Rechnen',assign:'Zuordnen',select:'Auswahl und Richtig/Falsch'})) formats.append(new Option(label,id));
+quizTopic.append(formats);
 for (const n of parts) {
   const group = document.createElement('optgroup');
   group.label = title(n);
@@ -345,11 +349,18 @@ function saveQuizAnswer(){
     page.feedbackVisible=!quizSolution.hidden;
   }
 }
+function focusAnswer(){
+  const target=quizResponse.hidden?$('answer-options').querySelector('input,select'):quizResponse;
+  if(!target)return;
+  if(!quizResponse.hidden||currentQuestion.type==='number')target.focus({preventScroll:true});
+  if(quiz.open)$('quiz-chapter').scrollIntoView({block:'nearest'});
+}
 function showQuizQuestion(){
   const page=quizHistory[quizPosition];
   currentQuestion=page.entry;
   $('quiz-chapter').textContent='Frage '+(quizPosition+1)+' · '+currentQuestion.section.title;
-  $('quiz-question').textContent=currentQuestion.question;
+  questionInputs(page);
+  if(quiz.open)quiz.scrollTop=0;
   quizResponse.value=page.response;
   $('quiz-status').textContent='';
   quizSolution.hidden=true;
@@ -367,27 +378,18 @@ function nextQuizQuestion() {
   }
   if (!quizQueue.length) {
     const choice = quizTopic.value;
-    quizQueue = quizEntries.filter(entry => {
-      const {section}=entry;
-      return choice==='all' || choice==='part-'+section.n || choice===section.id ||
-        (choice==='review'&&quizReview.has(reviewKey(entry)));
-    });
+    quizQueue=createQueue(choice);
     if(!quizQueue.length){
-      quizTopic.value='all';
-      nextQuizQuestion();
-      $('quiz-status').textContent='Die Merkliste ist leer. Du übst wieder alle Themen.';
+      quizTopic.value='all';nextQuizQuestion();
+      $('quiz-status').textContent=choice==='weak'?'Alles wiederholt. Du übst wieder alle Themen.':'Die Merkliste ist leer. Du übst wieder alle Themen.';
       return;
-    }
-    for (let i=quizQueue.length-1;i>0;i--) {
-      const j = Math.floor(Math.random()*(i+1));
-      [quizQueue[i],quizQueue[j]]=[quizQueue[j],quizQueue[i]];
     }
     if (quizQueue.length>1 && quizQueue.at(-1)===previousQuestion) {
       [quizQueue[0],quizQueue[quizQueue.length-1]]=[quizQueue.at(-1),quizQueue[0]];
     }
   }
   previousQuestion=quizQueue.pop();
-  quizHistory.push({entry:previousQuestion,response:'',feedbackVisible:false});
+  quizHistory.push(buildPage(previousQuestion));
   quizPosition++;
   showQuizQuestion();
 }
@@ -417,43 +419,22 @@ $('quiz-prev').onclick=()=>{
   saveQuizAnswer();
   quizPosition--;
   showQuizQuestion();
-  quizResponse.focus();
+  focusAnswer();
 };
 quizReveal.onclick=()=>{
   const response=quizResponse.value.trim();
-  if(!response){
-    $('quiz-status').textContent='Schreib zuerst deine Antwort in eigenen Worten.';
-    quizResponse.focus();
+  if(!response||currentQuestion.type==='match'&&response.split('|').some(x=>!x)){
+    $('quiz-status').textContent=currentQuestion.type?'Bitte fülle zuerst alle Antworten aus.':'Schreib zuerst deine Antwort in eigenen Worten.';
+    focusAnswer();
     return;
   }
   $('quiz-status').textContent='';
-  renderQuizFeedback(response);
+  renderQuizFeedback(response,true);
   const output=$('quiz-answer');
   output.tabIndex=-1;
   output.focus();
 };
-function renderQuizFeedback(response){
-  const normalized=response.toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/\p{M}/gu,'');
-  const missing=currentQuestion.criteria.filter(([pattern])=>!pattern.test(normalized));
-  const output=$('quiz-answer');
-  output.replaceChildren();
-  const message=document.createElement('p');
-  const found=currentQuestion.criteria.length-missing.length;
-  message.textContent=missing.length
-    ? 'Erkannte Kernpunkte: '+found+' von '+currentQuestion.criteria.length+'. Prüfe diese Punkte und ergänze deine Antwort:'
-    : 'Alle erwarteten Stichpunkte wurden erkannt. Ob sie im richtigen Zusammenhang stehen, kannst du am Lernstoff prüfen.';
-  output.append(message);
-  if(missing.length){
-    const list=document.createElement('ul');
-    for(const [,hint] of missing){
-      const item=document.createElement('li');
-      item.textContent=hint;
-      list.append(item);
-    }
-    output.append(list);
-  }
-  quizSolution.hidden=false;
-}
+function renderQuizFeedback(response,record=false){displayResult(response,record)}
 $('quiz-source').onclick=()=>{
   quiz.close();
   const {section}=currentQuestion;
@@ -752,37 +733,11 @@ function renderExam(){
     examTasks.append(section);
   }
   restoreExam();
+  recoverClock();
 }
 examMode.onchange=renderExam;
 $('exam-launch').onclick=()=>{
   if(quiz.open)quiz.close();
   if(!activeExamTasks.length)renderExam();
   examDialog.showModal();
-};
-$('exam-form').onsubmit=event=>{
-  event.preventDefault();
-  examResult.replaceChildren();
-  let correct=0,numbers=0;
-  const list=document.createElement('ol');
-  for(const {task,response} of activeExamTasks){
-    const item=document.createElement('li');
-    const raw=response.value.trim();
-    let status=raw?'Vergleiche deine Antwort mit der Lösung.':'Offen gelassen.';
-    if(task.number!==undefined){
-      numbers++;
-      if(raw){
-        const value=Number(raw.replace(/\s/g,'').replace(',','.'));
-        const matches=Number.isFinite(value)&&Math.abs(value-task.number)<0.0001;
-        if(matches)correct++;
-        status=matches?'Rechenantwort richtig.':'Rechenantwort weicht ab.';
-      }
-    }
-    item.textContent=status+' '+task.solution;
-    list.append(item);
-  }
-  const heading=document.createElement('h3');
-  heading.textContent=numbers?correct+' von '+numbers+' Rechenantworten richtig':'Lösungen zum Selbstvergleich';
-  examResult.append(heading,list);
-  heading.tabIndex=-1;
-  heading.focus();
 };
