@@ -114,7 +114,7 @@ function dashboard(){
     return `<button class="module tone${n}" onclick="go(${n})">
       <span class=module-head><span class=tile>${icon(icons[n],25)}</span><span class=tag>Lernteil 0${n}</span>${icon('up',19)}</span>
       <span class=module-title>${shortTitles[n]}</span>
-      <span class=module-meta>${num} von ${list.length} Kapiteln gelernt</span>${meter(num,list.length)}<span class=quiz-stat>${quizStats(n)}</span>
+      <span class=module-meta>${num} von ${list.length} Kapiteln gelernt</span><span class="meter chapter-strip" aria-hidden="true">${list.map(s=>`<i class="${completed.has(s.id)?'filled':''}"></i>`).join('')}</span><span class=quiz-stat>${quizStats(n)}</span>
     </button>`;
   }).join('');
   main.innerHTML=`
@@ -130,6 +130,10 @@ function dashboard(){
       </div>
     </section>
 
+    ${recommendation()}
+    <div class="section-title row"><h2>Deine Lernteile</h2><button class=highlight onclick="recaps()">${icon('list',18)} Kurzfassungen</button></div>
+    <div class=modules>${modules}</div>
+    <div class="section-title row"><h2>Üben und wiederholen</h2></div>
     <div class=practice>
       <button onclick="$('quiz-launch').click()" class=tone2><span class=tile>${icon('quiz',23)}</span><span>Abfragen<small>${quizEntries.length} Fragen zum Stoff</small></span>${icon('more',18)}</button>
       <button onclick="$('exam-launch').click()" class="tone3 featured"><span class=tile>${icon('exam',23)}</span><span>Probe-Schularbeit<small>${examCases.length} Praxisfälle · ${examCases.flatMap(e=>e.tasks).length} Aufgaben</small></span>${icon('more',18)}</button>
@@ -137,12 +141,10 @@ function dashboard(){
     </div>
     <div class="quick-actions">
       <button onclick="startSprint()">${icon('timer',18)} ${sprintEnd?'Kurzrunde fortsetzen':'10 Minuten üben'}</button>
+      <button onclick="openWordReview()">${icon('file',18)} 40 Fragen aus BVW SA</button>
       <button onclick="showCards()">${icon('book',18)} Karteikarten</button>
       <button onclick="showGlossary()">${icon('list',18)} Abkürzungen</button>
     </div>
-    ${recommendation()}
-    <div class="section-title row"><h2>Deine Lernteile</h2><button class=highlight onclick="recaps()">${icon('list',18)} Kurzfassungen</button></div>
-    <div class=modules>${modules}</div>
     <footer class="row home-footer"><small>${memoryOnly?'Fortschritt nur in dieser Sitzung verfügbar.':'Dein Fortschritt bleibt in diesem Browser.'}</small><button onclick="add.showModal()">${icon('plus',17)} Stoff hinzufügen${extra.length?' ('+extra.length+')':''}</button></footer>`;
 }
 function refreshDashboard(){
@@ -177,6 +179,7 @@ function navigation(id){
       (s.id===id?(lexRows.some(r=>r.section===s)?'<button class="sub subdetail navterms" onclick="closeMenu();showGlossary(\''+s.id+'\')">Begriffe nachschlagen</button>':'')+lessonItems(s).map(({id,label})=>label?'<button class="sub subdetail" data-key="'+id+'">'+esc(label)+'</button>':'').join(''):'')
     ).join(''))
   ).join('')+`<footer><button onclick="recaps()">${icon('list',18)} Kurzfassungen</button>
+    <button onclick="closeMenu();openWordReview(part)">${icon('file',17)} Fragen aus BVW SA</button>
     <button class=gold onclick="$('exam-launch').click()">${icon('exam',18)} Probe-Schularbeit</button>
     <button onclick="add.showModal()">${icon('plus',18)} Stoff hinzufügen</button></footer>`;
   nav.scrollTop=pos;
@@ -198,7 +201,7 @@ function article(s){
     `<div class="chapter-tools row">${learnedButton(s)}
     ${quizBank[s.id]?`<button onclick="practiceChapter('${s.id}')">${icon('quiz',17)} Kapitel üben</button>`:''}
     ${following?`<button onclick="go(${following.n},'${following.id}')">Nächstes Kapitel ${icon('arrow',16)}</button>`:'<button onclick="home()">Zur Übersicht</button>'}</div>`;
-  return `<article class=paper data-part="${s.n}" id="${s.id}"><h2>${esc(s.title)}</h2>${readerMenu(s)}${s.src?'<small>'+esc(s.src)+'</small>':''}
+  return `<article class=paper data-part="${s.n}" id="${s.id}">${s.src?'':`<div class="chapter-number">${chapterIcon(s)} BVW SA · Abschnitt ${sourceSections[s.id]}</div>`}<h2>${esc(s.title)}</h2>${readerMenu(s)}${s.src?'<small>'+esc(s.src)+'</small>':''}
     ${lessonItems(s).map(x=>x.render()).join('')}${sectionExtras(s)}${actions}</article>`;
 }
 function practiceChapter(id){
@@ -307,11 +310,11 @@ function search(){
 function moreResults(){
   const k=q.value.trim();
   const next=hits.slice(searchLimit,searchLimit+30);
-  $('results').insertAdjacentHTML('beforeend',next.map(({s,t,type,source},i)=>{
+  $('results').insertAdjacentHTML('beforeend',next.map(({s,t,type,source,extra},i)=>{
     const position=lower(t).indexOf(lower(k));
     const start=Math.max(0,position-57),end=position+k.length+90;
     return '<button class=hit onclick="jump('+(i+searchLimit)+')"><small>Lernteil '+s.n+' · '+esc(title(s.n))+
-      (type?' · '+esc(type):'')+'</small><strong>'+mark(s.title,k)+'</strong>'+
+      (extra?' · Zusatzwissen':'')+(type?' · '+esc(type):'')+'</small><strong>'+mark(s.title,k)+'</strong>'+
       (source?'<small class="hit-source">'+esc(source)+'</small>':'')+
       (start?'…':'')+mark(t.slice(start,end),k)+(end<t.length?'…':'')+'</button>';
   }).join(''));
@@ -888,7 +891,7 @@ function initCards(){
     showCard();
   };
 }
-const abbrevs='EVI GISA ABGB UGB KSchG FAGG VGG ECG PHG VKrG AGB B2B B2C C2C OG KG GmbH AG GesbR FlexKapG e.U. KöSt KESt ESt USt BWG FMA EZB EBA EURIBOR ETF KGV SRI BIB ppa. i.V.'.split(' ');
+const abbrevs='FM-GwG EVI GISA ABGB UGB KSchG FAGG VGG ECG PHG VKrG AGB B2B B2C C2C OG KG GmbH AG GesbR FlexKapG e.U. KöSt KESt ESt USt BWG FMA EZB EBA EURIBOR ETF KGV SRI BIB ppa. i.V.'.split(' ');
 function showGlossary(id=''){
   const filter=$('dictionary-search'),abbr=$('dictionary-short');
   abbr.checked=!id;filter.value='';
@@ -912,7 +915,7 @@ function showGlossary(id=''){
 }
 
 // Zusatzmaterial bleibt zugeklappt, bis es ausdrücklich aufgerufen wird.
-const folded=new Set('s4ba1 s5ba1 s9ba0 s6ba3 s7ba1 s8ba6 s10ba4 s11ba4 s14ba2 s15ba0 s16ba0 s20ba2 s23ba1 s24ba0 s24ba1'.split(' '));
+const folded=new Set('s4ba1 s5ba1 s9ba0 s6ba3 s7ba1 s8ba6 s8ba8 s22ba0 s10ba4 s11ba4 s14ba2 s15ba0 s16ba0 s20ba2 s23ba1 s24ba0 s24ba1'.split(' '));
 const examples={
   s8ba7:/Beispiel für eine Mängelrüge.+/,
   s14ba3:/„Wolke 7.+?der Betrieb\./,
@@ -943,7 +946,7 @@ function noteLabel(id,entry){
 }
 function noteMarkup(s,entry,j){
   const id=s.id+'ba'+j;
-  const source='<p class="source-note">'+esc(entry.source)+'</p>';
+  const source=entry.source?'<p class="source-note">'+esc(entry.source)+'</p>':'';
   const para=t=>entry.points?learningList(t):'<p>'+esc(t.trim()).replaceAll('\n','<br>')+'</p>';
   if(folded.has(id)){
     const answers={
@@ -954,6 +957,7 @@ function noteMarkup(s,entry,j){
   }
   const piece=examples[id]&&entry.text.match(examples[id])?.[0];
   const body=piece?para(entry.text.replace(piece,'').trim())+unfold('Beispiel ansehen',para(piece),'example',id+'-example'):para(entry.text);
+  if(entry.inline)return '<section class="study-note target inline-law" id="'+id+'">'+body+source+'</section>';
   const label=noteLabel(id,entry);
   return '<section class="study-note target" id="'+id+'"><h3>'+esc(label)+'</h3>'+body+source+'</section>';
 }
@@ -965,6 +969,23 @@ function learningList(text,id=''){
   }).join('')+'</ul>';
 }
 // Lesereihenfolge und Menü teilen sich dieselben stabilen Sprungziele.
+const optionalLabels={
+  s3:'VGG und Kreditvergleich',
+  s4:'Bindungsdauer, Altersgrenzen und Bestellung',
+  s5:'Mengen und Preise im Detail',
+  s7:'Lieferort, Versandkosten und Risiko',
+  s8:'Deckungskauf, Produkthaftung, Beweislast und Mahnung',
+  s10:'Impressum und Bestellablauf',
+  s11:'Sonderfälle, Fristen und Rückzahlung',
+  s14:'Eintragung, Gewerbe und Gründung',
+  s15:'Vergleichstabelle, Geschäftsführung und Vertretung',
+  s16:'FlexCo, Steuern und weitere Rechtsformen',
+  s17:'Steuern und Tipps zum Vergleichen',
+  s20:'Bankgarantie, Leasing und Effektengeschäft',
+  s21:'Rating und Zinssätze',
+  s22:'Zwei Grafiken zum magischen Dreieck, Kaufkraft und Anlagepyramide',
+  s23:'Fondsrechnung, Zinswippe und Aktienarten'
+};
 function lessonItems(s){
   const blocks=s.blocks.map((b,i)=>{
     const id=s.id+'b'+i;
@@ -973,12 +994,24 @@ function lessonItems(s){
   const notes=(s.additions||[]).map((entry,i)=>({
     id:s.id+'ba'+i,label:entry.title,render:()=>noteMarkup(s,entry,i)
   }));
-  return s.layout?s.layout.map(k=>k.startsWith('a')?notes[k.slice(1)]:blocks[k]):[...blocks,...notes];
+  const item=k=>k.startsWith('a')?notes[k.slice(1)]:blocks[k];
+  const ordered=s.layout?s.layout.map(item):[...blocks,...notes];
+  if(!s.deep?.length)return ordered;
+  const optional=new Set(s.deep.map(item));
+  const id=s.id+'bplus';
+  return [...ordered.filter(x=>!optional.has(x)),{
+    id,label:'Zusatzwissen',
+    render:()=>`<details class="deeper" id="${id}">
+        <summary>${icon('book',20)}<span><b>Zusatzwissen</b><small>${esc(optionalLabels[s.id])}</small></span>${icon('plus',18)}</summary>
+        <div class="more-material">${ordered.filter(x=>optional.has(x)).map(x=>x.render()).join('')}</div>
+      </details>`
+  }];
 }
 function readerBlock(b,id){
   const title=b.heading?'<h3 class="subheading" id="'+id+'-title">'+esc(b.heading)+'</h3>':'';
   if(['s11b3','s16b11','s23b7'].includes(id))return '<div class="optional-reading">'+block(b,id)+'</div>';
-  return title+block(b,id);
+  const link=id==='s23b4'?'<button class="related" onclick="go(2,&quot;s16b8-title&quot;)">Aktionärsrechte in Lernteil 2 →</button>':'';
+  return title+block(b,id)+link;
 }
 const readerKey='bvw-reader-v1',reader=readLocal(readerKey,{size:17,spacing:1.75,notes:{},highlights:[]});
 function updateReader(){
@@ -992,7 +1025,8 @@ function readerMenu(s){
   if(s.src)return '';
   return '<div class="read-tools"><button onclick="showNotes(\''+s.id+'\')">'+icon('file',16)+' <span id="notelabel-'+s.id+'">'+(reader.notes[s.id]?'Meine Notiz':'Notiz')+'</span></button>'+
     (lexRows.some(r=>r.section===s)?'<button onclick="showGlossary(\''+s.id+'\')">'+icon('book',16)+' Begriffe</button>':'')+
-    '<button onclick="$(\'read-settings\').showModal()" aria-label="Lesemodus">Aa</button></div>';
+    '<button onclick="$(\'read-settings\').showModal()" aria-label="Lesemodus">Aa</button>'+
+    '<button class="chapter-ask" data-ask-section="'+s.id+'">Zu diesem Kapitel fragen</button></div>';
 }
 let editingNote;
 function showNotes(id){
@@ -1043,7 +1077,12 @@ function paintMarks(){
   for(const stripe of main.querySelectorAll('[data-stripe]'))stripe.replaceWith(...stripe.childNodes);
   reader.highlights.forEach(({id,offset,text},i)=>{
     const root=$(id);
-    if(!root||root.textContent.slice(offset,offset+text.length)!==text)return;
+    if(!root||!text)return;
+    const full=root.textContent;
+    if(full.slice(offset,offset+text.length)!==text){
+      offset=full.indexOf(text);
+      if(offset<0||offset!==full.lastIndexOf(text))return;
+    }
     const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),runs=[];
     let pos=0;
     while(walk.nextNode()){
@@ -1211,6 +1250,249 @@ function animateQuestion(){
     card.animate([{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:165,easing:'ease-out'});
 }
 
+
+// Die 48 Einträge aus beiden Fragenlisten enthalten acht Wiederholungen.
+const wordQuestions=[
+  [
+    "Wie entsteht ein Kaufvertrag?",
+    "s4b0",
+    "Wenn Angebot und Annahme übereinstimmen, ist der Kaufvertrag geschlossen. Käufer und Verkäufer sind sich über Ware, Menge und Preis einig."
+  ],
+  [
+    "Was sind AGB?",
+    "s6b0",
+    "AGB heißt Allgemeine Geschäftsbedingungen. Das sind vorbereitete Regeln, die ein Unternehmen für viele Verträge verwendet."
+  ],
+  [
+    "Was bedeutet Eigentumsvorbehalt?",
+    "s6b1",
+    "Die Ware bleibt Eigentum des Verkäufers, bis der Käufer alles bezahlt hat."
+  ],
+  [
+    "Was ist der Unterschied zwischen Pönale und Reugeld?",
+    "s6b2",
+    "Die Pönale ist eine vereinbarte Strafe für eine Vertragsverletzung. Gegen Zahlung des vereinbarten Reugeldes darf man vom Vertrag zurücktreten."
+  ],
+  [
+    "Was ist der Unterschied zwischen Gewährleistung und Garantie?",
+    "s8b2",
+    "Der Verkäufer haftet gesetzlich für Mängel, die bei der Übergabe schon vorhanden waren. Das ist die Gewährleistung. Die Garantie ist eine freiwillige zusätzliche Zusage."
+  ],
+  [
+    "Was ist Lieferverzug?",
+    "s8b0",
+    "Der Verkäufer liefert zu spät, am falschen Ort oder auf eine andere als die vereinbarte Art."
+  ],
+  [
+    "Was ist Annahmeverzug?",
+    "s8b5",
+    "Der Käufer nimmt die ordnungsgemäß angebotene Lieferung nicht an, obwohl er dazu verpflichtet ist."
+  ],
+  [
+    "Was ist Zahlungsverzug?",
+    "s8b5",
+    "Der Käufer zahlt eine fällige Rechnung nicht rechtzeitig. Der Verkäufer kann Verzugszinsen verlangen."
+  ],
+  [
+    "Was ist E-Commerce?",
+    "s10b0",
+    "E-Commerce ist der elektronische Handel mit Waren oder Dienstleistungen, etwa in einem Onlineshop."
+  ],
+  [
+    "Was bedeutet Prokura?",
+    "s15b1",
+    "Mit Prokura darf man für das Unternehmen fast alle Geschäfte abschließen. Für den Verkauf oder die Belastung von Grundstücken braucht man eine besondere Erlaubnis."
+  ],
+  [
+    "Was ist der Unterschied zwischen Prokura und Handlungsvollmacht?",
+    "s15b1",
+    "Prokura gilt für fast alle Geschäfte des Betriebs. Eine Handlungsvollmacht umfasst die üblichen Geschäfte im eigenen Aufgabenbereich. Für einen Kredit braucht der Handlungsbevollmächtigte eine besondere Erlaubnis."
+  ],
+  [
+    "Was bedeutet solidarische Haftung?",
+    "s16b2",
+    "Der Gläubiger kann von jedem einzelnen Gesellschafter die gesamte offene Schuld verlangen. Insgesamt bekommt er sie nur einmal."
+  ],
+  [
+    "Was ist der Unterschied zwischen OG und KG?",
+    "s16b2",
+    "Bei der OG haften alle persönlich und unbeschränkt. Bei der KG gilt das für die Komplementäre. Kommanditisten haften grundsätzlich bis zur eingetragenen Haftsumme, soweit ihre Einlage sie noch nicht deckt."
+  ],
+  [
+    "Was ist eine GmbH?",
+    "s16b4",
+    "GmbH bedeutet Gesellschaft mit beschränkter Haftung. Sie ist eine eigene juristische Person und haftet grundsätzlich selbst mit ihrem Vermögen."
+  ],
+  [
+    "Was ist ein Kreditinstitut?",
+    "s20ba3",
+    "Ein Kreditinstitut ist ein Dienstleistungsbetrieb, der Bankgeschäfte durchführen darf."
+  ],
+  [
+    "Was ist ein Aktivgeschäft?",
+    "s20b1",
+    "Die Bank vergibt einen Kredit. Der Kunde schuldet ihr das Geld und zahlt ihr Kreditzinsen."
+  ],
+  [
+    "Was ist ein Passivgeschäft?",
+    "s20b2",
+    "Die Bank nimmt Einlagen an. Sie schuldet dem Kunden sein Guthaben und zahlt ihm je nach Vereinbarung Zinsen."
+  ],
+  [
+    "Was bedeutet Kreditfähigkeit?",
+    "s21b1",
+    "Du bist kreditfähig, wenn du rechtlich einen Kreditvertrag abschließen darfst."
+  ],
+  [
+    "Was bedeutet Kreditwürdigkeit?",
+    "s21b1",
+    "Du bist kreditwürdig, wenn du den Kredit samt Zinsen voraussichtlich zurückzahlen kannst und willst."
+  ],
+  [
+    "Was ist das magische Dreieck?",
+    "s22b2",
+    "Die drei Ziele einer Geldanlage sind Sicherheit, Rentabilität und Liquidität. Keine Anlage erfüllt alle drei gleichzeitig optimal."
+  ],
+  [
+    "Was ist eine Anleihe?",
+    "s23b2",
+    "Du leihst einem Staat oder Unternehmen Geld. Du hast Anspruch auf die vereinbarten Zinsen und auf Rückzahlung."
+  ],
+  [
+    "Was ist eine Aktie?",
+    "s23b4",
+    "Eine Aktie ist ein Anteil an einer Aktiengesellschaft. Du kannst Dividenden und Kursgewinne erzielen, aber auch Geld verlieren."
+  ],
+  [
+    "Was ist ein Investmentzertifikat?",
+    "s23b5",
+    "Ein Investmentzertifikat ist ein Anteil an einem Fonds. Ein Fonds bündelt das Geld vieler Anleger und investiert es in verschiedene Anlagen."
+  ],
+  [
+    "Wovon hängt ein Aktienkurs ab?",
+    "s23b11",
+    "Angebot und Nachfrage bestimmen den Kurs. Gewinne, Zinsen, Wirtschaftslage, Nachrichten, Politik und Spekulation beeinflussen die Kaufentscheidungen."
+  ],
+  [
+    "Wie kommt ein Kaufvertrag zustande?",
+    "s4b0",
+    "Es braucht zwei übereinstimmende Willenserklärungen. Eine Seite macht ein verbindliches Angebot, die andere nimmt es rechtzeitig und unverändert an."
+  ],
+  [
+    "Was ist der Unterschied zwischen B2B, B2C und C2C?",
+    "s3b6r1c0",
+    "B2B – Unternehmen verkauft an Unternehmen.\nB2C – Unternehmen verkauft an eine Privatperson.\nC2C – Privatperson verkauft an Privatperson."
+  ],
+  [
+    "Was sind die wichtigsten Bestandteile eines Kaufvertrags?",
+    "s5b0",
+    "Käufer, Verkäufer, Art und Menge der Ware sowie der Preis. Liefer- und Zahlungsbedingungen kann man zusätzlich vereinbaren."
+  ],
+  [
+    "Welche Möglichkeiten gibt es bei mangelhafter Ware?",
+    "s8b2",
+    "Zuerst kommen meist Reparatur oder Austausch infrage. Unter bestimmten Voraussetzungen kannst du eine Preisminderung oder die Auflösung des Vertrags verlangen."
+  ],
+  [
+    "Was ist ein Lieferverzug?",
+    "s8b0",
+    "Der Verkäufer liefert etwa nicht zum vereinbarten Zeitpunkt. Beim gewöhnlichen Termingeschäft kannst du eine angemessene Nachfrist setzen und den Rücktritt für den Fall erklären, dass die Frist erfolglos verstreicht."
+  ],
+  [
+    "Was ist der Unterschied zwischen Rabatt und Skonto?",
+    "s9b1",
+    "Ein Rabatt senkt den Preis etwa bei einer großen Bestellung. Skonto bekommst du, wenn du innerhalb der vereinbarten kurzen Frist zahlst."
+  ],
+  [
+    "Was regelt das Fern- und Auswärtsgeschäfte-Gesetz (FAGG)?",
+    "s11b0",
+    "Das FAGG schützt Verbraucher bei bestimmten Fernabsatzgeschäften und Käufen außerhalb von Geschäftsräumen. Meist gibt es 14 Tage Rücktrittsrecht. Für B2B und C2C gilt es nicht."
+  ],
+  [
+    "Was versteht man unter einer Firma?",
+    "s14b0",
+    "Die Firma ist der im Firmenbuch eingetragene Name, unter dem der Unternehmer Geschäfte macht und unterschreibt."
+  ],
+  [
+    "Was ist das Firmenbuch?",
+    "s14b2",
+    "Im öffentlichen Firmenbuch stehen etwa Firmenname, Rechtsform, Sitz und vertretungsberechtigte Personen. Das schafft Rechtssicherheit."
+  ],
+  [
+    "Was ist eine Prokura?",
+    "s15b1",
+    "Die Prokura ist eine besonders weitreichende Vollmacht. Sie wird ausdrücklich erteilt und muss ins Firmenbuch eingetragen werden. Der Prokurist unterschreibt mit „ppa.“."
+  ],
+  [
+    "Was ist ein Einzelunternehmen?",
+    "s16b1",
+    "Einer Person gehört der Betrieb. Sie führt ihn auf eigene Rechnung und haftet auch mit ihrem Privatvermögen."
+  ],
+  [
+    "Welche Aufgaben haben Banken?",
+    "s20ba3",
+    "Banken nehmen Einlagen an, vergeben Kredite, wickeln Zahlungen ab, handeln mit Wertpapieren und beraten ihre Kunden."
+  ],
+  [
+    "Was ist der Unterschied zwischen Aktiv- und Passivgeschäften?",
+    "s20b1",
+    "Aktivgeschäft – Die Bank verleiht Geld und bekommt Zinsen.\nPassivgeschäft – Die Bank nimmt Geld an und zahlt dafür gegebenenfalls Zinsen."
+  ],
+  [
+    "Was ist der Unterschied zwischen Kreditfähigkeit und Kreditwürdigkeit?",
+    "s21b1",
+    "Kreditfähigkeit – Darfst du einen Kreditvertrag abschließen?\nKreditwürdigkeit – Kannst und willst du das Geld zurückzahlen?"
+  ],
+  [
+    "Was versteht man unter dem magischen Dreieck der Geldanlage?",
+    "s22b7",
+    "Sicherheit bedeutet möglichst wenig Verlustrisiko. Rentabilität beschreibt den Ertrag. Liquidität zeigt, wie schnell du an dein Geld kommst. Alle drei Ziele lassen sich zusammen nur begrenzt erreichen."
+  ],
+  [
+    "Was ist der Unterschied zwischen Aktien, Anleihen und Investmentfonds?",
+    "s23b8",
+    "Aktie – Dir gehört ein Teil einer AG.\nAnleihe – Du leihst einem Staat oder Unternehmen Geld.\nInvestmentfonds – Das Geld vieler Anleger wird gemeinsam in verschiedene Anlagen investiert."
+  ]
+].map(([prompt,id,answer])=>({prompt,id,answer,section:chapter(id.split('b')[0])}));
+const wordPart=$('word-part'),wordDialog=$('word-review');
+let wordDeck=[],wordStep=0;
+function openWordReview(n=0){
+  if(!wordPart.options.length){
+    for(const i of [0,...parts]){
+      const count=wordQuestions.filter(row=>!i||row.section.n===i).length;
+      wordPart.add(new Option((i?i+' · '+['','Kaufvertrag','Unternehmensrecht','Banken und Geldanlage'][i]:'Alle Lernteile')+' ('+count+')',i));
+    }
+  }
+  wordPart.value=String(n);
+  wordPart.onchange();
+  wordDialog.showModal();
+}
+wordPart.onchange=()=>{
+  wordDeck=wordQuestions.filter(row=>!+wordPart.value||row.section.n===+wordPart.value);
+  renderWord(0);
+};
+function renderWord(i){
+  wordStep=i;
+  const {prompt,id,answer,section}=wordDeck[i];
+  $('word-count').textContent=`Frage ${i+1} von ${wordDeck.length} · ${section.title}`;
+  $('word-prompt').textContent=prompt;
+  $('word-text').textContent=answer;
+  $('word-solution').hidden=true;
+  $('word-show').textContent='Antwort zeigen';
+  $('word-show').setAttribute('aria-expanded','false');
+  $('word-back').disabled=i===0;
+  $('word-next').textContent=i===wordDeck.length-1?'Von vorne ↻':'Weiter →';
+  $('word-open').onclick=()=>{wordDialog.close();go(section.n,id)};
+  wordDialog.scrollTop=0;
+}
+$('word-show').onclick=e=>{
+  const solution=$('word-solution');
+  solution.hidden=!solution.hidden;
+  e.currentTarget.setAttribute('aria-expanded',String(!solution.hidden));
+  e.currentTarget.textContent=solution.hidden?'Antwort zeigen':'Antwort ausblenden';
+};
+$('word-back').onclick=()=>renderWord(wordStep-1);
+$('word-next').onclick=()=>renderWord((wordStep+1)%wordDeck.length);
 
 initLayout();initSearchHint();initReader();initTimers();initCards();
 index();

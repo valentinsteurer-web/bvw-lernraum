@@ -7,7 +7,7 @@
 <meta name=theme-color content="#0c121c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2372e1cd'/%3E%3Cpath d='M5 8L16 11L27 8V22L16 25L5 22ZM16 11V25' stroke='%23132332' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <link rel=stylesheet href="basis.css">
-<link rel=stylesheet href="lernraum.css?v=9">
+<link rel=stylesheet href="lernraum.css?v=10">
 </head>
 <body>
 <header><div class=bar>
@@ -87,6 +87,18 @@
   <div id=exam-result aria-live=polite></div>
 </dialog>
 <dialog id=zoom><div class=row><b>Abbildung</b><button onclick="zoom.close()">Schließen ×</button></div><div style="overflow:auto;max-height:74dvh"><img id=large onclick="this.classList.toggle('big')"></div><small>Zum Zoomen ins Bild tippen.</small></dialog>
+<dialog id="word-review" aria-labelledby="word-title">
+  <div class=row><h2 id="word-title">Fragen aus BVW SA</h2><form method=dialog><button>Schließen ×</button></form></div>
+  <label for="word-part">Lernteil wählen</label>
+  <select id="word-part"></select>
+  <section class="quiz-paper" aria-live="polite">
+    <small id="word-count"></small>
+    <h3 id="word-prompt"></h3>
+    <button class="primary" id="word-show" aria-controls="word-solution">Antwort zeigen</button>
+    <div id="word-solution" hidden><p id="word-text"></p><button id="word-open">Zum passenden Lernstoff →</button></div>
+  </section>
+  <div class="row"><button id="word-back">← Zurück</button><button id="word-next">Weiter →</button></div>
+</dialog>
 <dialog id=quiz aria-labelledby=quiz-title>
   <div class=row><h2 id=quiz-title>Wissen abfragen</h2><form method=dialog><button>Schließen ×</button></form></div>
   <div id=sprint-bar hidden><b id=sprint-time></b><button id=end-sprint>Runde beenden</button></div><label for=quiz-topic>Thema</label>
@@ -112,8 +124,8 @@
 <dialog id=add><div class=row><h2>Stoff hinzufügen</h2><button onclick="add.close()">Schließen ×</button></div>
 <p>Wähle eine Datei oder schreibe eigenen Text. Erst nach deiner Bestätigung wird der Stoff in diesem Browser gespeichert.</p>
 <input id=file type=file accept=".docx,.pdf,image/*,.txt"><textarea id=note placeholder="Eigener Text oder ergänzende Notiz"></textarea><button class=primary id=scan>Vorschau erstellen</button><p id=statusbar role=status></p><div id=review></div></dialog>
-<script src="stoff.js?v=9"></script>
-<script src="begriffe.js?v=9"></script>
-<script src="lernen.js?v=9"></script>
-<script src="lernraum.js?v=9"></script>
+<script src="stoff.js?v=10"></script>
+<script src="begriffe.js?v=10"></script>
+<script src="lernen.js?v=10"></script>
+<script src="lernraum.js?v=10"></script>
 </body></html>

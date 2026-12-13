@@ -8,7 +8,8 @@ function all(n){
     .concat(extra.filter(e=>e.n===n&&!sectionIds.has(e.parent)));
 }
 function index(){items=[];for(let n of parts)for(let s of all(n)){
-let push=(t,id,type='')=>items.push({s,t,id,type});push(s.title,s.id,'Überschrift')
+const deep=new Set(s.deep);
+let push=(t,id,type='')=>items.push({s,t,id,type,extra:deep.has(id.match(/b(a?\d+)/)?.[1])});push(s.title,s.id,'Überschrift')
 if(s.src)push(s.src,s.id,'Quelle')
 s.blocks.forEach((b,j)=>{let id=s.id+'b'+j
 if(b.heading)push(b.heading,id+'-title','Unterabschnitt');
@@ -23,6 +24,7 @@ for (const [j, entry] of (s.additions || []).entries()) {
   push(piece?entry.text.replace(piece,'').trim():entry.text,id,'Ergänzung');
   if(piece)push(piece,id+'-example','Beispiel');
 }
+if(s.deep?.length)push('Zusatzwissen · '+optionalLabels[s.id],s.id+'bplus','Unterabschnitt');
 if (s.recap) push(s.recap, s.id+'brecap', 'Kurzfassung');
 }
 for (const n of parts) for (const s of all(n)) {
@@ -41,10 +43,10 @@ function sectionExtras(section) {
     ? '<section class="chapter-recap target" id="'+section.id+'brecap"><h3>Kurz zusammengefasst</h3><p>'+
       esc(section.recap)+'</p></section>'
     : '';
-  return notes + '<button class="chapter-ask" data-ask-section="'+section.id+'">Zu diesem Kapitel fragen</button>' + recap + sectionReferences(section);
+  return notes + recap + sectionReferences(section);
 }
+const sourceSections={s3:'1.1',s4:'1.2',s5:'1.3',s6:'1.4',s7:'1.5',s8:'1.6',s9:'1.7',s10:'1.9',s11:'1.10',s14:'2.1',s15:'2.2',s16:'2.3',s17:'2.3',s20:'3.1–3.3',s21:'3.4',s22:'3.5–3.6',s23:'3.7',s24:'4'};
 function sectionReferences(section) {
-  const sourceSections={s3:'1.1',s4:'1.2',s5:'1.3',s6:'1.4',s7:'1.5',s8:'1.6',s9:'1.7',s10:'1.9',s11:'1.10',s14:'2.1',s15:'2.2',s16:'2.3',s17:'2.3',s20:'3.1–3.3',s21:'3.4',s22:'3.5–3.6',s23:'3.7',s24:'4'};
   const ref=sourceSections[section.id];
   const guide=ref?'<small class="source-note">Zusammenfassung nach BVW SA.docx · Abschnitt '+ref+'</small>':'';
   if (!section.references?.length) return guide;
@@ -518,7 +520,7 @@ const askResult=$('ask-result');
 const askStatus=$('ask-status');
 // Keep the explanation, search result and chapter link together.
 const defectsChapter=base.find(s=>s.id==='s8');
-const noticeId=defectsChapter.id+'ba'+defectsChapter.additions.length;
+const noticeId='s8ba7';
 const notice={
   rule:'Die Rügepflicht bedeutet, dass der Käufer dem Verkäufer Mängel der Ware innerhalb einer angemessenen Frist melden muss. Das gilt beim Warenkauf, wenn beide Seiten für ihr Unternehmen handeln (B2B).',
   check:'Beim Warenkauf zwischen Unternehmen prüft der Käufer nach der Lieferung, ob die Ware in Ordnung ist (Untersuchungspflicht). Er muss dem Verkäufer Mängel innerhalb einer angemessenen Frist melden (Rügepflicht).',
@@ -528,11 +530,6 @@ const notice={
   report:'Eine Mängelrüge ist die Nachricht, mit der der Käufer dem Verkäufer einen Mangel meldet. Nenne die Bestellung und die Lieferung, beschreibe den Fehler genau und sag, welche Lösung du möchtest.',
   example:'Ein Hotel bekommt eine Lieferung Salben. Die Einkäuferin prüft die Tuben und schreibt dem Lieferanten „Bei vier Tuben aus der heutigen Lieferung ist die Naht aufgerissen. Salbe läuft aus. Bitte tauschen Sie die vier Tuben aus.“'
 };
-defectsChapter.additions.push({
-  title:'Untersuchungs- und Rügepflicht beim Warenkauf',
-  text:'Beim B2B-Kauf prüfst du die Ware nach der Lieferung. Melde dem Verkäufer erkennbare Mängel innerhalb angemessener Frist, versteckte Mängel nach der Entdeckung. Sonst kannst du Ansprüche verlieren.\nBeispiel für eine Mängelrüge – „Bei vier Tuben aus der heutigen Lieferung läuft Salbe aus. Bitte tauschen Sie diese aus.“' ,
-  source:'Unzuverlässige Käufer und Verkäufer.pptx · Folien 20, 33 und 34 · Unternehmensgesetzbuch (UGB), Mängelrüge'
-});
 function askNormalize(text){
   return text.toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/\p{M}/gu,'');
 }

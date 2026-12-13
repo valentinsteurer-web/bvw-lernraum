@@ -112,8 +112,8 @@ Kauf auf Ziel/Zielkauf/auf Ziel|Der Käufer bekommt die Ware jetzt und bezahlt e
 @s7b0
 Ordnungsgemäße Erfüllung/Erfüllung des Kaufvertrags|Beide Seiten halten den Vertrag ein. Der Verkäufer liefert wie vereinbart, der Käufer nimmt an und zahlt pünktlich.|Kontrolliere Ware, Menge, Qualität, Ort, Zeit, Rechnung und Zahlung.
 @s7b1
-Promptgeschäft/Sofortgeschäft|Die vereinbarte Leistung ist grundsätzlich sofort fällig.|Beim Kauf einer lagernden Kaffeemühle zur sofortigen Mitnahme liegt ein Promptgeschäft vor.
-Termingeschäft/gewöhnliches Termingeschäft|Du vereinbarst mit dem Verkäufer einen Liefertermin. Auch wenn er zu spät liefert, kannst du die Ware noch verwenden.|Die Stühle sollen am Montag kommen. Das Hotel kann sie auch am Dienstag noch verwenden.
+Promptgeschäft/Sofortgeschäft|Ohne andere Vereinbarung liefert der Verkäufer sofort, also ohne unnötige Verzögerung.|Beim Kauf einer lagernden Kaffeemühle zur sofortigen Mitnahme liegt ein Promptgeschäft vor.
+Termingeschäft/gewöhnliches Termingeschäft|Die Lieferung ist für einen bestimmten Tag oder Zeitraum vereinbart. Beim gewöhnlichen Termingeschäft ist die Ware auch danach noch brauchbar.|Die Stühle sollen am Montag kommen. Das Hotel kann sie auch am Dienstag noch verwenden.
 Fixgeschäft|Der genaue Liefertermin ist entscheidend. Eine spätere Lieferung wäre zum Beispiel für den Käufer nutzlos.|Eine Hochzeitstorte für das Hochzeitsfest kommt erst am Folgetag. Ein Datum allein macht einen Kauf noch nicht zum Fixgeschäft.
 @s7b2
 Erfüllungsort|Der Erfüllungsort ist der Ort, an dem eine Partei ihre Leistung erbringen muss.|Für die Lieferung kann das Lager des Verkäufers oder die Hotelküche vereinbart sein.
@@ -135,7 +135,7 @@ Kaufvertrag prüfen/Vertragsprüfung|Prüfe zuerst Vertragspartner, Angebot und 
 Lieferschein|Der Lieferschein listet auf, was der Lieferant laut seinen Unterlagen geliefert hat.|Vergleiche die aufgeführten Mengen mit der Bestellung und zähle die tatsächlich gelieferten Stücke nach.
 @s8b0
 Unregelmäßige Erfüllung/Vertragsstörung|Eine Vertragspartei erfüllt ihre Pflicht gar nicht, zu spät oder fehlerhaft.|Der Verkäufer liefert zu spät oder mangelhaft, der Käufer nimmt die Ware nicht an oder zahlt zu spät.
-Lieferverzug|Der Verkäufer liefert nicht rechtzeitig, obwohl die Lieferung fällig ist.|Beim gewöhnlichen Termingeschäft kann der Käufer weiter Lieferung verlangen oder den Rücktritt mit angemessener Nachfrist erklären. Beim Fixgeschäft gelten andere Regeln.
+Lieferverzug|Der Verkäufer liefert zu spät, am falschen Ort oder auf eine andere als die vereinbarte Art.|Beim gewöhnlichen Termingeschäft kann der Käufer weiter Lieferung verlangen oder den Rücktritt mit angemessener Nachfrist erklären. Beim Fixgeschäft gelten andere Regeln.
 Verzug|Eine fällige Leistung wird nicht rechtzeitig wie geschuldet erbracht.|Liefert der Verkäufer verspätet, ist es Lieferverzug. Zahlt der Käufer zu spät, ist es Zahlungsverzug.
 @s8ba0
 Nachfrist|Eine Nachfrist ist zusätzliche Zeit, in der die säumige Vertragspartei doch noch leisten kann.|Bei einer verspäteten Möbellieferung kannst du den Rücktritt für den Fall erklären, dass auch eine angemessene Nachfrist verstreicht.
@@ -186,7 +186,7 @@ Prüfvermerk/Beleg kennzeichnen/Rechnung beanstanden/Beanstandung|Im Prüfvermer
 Istwert/Sollwert/Ist- und Sollwert|Der Istwert ist der vorgefundene Wert. Der Sollwert ist der Wert, der laut Vereinbarung und Lieferung richtig wäre.|Rechnung 12 Stück, Lieferschein und Lieferung 10 Stück. Istwert 12, Sollwert 10, Differenz 2 Stück.
 @s8b5
 Annahmeverzug|Der Käufer nimmt eine ordnungsgemäß angebotene Lieferung nicht wie vereinbart an.|Das Hotel verweigert ohne Grund die richtige und pünktliche Getränkelieferung. Der Lieferant sollte den Vorgang dokumentieren.
-Zahlungsverzug|Der Käufer hat den fälligen Kaufpreis nicht rechtzeitig bezahlt.|Der Verkäufer kann Zahlung und gegebenenfalls Verzugszinsen verlangen. Er muss nicht grundsätzlich dreimal mahnen.
+Zahlungsverzug|Der Käufer zahlt nicht bis zur Fälligkeit. Der Verkäufer kann die Zahlung und Verzugszinsen verlangen.|Es spielt für den Verzug keine Rolle, ob der Käufer die Rechnung vergessen hat, nicht zahlen kann oder nicht zahlen will.
 Fälligkeit|Fälligkeit ist der Zeitpunkt, ab dem die vereinbarte Leistung verlangt werden kann.|Ist eine Rechnung am 15. Mai fällig, muss die Zahlung nach den geltenden Regeln bis dahin erfolgen.
 @s8ba2
 Verzugszinsen|Verzugszinsen fallen auf einen zu spät bezahlten Geldbetrag an. Der Zinssatz hängt unter anderem von den Vertragspartnern ab.|Ohne andere wirksame Vereinbarung gelten für Verbraucher grundsätzlich 4 % jährlich. Bei verantwortetem B2B-Verzug gelten grundsätzlich Basiszinssatz plus 9,2 Prozentpunkte, sonst 4 %.
@@ -233,7 +233,9 @@ Natürliche Person|Eine natürliche Person ist ein Mensch, der Rechte und Pflich
 Juristische Person|Eine juristische Person ist eine rechtlich selbstständige Organisation mit eigenen Rechten und Pflichten.|Eine GmbH kann Eigentum haben, Verträge schließen und Schulden haben. Für sie handeln ihre vertretungsbefugten Personen.
 @s14ba3
 Unternehmen/Betrieb|Ein Unternehmen ist eine Organisation, die dauerhaft selbstständig wirtschaftet. Gewinn ist dafür nicht zwingend das Ziel.|Ein laufender Hotelbetrieb mit Personal, Zimmern und Buchungssystem gehört zum Unternehmen. Die Firma ist der eingetragene Name des Unternehmers.
+@s14b0
 Firma/Firmenname|Die Firma ist der im Firmenbuch eingetragene Name, unter dem ein Unternehmer auftritt und unterschreibt.|„Wolke 7 GmbH“ ist die Firma. Das betriebene Hotel ist Teil des Unternehmens.
+@s14ba3
 @s14b6
 Firmenkern|Der Firmenkern ist der kennzeichnende Teil des Firmennamens ohne den Rechtsformzusatz.|Bei „Wolke 7 GmbH“ ist „Wolke 7“ der Firmenkern.
 Rechtsformzusatz|Der Zusatz zeigt, in welcher Rechtsform das Unternehmen geführt wird.|Bei „Wolke 7 GmbH“ ist „GmbH“ der Rechtsformzusatz.
@@ -244,7 +246,7 @@ Fantasiefirma/Phantasiefirma|Eine Fantasiefirma hat einen erfundenen oder frei g
 Gemischte Firma/Mischfirma|Eine gemischte Firma verbindet verschiedene Arten von Firmennamen.|„Hotel Huber GmbH“ kombiniert die Tätigkeit mit dem Familiennamen.
 Firmenrecht/Firmengrundsätze/Firmenwahrheit/Irreführungsverbot|Der Firmenname muss erkennbar und unterscheidbar sein. Er darf nicht in die Irre führen.|Rechtsformzusatz und Firmenkern müssen zusammenpassen. Ein Einzelunternehmer darf sich nicht als GmbH ausgeben.
 @s14b2
-Firmenbuch/Firmenregister|Das Firmenbuch ist ein öffentliches gerichtliches Register mit wichtigen rechtlichen Angaben zu Unternehmen.|Im Hauptbuch siehst du etwa, wer vertreten darf. In der Urkundensammlung findest du die zugehörigen Dokumente.
+Firmenbuch/Firmenregister|Im Firmenbuch stehen wichtige Daten wie Firma, Rechtsform, Sitz und Vertretungsrechte. Dieses öffentliche Verzeichnis bei Gericht schafft Rechtssicherheit.|Im Hauptbuch siehst du etwa, wer vertreten darf. In der Urkundensammlung findest du die zugehörigen Dokumente.
 Hauptbuch|Das Hauptbuch des Firmenbuchs enthält die eingetragenen Unternehmensdaten.|Dazu gehören Firma, Firmenbuchnummer, Sitz, Rechtsform und Vertretungsbefugnisse.
 Urkundensammlung|Die Urkundensammlung ist der Teil des Firmenbuchs, der die Dokumente zu den Eintragungen enthält.|Dort findest du etwa Gesellschaftsverträge.
 Firmenbuchnummer/FN|Die Firmenbuchnummer identifiziert einen eingetragenen Rechtsträger eindeutig.|Auch wenn sich der Firmenname ändert, kannst du das Unternehmen über die Nummer wiederfinden.
@@ -302,9 +304,9 @@ Darlehensaufnahme/Kreditaufnahme|Bei einer Darlehensaufnahme leiht sich das Unte
 Rechtsform/Rechtsformen/Rechtsformwahl|Die Rechtsform bestimmt unter anderem, wer leitet, wer haftet und wie das Unternehmen organisiert ist.|Vergleiche Beteiligte, Kapitalbedarf, Haftung, Leitung und Kontrolle, Gewinn- und Verlustverteilung sowie Steuern.
 Gesellschafter/Beteiligte|Gesellschafter sind Personen oder Organisationen, die an einer Gesellschaft beteiligt sind.|Ihre Mitsprache, Gewinnanteile und Haftung hängen von der Rechtsform und dem Vertrag ab.
 @s16b1
-Einzelunternehmen/Einzelunternehmer|Eine Person führt den Betrieb auf eigene Rechnung und haftet auch mit ihrem Privatvermögen.|Es gibt kein gesetzliches Mindestkapital. Ein Firmenbucheintrag macht den Betrieb zum eingetragenen Einzelunternehmen.
+Einzelunternehmen/Einzelunternehmer|Einer Person gehört der Betrieb. Sie bekommt den Gewinn, trägt Verluste und haftet auch mit ihrem Privatvermögen.|Die Gründung ist einfach. Es gibt kein gesetzliches Mindestkapital. Ein Firmenbucheintrag macht den Betrieb zum eingetragenen Einzelunternehmen.
 @s16b2
-OG/Offene Gesellschaft|In der Offenen Gesellschaft (OG) haften alle Gesellschafter persönlich, unbeschränkt, unmittelbar und solidarisch.|Eine OG braucht mindestens zwei Gesellschafter und einen Firmenbucheintrag. Jeder haftet für die ganze Schuld. Es gibt kein gesetzliches Mindestkapital.
+OG/Offene Gesellschaft|In der Offenen Gesellschaft (OG) haften alle Gesellschafter persönlich, unbeschränkt, unmittelbar und solidarisch. Jeder kann für die ganze Schuld haften.|Mindestens zwei Personen gründen die OG. Sie braucht einen Firmenbucheintrag und kein gesetzliches Mindestkapital. Übliche Geschäfte darf grundsätzlich jeder einzeln erledigen.
 Personengesellschaft/Personengesellschaften|In einer Personengesellschaft wie der OG oder KG haftet mindestens eine Person auch mit ihrem Privatvermögen.|Bei der OG haften alle unbeschränkt. Bei der KG gibt es auch beschränkt haftende Kommanditisten.
 Gesellschaftsvertrag|Der Gesellschaftsvertrag regelt die Zusammenarbeit der Gesellschafter.|Er kann zum Beispiel die Beiträge zum Unternehmen und die Aufteilung von Gewinn und Verlust festlegen.
 Persönliche Haftung/persönlich haften|Wer persönlich haftet, muss für Schulden gegebenenfalls mit eigenem Vermögen einstehen.|Bei einer natürlichen Person kann das auch ihr privates Bankguthaben betreffen.
@@ -322,7 +324,7 @@ Kommanditist/Kommanditistin/Teilhafter|Ein Kommanditist haftet Gläubigern nur b
 Haftsumme|Die Haftsumme ist der im Firmenbuch eingetragene Höchstbetrag für die Haftung des Kommanditisten gegenüber Gläubigern.|Die geleistete und nicht zurückgezahlte Einlage vermindert grundsätzlich die noch offene Außenhaftung. Die vereinbarte Einlage und die Haftsumme können unterschiedlich hoch sein.
 Einlage/Pflichteinlage|Eine Einlage ist der Beitrag eines Gesellschafters zur Gesellschaft, etwa Geld oder ein Sachwert.|Bei der KG ist die vereinbarte Pflichteinlage vom Betrag der Haftung gegenüber Gläubigern zu unterscheiden.
 @s16b4
-GmbH/Gesellschaft mit beschränkter Haftung|GmbH bedeutet Gesellschaft mit beschränkter Haftung. Für ihre Schulden haftet grundsätzlich die Gesellschaft mit ihrem Vermögen.|Eine oder mehrere Personen können sie gründen. Sie entsteht mit dem Firmenbucheintrag. Das Mindeststammkapital beträgt 10.000 €, davon sind grundsätzlich mindestens 5.000 € bar einzuzahlen.
+GmbH/Gesellschaft mit beschränkter Haftung|GmbH heißt Gesellschaft mit beschränkter Haftung. Sie ist eine eigene juristische Person und haftet grundsätzlich selbst mit ihrem Vermögen.|Eine oder mehrere Personen können sie gründen. Sie entsteht mit dem Firmenbucheintrag. Das Mindeststammkapital beträgt 10.000 €, davon sind grundsätzlich mindestens 5.000 € bar einzuzahlen.
 Kapitalgesellschaft/Kapitalgesellschaften|Eine Kapitalgesellschaft ist eine eigene juristische Person. Grundsätzlich haftet die Gesellschaft selbst für ihre Schulden.|GmbH und AG sind Beispiele. Persönliche Bürgschaften können zusätzliche Haftung begründen.
 Stammkapital/Mindeststammkapital|Das Stammkapital einer GmbH ist die Summe der vereinbarten Stammeinlagen. Das gesetzliche Minimum beträgt 10.000 €.|Bei der Gründung sind grundsätzlich mindestens 5.000 € in bar einzuzahlen. Die ältere Angabe von 35.000 € ist überholt.
 Stammeinlage/Geschäftsanteil|Die Stammeinlage ist der zugesagte Beitrag zur GmbH. Der Geschäftsanteil umfasst die Rechte und Pflichten des Gesellschafters.|Bei 10.000 € Stammkapital entsprechen 2.500 € Stammeinlage grundsätzlich einem Viertel der Beteiligung.
@@ -336,7 +338,9 @@ Aufsichtsrat|Der Aufsichtsrat kontrolliert die Unternehmensleitung. Bei einer AG
 Hauptversammlung|Die Hauptversammlung ist die Versammlung der Aktionäre einer AG.|Sie entscheidet etwa über die Gewinnverwendung und wählt die von den Aktionären zu bestimmenden Aufsichtsratsmitglieder.
 @s16ba1
 Organe/Organe der AG/Organe der GmbH|Organe übernehmen gesetzlich festgelegte Aufgaben einer Gesellschaft. Die AG hat Vorstand, Aufsichtsrat und Hauptversammlung.|Die GmbH hat Geschäftsführung und Generalversammlung. Ein Aufsichtsrat ist dort nur in bestimmten Fällen verpflichtend.
-FlexKapG/FlexCo/Flexible Kapitalgesellschaft|Die Flexible Kapitalgesellschaft ist eine österreichische Kapitalgesellschaft mit flexiblen Beteiligungsmöglichkeiten.|Das Mindeststammkapital beträgt 10.000 €. Über Unternehmenswert-Anteile können etwa Mitarbeiter beteiligt werden.
+@s16b12
+FlexKapG/FlexCo/Flexible Kapitalgesellschaft|Die Flexible Kapitalgesellschaft (FlexKapG oder FlexCo) gibt es seit 1. Jänner 2024 in Österreich. Sie erleichtert Beteiligungen.|Das Mindeststammkapital beträgt 10.000 €. Über Unternehmenswert-Anteile können etwa Mitarbeiter beteiligt werden.
+@s16ba1
 @s16b8
 Gewinnausschüttung/Ausschüttung/Bilanzgewinn|Bei einer Ausschüttung erhalten die Eigentümer einen Teil des verfügbaren Bilanzgewinns.|Der Gewinn kann auch im Unternehmen bleiben. Bei einer AG heißt die Ausschüttung an Aktionäre Dividende.
 @s16b9
@@ -365,28 +369,34 @@ Universalbank/Universalinstitut|Eine Universalbank bietet viele verschiedene Ban
 Spezialbank/Spezialinstitut/Bausparkasse|Eine Spezialbank konzentriert sich auf bestimmte Bankgeschäfte.|Eine Bausparkasse ist auf Bausparen und damit verbundene Finanzierungen spezialisiert.
 Bankarten/Arten von Kreditinstituten|Unterscheide Zentralbanken mit Aufgaben für das Geldsystem, Universalbanken mit breitem Angebot und Spezialbanken mit einem Schwerpunkt.|Die OeNB ist eine Zentralbank, eine Bausparkasse ein Beispiel für ein Spezialinstitut.
 @s20b1
-Aktivgeschäft/Kreditgeschäft|Im Aktivgeschäft vergibt die Bank Kredite. Der Kunde schuldet ihr Geld.|Das Hotel schuldet der Bank 50.000 € für die Finanzierung einer Küche. Die Bank kann die Rückzahlung verlangen.
+Aktivgeschäft/Kreditgeschäft|Die Bank vergibt Kredite. Der Kreditnehmer schuldet der Bank Geld und zahlt ihr Kreditzinsen.|Das Hotel schuldet der Bank 50.000 € für die Finanzierung einer Küche. Die Bank kann die Rückzahlung verlangen.
 Kredit/Darlehen|Ein Kreditgeber stellt Geld zur Verfügung, das der Kreditnehmer nach Vereinbarung zurückzahlen muss.|Für die Nutzung des Geldes fallen meist Zinsen und zusätzliche Kosten an.
 @s20ba0
 Kontokorrentkredit/Kreditrahmen|Die Bank erlaubt, ein laufendes Konto bis zu einer vereinbarten Grenze zu überziehen.|Ein Hotel nutzt den Rahmen vorübergehend für Löhne, bis die Zahlungen der Reiseveranstalter eintreffen.
 Investitionskredit|Ein Investitionskredit finanziert länger genutzte Anschaffungen.|Das Hotel kauft damit einen neuen Küchenblock und zahlt das Geld über mehrere Jahre zurück.
 Hypothekarkredit/Immobilienkredit mit Hypothek|Ein Hypothekarkredit ist ein Kredit, der durch ein Pfandrecht an einer Immobilie abgesichert ist.|Die Bank finanziert den Hotelumbau und lässt ein Pfandrecht im Grundbuch eintragen.
 @s20b2
-Passivgeschäft/Einlagengeschäft/Bankeinlage/Einlagen|Im Passivgeschäft nimmt die Bank Spareinlagen an. Sie schuldet dem Kunden Geld.|Zahlst du 500 € auf ein Sparkonto ein, hat die Bank dir gegenüber eine Schuld von 500 €.
+Passivgeschäft/Einlagengeschäft/Bankeinlage/Einlagen|Die Bank nimmt Einlagen an. Sie schuldet dem Kunden sein Guthaben und zahlt ihm je nach Vereinbarung Zinsen.|Zahlst du 500 € auf ein Sparkonto ein, hat die Bank dir gegenüber eine Schuld von 500 €.
 Verbindlichkeit/Schulden|Eine Verbindlichkeit ist eine Verpflichtung, etwa einen Geldbetrag zu zahlen.|Dein Sparguthaben ist für dich eine Forderung und für die Bank eine Verbindlichkeit.
 @s20b3
 Zahlungsverkehr|Zahlungsverkehr umfasst die Vorgänge, mit denen Geld vom Zahler zum Empfänger gelangt.|Wenn ein Hotel eine Lieferantenrechnung überweist, wickeln Banken die Zahlung ab.
 Valuten|Valuten sind ausländische Banknoten und Münzen.|US-Dollar-Scheine an der Rezeption eines österreichischen Hotels sind Valuten.
 Devisen|Devisen sind unbare Werte in einer fremden Währung, etwa ein Fremdwährungsguthaben.|Ein US-Dollar-Guthaben auf einem österreichischen Bankkonto sind Devisen. Dollar-Banknoten sind Valuten.
 @s20b4
+@s20ba4
 Effektengeschäft/Effekten/Wertpapiergeschäft|Beim Effektengeschäft geht es um die Ausgabe, den Handel und die Verwahrung von Wertpapieren.|Die Bank führt einen Aktienkauf aus und verwahrt die Aktien im Depot.
+@s20b4
 Emission/Neuemission|Emission bedeutet, dass Wertpapiere ausgegeben werden, um Kapital aufzunehmen.|Eine Gesellschaft kann neue Aktien oder Anleihen ausgeben.
 Depot/Wertpapierdepot|Ein Depot ist ein Konto zur Verwahrung und Verwaltung von Wertpapieren.|Im Depot siehst du etwa, wie viele Aktien und Fondsanteile du hältst.
 @s20b0
-Kreditinstitut/Bank/Bankgeschäfte/Bankleistungen|Ein Kreditinstitut ist ein Unternehmen, das Bankgeschäfte tätigen darf, etwa Kredite vergeben.|Je nach Bank gehören Einlagen, Kredite, Zahlungsverkehr und Wertpapiergeschäfte zum Angebot.
+Kreditinstitut/Bank/Bankgeschäfte/Bankleistungen|Ein Kreditinstitut ist ein Dienstleistungsbetrieb, der Bankgeschäfte durchführen darf. Banken nehmen Einlagen an, vergeben Kredite und wickeln Zahlungen ab.|Je nach Bank gehören Einlagen, Kredite, Zahlungsverkehr und Wertpapiergeschäfte zum Angebot.
 @s20ba0
+@s20ba4
 Bankgarantie/Garantiegeschäft|Die Bank verspricht einem Begünstigten eine Zahlung, wenn die vereinbarten Bedingungen erfüllt sind.|Ein Lieferant kann sich damit gegen ein vereinbartes Zahlungsrisiko absichern.
+@s20ba0
+@s20ba4
 Leasing|Beim Leasing zahlst du regelmäßig für die Nutzung eines Gegenstands, der grundsätzlich dem Leasinggeber gehört.|Ein Hotel nutzt einen Kleinbus gegen monatliche Raten. Ob es ihn später kaufen darf, steht im Vertrag.
+@s20ba0
 @s20ba1
 Finanzmarkt|Auf dem Finanzmarkt treffen Menschen und Unternehmen mit Geldbedarf auf solche, die Geld anlegen wollen.|Teilbereiche sind Geldmarkt und Kapitalmarkt.
 @s20b5r1c0
@@ -413,14 +423,22 @@ Tilgung|Tilgung ist die Rückzahlung des geliehenen Geldes. Dadurch sinkt die no
 Kreditrate/Rate/Restschuld|Die Rate ist die regelmäßige Zahlung für einen Kredit. Die Restschuld ist der noch nicht zurückgezahlte Kreditbetrag.|Nur der Tilgungsanteil senkt die Restschuld. Zinsen sind der Preis des geliehenen Geldes.
 Zinsen/Zinssatz|Zinsen sind der Preis für die Nutzung von Geld. Der Zinssatz gibt diesen Preis in Prozent für einen Zeitraum an.|Bei 1.000 € für ein ganzes Jahr und 3 % Jahreszins ergeben sich 30 € Zinsen, wenn der Betrag gleich bleibt.
 Sollzins/Sollzinssatz/Nominalzins|Der Sollzinssatz ist der vereinbarte Zins auf den offenen Kreditbetrag.|4 % auf unverändert 10.000 € ergeben in einem Jahr 400 € Zinsen vor weiteren Kosten.
+@s21ba4
 Fixzins/Festzins/Fixzinssatz|Ein Fixzins bleibt über den vereinbarten Zeitraum gleich.|Ist die Verzinsung fünf Jahre fixiert, können sich die Bedingungen danach je nach Vertrag ändern.
+@s21b0
+@s21ba4
 Variabler Sollzins/variabler Zinssatz/variable Zinsen/variabler Zins|Ein variabler Zinssatz wird zu vereinbarten Terminen angepasst. Häufig gilt Referenzzinssatz plus Marge.|3 % EURIBOR plus 1,5 Prozentpunkte Marge ergeben 4,5 % Sollzins.
+@s21b0
+@s21ba4
 Effektiver Jahreszins/Effektivzinssatz/Effektivzins/effektiver Zinssatz|Der effektive Jahreszins zeigt die jährliche Kreditbelastung in Prozent einschließlich der einzurechnenden Zusatzkosten.|Zwei Kredite können denselben Sollzins haben und wegen unterschiedlicher Gebühren verschieden teuer sein. Vergleiche bei gleichem Betrag und gleicher Laufzeit auch den Gesamtbetrag.
+@s21b0
 Kreditkosten/Gesamtbetrag|Kreditkosten sind Zinsen und weitere Kosten für die Finanzierung. Der Gesamtbetrag umfasst zusätzlich das zurückzuzahlende Kapital.|Bei 10.000 € Kredit und insgesamt 1.200 € Kosten zahlst du insgesamt 11.200 € zurück.
 @s21b1
-Kreditfähigkeit|Eine Person ist kreditfähig, wenn sie rechtlich einen Kreditvertrag abschließen darf.|Eine voll geschäftsfähige Person kann kreditfähig sein, obwohl ihr Einkommen für die Rate zu niedrig ist.
+Kreditfähigkeit|Kreditfähigkeit bedeutet, dass du einen Kreditvertrag rechtswirksam abschließen darfst, etwa wenn du volljährig und voll geschäftsfähig bist.|Eine voll geschäftsfähige Person kann kreditfähig sein, obwohl ihr Einkommen für die Rate zu niedrig ist.
 Kreditwürdigkeit/Bonität/Bonitätsbeurteilung|Wer einen Kredit voraussichtlich zurückzahlen kann und will, ist kreditwürdig. Das nennt man auch Bonität.|Die Bank vergleicht Einkommen mit laufenden Ausgaben und anderen Schulden. Bei Betrieben prüft sie etwa Jahresabschlüsse und künftige Einnahmen.
+@s21ba4
 Rating/Bonitätsrating|Ein Rating ist eine Einstufung des Risikos, dass ein Schuldner seine Zahlungen nicht leistet.|Es hilft der Bank bei der Kreditentscheidung. Auch ein gutes Rating schließt einen Ausfall nicht aus.
+@s21b1
 Kreditsicherheiten/Sicherheiten/Kreditsicherheit|Kreditsicherheiten sollen den Verlust der Bank begrenzen, wenn der Kreditnehmer nicht zahlt.|Beispiele sind Hypothek, Bürgschaft, Pfand oder Zession. Für die laufenden Raten muss trotzdem Geld verfügbar sein.
 Hypothek|Eine Hypothek ist ein Pfandrecht an einer Immobilie zur Sicherung einer Forderung.|Bleibt die Rückzahlung aus, kann die Bank unter den rechtlichen Voraussetzungen die Immobilie verwerten lassen.
 Pfand/Pfandrecht|Ein Pfandrecht erlaubt dem Gläubiger, sich bei Zahlungsausfall unter bestimmten Voraussetzungen aus dem Wert des Pfands zu befriedigen.|Zum Beispiel können Wertpapiere für einen Lombardkredit verpfändet werden.
@@ -451,7 +469,9 @@ Spareinlage/Sparbuch/Sparkonto|Eine Spareinlage ist Geld, das bei einer Bank zum
 @s22b5
 Anlageberatung|Bei der Anlageberatung empfiehlt die Bank eine Anlage, die zur persönlichen Situation des Kunden passen soll.|Sie klärt Ziele, Zeitraum, Erfahrungen, finanzielle Lage, Verlusttragfähigkeit und Risikobereitschaft.
 @s22b0
+@s22ba2
 BIB/Basisinformationsblatt|Das Basisinformationsblatt zeigt Risiken, Kosten und mögliche Entwicklungen einer Geldanlage.|Vergleiche etwa bei zwei Fonds die Risikoindikatoren und Kosten. Die dargestellten Szenarien sind keine garantierten Ergebnisse.
+@s22b0
 @s22b2
 Magisches Dreieck/magisches Dreieck der Geldanlage/Anlagedreieck|Sicherheit, Rentabilität und Liquidität sind die drei Anlageziele. Keine Anlage erfüllt alle drei gleichzeitig optimal.|Ein täglich verfügbares Konto lässt dich rasch ans Geld. Festgeld kann mehr Zinsen bringen, bindet das Geld aber länger.
 Sicherheit/Anlagerisiko|Bei einer Geldanlage beschreibt Sicherheit, wie gering die Gefahr eines Verlusts ist.|Auch bei gleichbleibendem Kontostand kann die Kaufkraft durch Inflation sinken.
@@ -473,18 +493,22 @@ Anlageziel/Anlagehorizont/Risikotoleranz|Anlageziel – Wofür sparst du? Anlage
 Börse/Börsenarten|Eine Börse ist ein organisierter Handelsplatz mit festen Regeln. Dort treffen Kauf- und Verkaufsaufträge aufeinander.|Wertpapierbörsen dienen etwa dem Aktienhandel, Warenbörsen etwa dem Rohstoffhandel.
 Wertpapierbörse|An einer Wertpapierbörse werden Wertpapiere wie Aktien und Anleihen gehandelt.|Die Wiener Börse ist ein Beispiel. Der Kurs ergibt sich aus den passenden Kauf- und Verkaufsaufträgen.
 Warenbörse|An einer Warenbörse werden standardisierte Waren oder darauf bezogene Verträge gehandelt.|Beispiele sind Verträge über Weizen oder Rohöl.
-Devisenmarkt|Am Devisenmarkt werden Währungen gegeneinander gehandelt.|Wer Euro gegen US-Dollar tauscht, nutzt den jeweiligen Wechselkurs.
+@s23ba4
+Devisenmarkt/Devisenbörse/Devisenbörsen|Am Devisenmarkt werden Währungen gegeneinander gehandelt.|Wer Euro gegen US-Dollar tauscht, nutzt den jeweiligen Wechselkurs.
+@s23b0
 Kassamarkt/Kassageschäft|Bei einem Kassageschäft erfolgt die Lieferung und Bezahlung kurz nach dem Abschluss.|Ein gewöhnlicher Aktienkauf wird zeitnah abgerechnet.
 Terminmarkt/Börsentermingeschäft|Am Terminmarkt werden heute Bedingungen für eine spätere Erfüllung vereinbart.|Ein Käufer vereinbart heute einen festen Preis für die Lieferung einer bestimmten Rohstoffmenge in drei Monaten.
 @s23b1
 Wertpapier/Wertpapierarten|Ein Wertpapier steht für ein bestimmtes Recht, etwa eine Forderung oder eine Beteiligung.|Bei einer Anleihe bist du Gläubiger. Mit einer Aktie bist du am Unternehmen beteiligt.
 Gläubigerpapier/Forderungspapier|Ein Gläubigerpapier gibt dir eine Forderung gegen den Herausgeber.|Eine Anleihe verspricht etwa vertraglich festgelegte Zinszahlungen und eine Rückzahlung.
 Teilhaberpapier/Beteiligungspapier|Ein Teilhaberpapier steht für eine Beteiligung.|Eine Aktie macht dich zum Miteigentümer einer AG. Bei einem Fondsanteil bist du am Fondsvermögen beteiligt.
+@s23ba6
 Derivat/Derivate|Der Wert eines Derivats hängt von einem anderen Wert ab, dem Basiswert.|Eine Option auf eine Aktie verändert ihren Wert unter anderem mit dem Aktienkurs.
+@s23b1
 Basiswert|Der Basiswert ist die Größe, auf die sich ein Derivat bezieht.|Bei einem Optionsschein auf eine Aktie ist diese Aktie der Basiswert.
 Optionsschein|Ein Optionsschein ist ein Wertpapier mit einem Optionsrecht, dessen Wert von einem Basiswert abhängt.|Er kann wertlos verfallen. Zusätzlich besteht das Risiko, dass der Herausgeber nicht zahlen kann.
 @s23b2
-Anleihe/Schuldverschreibung/Bond|Mit einer Anleihe leihst du dem Herausgeber Geld. Du bist Gläubiger und hast Anspruch auf die vereinbarten Zahlungen.|Bei einer Anleihe mit 1.000 € Nennwert und 4 % festem Jahreskupon sind 40 € Zinsen pro Jahr vereinbart. Der Herausgeber kann ausfallen.
+Anleihe/Schuldverschreibung/Bond/Anleihen|Mit einer Anleihe leihst du einem Staat oder Unternehmen Geld. Der Herausgeber kann damit investieren. Du hast Anspruch auf die vereinbarten Zinsen und die Rückzahlung.|Bei einer Anleihe mit 1.000 € Nennwert und 4 % festem Jahreskupon sind 40 € Zinsen pro Jahr vereinbart. Der Herausgeber kann ausfallen.
 @s23b10r1c0
 Emittent/Herausgeber|Der Emittent gibt ein Wertpapier aus.|Gibt eine Firma eine Anleihe aus, ist sie die Emittentin und schuldet den Anlegern die vereinbarten Zahlungen.
 @s23b10r4c0
@@ -496,12 +520,18 @@ Kuponbetrag/Zinszahlung/jährlicher Kuponbetrag|Für den jährlichen Kuponbetrag
 @s23b10r5c0
 Laufzeit|Die Laufzeit ist die vereinbarte Dauer bis zum Ende eines Kredits oder zur Rückzahlung einer Anleihe.|Eine fünfjährige Anleihe läuft von der Ausgabe bis zur vereinbarten Fälligkeit fünf Jahre.
 @s23b2
+@s23ba6
 Zinswippe/Marktzins/Zinsänderungsrisiko|Steigen die Marktzinsen, sinken meist die Kurse bestehender Festzinsanleihen. Fallen die Zinsen, steigen meist die Kurse.|Neue vergleichbare Anleihen bieten etwa 5 % statt bisher 3 %. Die alte Anleihe wird für Käufer erst bei einem niedrigeren Preis attraktiver.
+@s23b2
 @s23b4
 Aktie/Aktien|Eine Aktie ist ein Anteil an einer Aktiengesellschaft. Der Aktionär trägt Chancen und Risiken des Unternehmens mit.|Du kannst durch Dividenden und Kursgewinne verdienen. Fällt der Kurs, kannst du Geld verlieren.
 Aktionär/Aktionärin|Ein Aktionär besitzt Aktien und ist damit an der AG beteiligt.|Je nach Aktienart hat er etwa ein Stimmrecht in der Hauptversammlung und Anspruch auf beschlossene Dividenden.
+@s23ba6
 Stammaktie|Eine Stammaktie vermittelt im Regelfall die üblichen Aktionärsrechte einschließlich Stimmrecht.|Damit kann der Aktionär bei der Hauptversammlung über Beschlussanträge abstimmen.
+@s23b4
+@s23ba6
 Vorzugsaktie|Eine Vorzugsaktie gibt ihrem Inhaber bestimmte Vorteile, häufig bei der Gewinnverteilung.|Im Gegenzug kann etwa das Stimmrecht eingeschränkt sein. Maßgeblich sind die Bedingungen der Aktie.
+@s23b4
 Stimmrecht|Das Stimmrecht erlaubt, bei Beschlüssen mitzuentscheiden.|Ein Aktionär stimmt in der Hauptversammlung über die Verwendung des Gewinns ab.
 Dividende|Eine Dividende ist der Teil des Gewinns, den eine AG an ihre Aktionäre ausschüttet.|Bei 10 Aktien und 2 € Dividende je Aktie erhältst du 20 € vor Steuern. Eine Ausschüttung ist nicht garantiert.
 @s23ba2
@@ -516,12 +546,14 @@ Verwahrstelle/Depotbank|Die Verwahrstelle verwahrt die Vermögenswerte des Fonds
 ETF/Exchange Traded Fund|Ein ETF ist ein Fonds, dessen Anteile an der Börse gehandelt werden. Viele ETFs bilden einen Index nach.|Ein Aktien-ETF kann die Entwicklung eines Aktienindex nachbilden. Fallen die enthaltenen Aktien, kann auch der ETF an Wert verlieren.
 @s23b5
 Index/Aktienindex|Ein Index fasst die Wertentwicklung einer ausgewählten Gruppe von Werten in einer Kennzahl zusammen.|Ein Aktienindex zeigt die gemeinsame Entwicklung der enthaltenen Aktien nach festgelegten Regeln.
+@s23ba3
 Rechenwert/Rechenwert je Anteil/Nettoinventarwert je Anteil/NAV je Anteil|Rechenwert je Fondsanteil = (Fondsvermögen − Schulden) ÷ Anzahl der Anteile.|Bei 105.000 € Vermögen, 5.000 € Schulden und 2.000 Anteilen ergeben sich 50 € je Anteil.
+@s23b5
 @s23ba0
 Primärmarkt|Am Primärmarkt werden neue Wertpapiere erstmals an Anleger ausgegeben.|Eine AG gibt neue Aktien aus und bekommt dadurch Eigenkapital.
 Sekundärmarkt|Am Sekundärmarkt verkaufen Anleger bereits ausgegebene Wertpapiere an andere Anleger.|Kaufst du eine bestehende Aktie an der Börse, erhält der Verkäufer den Kaufpreis.
 @s23b11
-Kurs/Börsenkurs/Aktienkurs/Kursbildung|Der Kurs entsteht durch Angebot und Nachfrage. Bei Aktien beeinflussen ihn etwa Gewinne, Zinsen und Nachrichten.|Bei Aktien ist der Kurs meist ein Geldbetrag je Aktie, bei Anleihen häufig ein Prozentsatz des Nennwerts.
+Kurs/Börsenkurs/Aktienkurs/Kursbildung|Angebot und Nachfrage bestimmen den Kurs. Steigt die Nachfrage bei gleichem Angebot, steigt meist der Kurs. Bei mehr Angebot und gleicher Nachfrage sinkt er meist.|Gewinne, Zinsen, Wirtschaftslage, Nachrichten, Politik und Spekulation beeinflussen Aktienkurse. Bei Aktien ist der Kurs meist ein Geldbetrag je Aktie, bei Anleihen häufig ein Prozentsatz des Nennwerts.
 @s23ba1
 Laufende Verzinsung|Die laufende Verzinsung einer Anleihe ist der jährliche Zinsbetrag geteilt durch den aktuellen Kaufpreis, ausgedrückt in Prozent.|30 € ÷ 980 € × 100 ergeben rund 3,06 %. Ein späterer Rückzahlungsgewinn ist noch nicht berücksichtigt.
 Rendite bis zur Rückzahlung/Anleiherendite|Diese Rendite berücksichtigt Kaufpreis, Zinszahlungen, Rückzahlung und die verbleibende Zeit bis zur Fälligkeit.|Kaufst du zu 980 € und erhältst 1.000 € zurück, tragen auch die 20 € Differenz zur Rendite bei.
@@ -537,7 +569,7 @@ TER/Gesamtkostenquote/Total Expense Ratio|Die TER zeigt bestimmte laufende Fonds
 Ausgabeaufschlag|Der Ausgabeaufschlag ist ein einmaliger Aufpreis beim Kauf bestimmter Fondsanteile.|Bei einem Rechenwert von 100 € und 3 % Aufschlag auf diesen Wert zahlst du 103 €.
 Depotkosten/Depotgebühren|Depotkosten sind Gebühren für das Führen und Verwalten eines Wertpapierdepots.|Sie verringern den Ertrag zusätzlich zu möglichen Produkt- und Handelskosten.
 Wandelanleihe|Eine Wandelanleihe kann nach den vereinbarten Bedingungen in Aktien getauscht werden.|Durch die Umwandlung wird aus der Forderung eine Beteiligung an der AG.
-Option/Optionen|Eine Option gibt dem Käufer das Recht, einen Basiswert zu festgelegten Bedingungen zu kaufen oder zu verkaufen.|Er muss das Recht nicht nutzen. Lässt er die Option verfallen, verliert er die gezahlte Prämie.
+Option/Optionen|Mit einer Option kaufst du das Recht, etwas zu vereinbarten Bedingungen zu kaufen oder zu verkaufen. Du musst dieses Recht nicht nutzen.|Er muss das Recht nicht nutzen. Lässt er die Option verfallen, verliert er die gezahlte Prämie.
 @s23ba4
 Präsenzbörse|An einer Präsenzbörse kommen die Handelsteilnehmer an einem physischen Börsenplatz zusammen.|Aufträge werden dort vor Ort zusammengeführt.
 Elektronische Börse/elektronischer Handel/Computerbörse|Eine elektronische Börse führt Kauf- und Verkaufsaufträge über ein Computersystem zusammen.|Die Teilnehmer müssen dafür nicht im selben Börsensaal sein.
@@ -596,7 +628,9 @@ Liquidationserlös|Der Liquidationserlös ist das Geld aus der Verwertung des Ve
 Aktionärsrechte|Aktionäre können je nach Aktienart mitstimmen, beschlossene Dividenden erhalten und bei neuen Aktien ein Bezugsrecht haben.|Bei Auflösung kann ihnen nach Bezahlung der Schulden ein Teil des verbleibenden Vermögens zustehen.
 @s16ba1
 Organhaftung|Verletzt ein Geschäftsführer schuldhaft seine Pflichten, kann er für den Schaden persönlich haften.|Die beschränkte Haftung der Gesellschafter befreit die Geschäftsführung nicht von ihren eigenen Pflichten.
+@s16b12
 Unternehmenswert-Anteile/Mitarbeiterbeteiligung|Unternehmenswert-Anteile ermöglichen in der FlexKapG eine wirtschaftliche Beteiligung mit eingeschränkten Mitspracherechten.|So können etwa Beschäftigte am Erfolg des Betriebs beteiligt werden.
+@s16ba1
 @s17b0r5c0
 Gewinn/Verlust|Übersteigen die Erträge den Aufwand, entsteht Gewinn. Ist der Aufwand höher, entsteht Verlust.|Bei 12.000 € Erträgen und 10.000 € Aufwand sind es 2.000 € Gewinn.
 @s20ba2
@@ -681,6 +715,11 @@ Promptzahlung|Du bezahlst sofort, etwa wenn du die Ware oder die Rechnung bekomm
 Teilzahlung/Ratenkauf|Du bezahlst den Kaufpreis in mehreren Teilen.|Beim Ratenkauf vereinbart ihr, wann die einzelnen Raten fällig werden.
 @s9b0
 Zahlungsvereinbarungen/Zahlungsvereinbarung|Du vereinbarst mit dem Verkäufer, wann und wie du bezahlst.|Bei Vorauszahlung bezahlst du alles vor der Lieferung. Beim Zielkauf zahlst du erst später.
+@s20ba3
+FM-GwG/Finanzmarkt-Geldwäschegesetz/Geldwäschegesetz|Das Finanzmarkt-Geldwäschegesetz verpflichtet Banken zu Maßnahmen gegen Geldwäsche und Terrorismusfinanzierung.|Sie müssen etwa die Identität von Kunden prüfen und Verdachtsfälle melden.
+@s20b3
+Valutenhandel|Beim Valutenhandel tauscht du ausländisches Bargeld.|Du kaufst für eine Reise US-Dollar-Scheine mit Euro.
+Devisenhandel|Beim Devisenhandel tauscht man Währungen ohne Bargeld.|Eine Bank wechselt ein Euro-Guthaben in ein Dollar-Guthaben.
 `;
 
 // Resolve exact names before looking for overlapping words in the chapter text.
