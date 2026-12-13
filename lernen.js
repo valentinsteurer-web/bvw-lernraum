@@ -464,15 +464,91 @@ const askDialog=$('ask');
 const askQuery=$('ask-query');
 const askResult=$('ask-result');
 const askStatus=$('ask-status');
+// Keep the explanation, search result and chapter link together.
+const defectsChapter=base.find(s=>s.id==='s8');
+const noticeId=defectsChapter.id+'ba'+defectsChapter.additions.length;
+const notice={
+  rule:'Die Rügepflicht bedeutet, dass der Käufer dem Verkäufer Mängel der Ware innerhalb einer angemessenen Frist melden muss. Das gilt beim Warenkauf, wenn beide Seiten für ihr Unternehmen handeln (B2B).',
+  check:'Beim Warenkauf zwischen Unternehmen prüft der Käufer nach der Lieferung, ob die Ware in Ordnung ist (Untersuchungspflicht). Er muss dem Verkäufer Mängel innerhalb einer angemessenen Frist melden (Rügepflicht).',
+  time:'Für die Meldung gibt es keine feste Anzahl von Tagen für alle Waren. Einen bei der Prüfung erkennbaren Mangel muss der Käufer innerhalb angemessener Frist melden. Zeigt sich ein versteckter Mangel erst später, muss er ihn innerhalb angemessener Frist ab der Entdeckung melden.',
+  loss:'Wer einen Mangel zu spät meldet, kann für diesen Mangel unter anderem seine Gewährleistungsansprüche verlieren.',
+  buyer:'Kaufst du als Privatperson bei einem Unternehmen (B2C), gilt diese Untersuchungs- und Rügepflicht aus dem UGB für dich nicht.',
+  report:'Eine Mängelrüge ist die Nachricht, mit der der Käufer dem Verkäufer einen Mangel meldet. Nenne die Bestellung und die Lieferung, beschreibe den Fehler genau und sag, welche Lösung du möchtest.',
+  example:'Ein Hotel bekommt eine Lieferung Salben. Die Einkäuferin prüft die Tuben und schreibt dem Lieferanten „Bei vier Tuben aus der heutigen Lieferung ist die Naht aufgerissen. Salbe läuft aus. Bitte tauschen Sie die vier Tuben aus.“'
+};
+defectsChapter.additions.push({
+  title:'Untersuchungs- und Rügepflicht beim Warenkauf',
+  text:[notice.rule,notice.check,notice.time,notice.loss,notice.buyer,notice.report,notice.example].join(' '),
+  source:'Unzuverlässige Käufer und Verkäufer.pptx · Folien 20, 33 und 34 · Unternehmensgesetzbuch (UGB), Mängelrüge'
+});
+function askNormalize(text){
+  return text.toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/\p{M}/gu,'');
+}
+function noticeAnswer(question){
+  const text=askNormalize(question).replace(/rueg/g,'rug').replace(/maengel/g,'mangel')
+    .replace(/rug[ -]+pflicht/g,'rugpflicht').replace(/mangel[ -]+rug/g,'mangelrug');
+  const check=/\buntersuchungs?pflicht|untersuchungs?[- ]+und/.test(text);
+  const report=/\bmangelruge[n]?\b/.test(text);
+  const duty=/\b(?:mangel)?ruge?pflicht(?:en)?\b|\bruge?frist\b/.test(text);
+  const verb=/\brug(?:e|en|t|st)\b/.test(text);
+  if(!(check||report||duty||verb))return;
+  const example=/beispiel|formulie|schreib|muster/.test(text);
+  const buyer=/b2c|c2c|privat|verbrauch|konsument/.test(text);
+  const late=/zu spat|versaum|verpass|verspat|folgen|passiert|nicht (?:rechtzeitig )?(?:rug|meld)|verlust/.test(text);
+  const time=/frist|wann|wie (?:viel|lang|schnell)|tage|versteckt|verborgen/.test(text);
+  const focus=buyer?'buyer':late?'loss':time?'time':example?'example':check?'check':report||(!duty&&verb)?'report':'rule';
+  const labels={buyer:'Rügepflicht bei B2C',loss:'Folgen einer verspäteten Rüge',time:'Frist für die Mängelrüge',
+    example:'Beispiel für eine Mängelrüge',check:'Untersuchungs- und Rügepflicht',report:'Mängelrüge',rule:'Rügepflicht'};
+  const keys=new Set([focus]);
+  if(buyer&&/c2c/.test(text))return {section:defectsChapter,id:noticeId,heading:'Rügepflicht bei C2C',
+    brief:['Bei einem Kauf zwischen zwei Privatpersonen (C2C) gilt die Rügepflicht des UGB nicht.'],details:[notice.rule,notice.buyer]};
+  if(focus==='example'&&duty)keys.add('rule');
+  if(focus==='report'&&duty)keys.add('rule');
+  if(report&&duty)keys.add('report');
+  const brief=[...keys].map(key=>notice[key]);
+  const details=focus==='report'||focus==='example'?['report','example','rule','time']:['rule','check','time','loss','buyer','example'];
+  return {section:defectsChapter,id:noticeId,heading:labels[focus],brief,
+    details:details.filter(key=>!keys.has(key)).map(key=>notice[key])};
+}
+function tradeAnswer(terms){
+  const kinds={b2b:'Bei B2B verkauft ein Unternehmen an ein anderes Unternehmen.',
+    b2c:'Bei B2C verkauft ein Unternehmen an eine Privatperson, die für private Zwecke kauft.',
+    c2c:'Bei C2C verkauft eine Privatperson an eine andere Privatperson.'};
+  const names=terms.filter(t=>Object.hasOwn(kinds,t));
+  if(!names.length||terms.some(t=>!names.includes(t)&&!['fagg','geschaft','geschafte','beispiele','geschaftsarten'].includes(t)))return;
+  const section=base.find(s=>s.id==='s3');
+  const index=section.blocks.findIndex(b=>b.table?.[0][0]==='Geschäftsart');
+  const rows=section.blocks[index].table;
+  const brief=[],details=[];
+  for(const name of names){
+    const row=rows.find(r=>lower(r[0])===name);
+    const fagg='Gilt das FAGG bei '+row[0]+'? '+row[3];
+    brief.push(terms.includes('fagg')?fagg:kinds[name]+(names.length===1?' '+row[2]:''));
+    if(terms.includes('fagg'))details.push(kinds[name]+' '+row[2]);
+    else details.push((names.length>1?row[2]+' ':'')+fagg);
+  }
+  return {section,id:section.id+'b'+index+'r'+rows.findIndex(r=>lower(r[0])===names[0])+'c0',
+    heading:names.join(' und ').toUpperCase(),brief,details};
+}
 const askNoise=new Set(('was wer wie warum wieso weshalb wann wo wohin woher welche welcher welches welchen welchem '+
   'ist sind bin bist sein hat haben gilt gelten heisst bedeutet bedeuten versteht unter erklare erklart '+
   'kann konnen soll sollte muss mussen darf durfen funktioniert genau einfach bitte mir ich man du sich '+
   'der die das den dem des ein eine einer einem einen eines und oder bei auf mit im in am an von zum zur '+
-  'fur uber es etwas auch noch dazu da dazugehorig beispiel unterschied zwischen steht heisen').split(' '));
+  'fur uber es etwas auch noch dazu da dazugehorig beispiel unterschied zwischen steht heisen '+
+  'erklar erklaren erklarst heisst heissen kurz ausfuhrlich wortern worten eigentlich bitte definition begriff').split(' '));
 function askTerms(text){
-  return Array.from(new Set(text.toLowerCase().replace(/ß/g,'ss').normalize('NFD')
-    .replace(/\p{M}/gu,'').match(/[a-z0-9]+/g)||[]))
+  return Array.from(new Set(askNormalize(text).match(/[a-z0-9]+/g)||[]))
     .filter(term=>term.length>1&&!askNoise.has(term));
+}
+// Split only at sentence boundaries, keeping abbreviations such as „z. B.“ intact.
+function askSentences(text){
+  return text.split(/(?<!\bz\.)(?<!\bB\.)(?<!\bbzw\.)(?<=[.!?])\s+(?=[A-ZÄÖÜ])/u);
+}
+function definitionScore(sentence,term){
+  const text=askNormalize(sentence);
+  const start=text.match(/^(?:(?:der|die|das|ein|beim|eine[nr]?) )?([a-z0-9]+)\b(.*)/);
+  if(!start||start[1]!==term)return 0;
+  return /^\s*(?:[:=(–]|ist\b|sind\b|bedeutet\b|heisst\b|steht fur\b|beschreibt\b|meint\b)/.test(start[2])?3:1;
 }
 const askEntries=base.flatMap(section=>{
   if(section.kind==='Title'||!section.blocks.length||section.id==='s24')return [];
@@ -487,6 +563,7 @@ const askEntries=base.flatMap(section=>{
     ...section.blocks.flatMap(({text:body},i)=>body?[{label:section.title,body,id:section.id+'b'+i,weight:1}]:[])
   ];
   return entries.map(entry=>({...entry,section,
+    sentences:askSentences(entry.body),
     labelTerms:new Set(askTerms(entry.label)),bodyTerms:new Set(askTerms(entry.body))}));
 });
 let answerSource;
@@ -500,6 +577,10 @@ function openAsk(chapter){
   askQuery.focus();
 }
 $('ask-launch').onclick=()=>openAsk();
+askQuery.oninput=()=>{askResult.hidden=true;askStatus.textContent=''};
+$('ask-length').onchange=()=>{
+  if(!askResult.hidden&&askQuery.value.trim())$('ask-form').requestSubmit();
+};
 main.addEventListener('click',event=>{
   const button=event.target.closest('[data-ask-section]');
   if(button)openAsk(base.find(section=>section.id===button.dataset.askSection));
@@ -508,13 +589,16 @@ $('ask-form').onsubmit=event=>{
   event.preventDefault();
   askResult.hidden=true;
   const terms=askTerms(askQuery.value);
+  const direct=noticeAnswer(askQuery.value)||tradeAnswer(terms);
   const ranked=askEntries.map(entry=>{
-    const matched=terms.filter(term=>entry.labelTerms.has(term)||entry.bodyTerms.has(term));
+    const matched=terms.filter(term=>entry.bodyTerms.has(term)||(entry.weight!==1&&entry.labelTerms.has(term)));
     const score=matched.reduce((total,term)=>total+(entry.labelTerms.has(term)?5:2),0);
-    return {entry,count:matched.length,score:score+entry.weight};
+    const definition=terms.length===1?Math.max(...entry.sentences.map(s=>definitionScore(s,terms[0]))):0;
+    return {entry,count:matched.length,definition,score:score+entry.weight};
   }).filter(({count})=>count>0&&count>=Math.ceil(terms.length*.6))
-    .sort((a,b)=>b.count-a.count||
-      Number(b.entry.section===askChapter)-Number(a.entry.section===askChapter)||b.score-a.score);
+    .sort((a,b)=>b.count-a.count||b.definition-a.definition||b.score-a.score||
+      Number(b.entry.section===askChapter)-Number(a.entry.section===askChapter));
+  if(direct)ranked.unshift({entry:direct});
   if(!ranked.length&&askChapter&&terms.length===0){
     const recap=askChapter.recap;
     if(recap)ranked.push({entry:{section:askChapter,id:askChapter.id,body:recap}});
@@ -526,23 +610,33 @@ $('ask-form').onsubmit=event=>{
   askStatus.textContent='';
   const {entry}=ranked[0];
   answerSource=entry;
-  $('ask-heading').textContent=entry.section.title;
+  $('ask-heading').textContent=entry.heading||entry.section.title;
   const output=$('ask-answer');
   output.replaceChildren();
   const long=$('ask-length').value==='long';
-  const sentences=entry.body.split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ])/u);
-  const primary=document.createElement('p');
-  primary.textContent=long?entry.body:sentences.slice(0,2).join(' ').trim();
-  output.append(primary);
-  if(long){
+  function paragraph(text){
+    const p=document.createElement('p');
+    p.textContent=text;
+    output.append(p);
+  }
+  if(entry.brief){
+    entry.brief.forEach(paragraph);
+    if(long)entry.details.forEach(paragraph);
+  }else{
+    const sentences=entry.sentences||askSentences(entry.body);
+    let best=0, start=0;
+    sentences.forEach((s,i)=>{
+      const words=askTerms(s);
+      const score=terms.filter(t=>words.includes(t)).length*5+(terms.length===1?definitionScore(s,terms[0]):0);
+      if(score>best){best=score;start=i}
+    });
+    paragraph(long?entry.body:sentences.slice(start,start+2).join(' ').trim());
+  }
+  if(long&&!entry.brief){
     const related=ranked.find(({entry:other})=>other.section===entry.section
       && other.body!==entry.body && !entry.body.includes(other.body) && !other.body.includes(entry.body)
       && other.id!==entry.id);
-    if(related){
-      const paragraph=document.createElement('p');
-      paragraph.textContent=related.entry.body;
-      output.append(paragraph);
-    }
+    if(related)paragraph(related.entry.body);
   }
   askResult.hidden=false;
   $('ask-heading').tabIndex=-1;
