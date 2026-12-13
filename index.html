@@ -91,7 +91,7 @@ dialog .preview button:not(.primary):hover { background: #e8f2ed; }
 .source-transcript { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
 .source-entry figure { margin: 8px 0; }
 .sub.subdetail { width: calc(100% - 35px); margin-left: 35px; font-size: 12px; color: var(--chrome-muted); }
-.header-actions { display: flex; align-items: center; gap: 6px; }
+.header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .quiz-launch { white-space: nowrap; border: 1px solid var(--chrome-line); }
 .quiz-paper { color-scheme: light; background: #fff; color: #202f36; padding: 18px; border-radius: 12px; }
 .quiz-paper h3 { margin-top: 6px; }
@@ -100,10 +100,32 @@ dialog .preview button:not(.primary):hover { background: #e8f2ed; }
 @media (max-width: 400px) {
   .header-actions button { padding: 7px; font-size: 13px; }
 }
+.ask-launch { white-space: nowrap; border: 1px solid var(--chrome-line); }
+@media (max-width: 850px) {
+  label.search { min-width: 0; margin-right: 0; }
+  .ask-launch { order: 5; }
+}
+#ask-query { min-height: 75px; }
+#ask-result { margin-top: 16px; }
 </style>
 
-<header><div class=bar><button id=menu aria-label="Inhalt öffnen" onclick="nav.classList.toggle('open')">☰</button><button class=brand onclick="go(1)"><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.8"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></svg>BVW <span>Lernraum</span></button><label class=search><svg width=21 height=21 viewBox="0 0 24 24" fill=none stroke="#58716b" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input id=q type=search placeholder="Alle Lernteile durchsuchen …" aria-label="Alle Lernteile durchsuchen"><kbd>/</kbd></label><div class=header-actions><button id=quiz-launch class=quiz-launch>Abfragen</button><button class=primary onclick="add.showModal()">＋ Stoff hinzufügen</button></div></div></header>
+<header><div class=bar><button id=menu aria-label="Inhalt öffnen" onclick="nav.classList.toggle('open')">☰</button><button class=brand onclick="go(1)"><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.8"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></svg>BVW <span>Lernraum</span></button><label class=search><svg width=21 height=21 viewBox="0 0 24 24" fill=none stroke="#58716b" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input id=q type=search placeholder="Alle Lernteile durchsuchen …" aria-label="Alle Lernteile durchsuchen"><kbd>/</kbd></label><div class=header-actions><button id=quiz-launch class=quiz-launch>Abfragen</button><button class=primary onclick="add.showModal()">＋ Stoff hinzufügen</button></div><button id=ask-launch class=ask-launch>Frage zum Stoff</button></div></header>
 <div class=layout><aside id=nav></aside><main id=main></main></div>
+<dialog id=ask aria-labelledby=ask-title>
+  <div class=row><h2 id=ask-title>Frage zum Stoff</h2><form method=dialog><button>Schließen ×</button></form></div>
+  <form id=ask-form>
+    <label for=ask-query>Was möchtest du wissen?</label>
+    <textarea id=ask-query placeholder="Was heißt ABGB?" maxlength=300 required></textarea>
+    <label for=ask-length>Antwortlänge</label>
+    <select id=ask-length><option value=short>Kurz</option><option value=long>Ausführlich</option></select>
+    <button class=primary>Antwort suchen</button>
+  </form>
+  <div id=ask-status role=status></div>
+  <section id=ask-result class=quiz-paper hidden>
+    <h3 id=ask-heading></h3><div id=ask-answer></div>
+    <button id=ask-source>Zum passenden Lernstoff</button>
+  </section>
+</dialog>
 <template id=art><svg viewBox="0 0 282 188" fill="none" stroke="#184c43" stroke-width="2.4" stroke-linejoin="round"><circle cx="146" cy="96" r="85" fill="#c5e7db" stroke="none"/><g transform="rotate(-9 138 102)"><path d="M36 58L138 79L237 57V147L139 169L36 145Z" fill="#17816d"/><path d="M45 51Q89 46 138 72Q186 48 228 51V139Q181 135 138 158Q94 137 45 138Z" fill="#fffdf3"/><path d="M52 44Q94 39 138 69Q182 39 221 44V132Q181 128 138 154Q91 128 52 132Z" fill="#fffdf6"/><path d="M138 69V154M65 64Q91 62 123 80M65 77Q91 75 123 93M65 90Q91 88 114 101M154 81Q181 65 207 64M154 94Q181 78 207 77M154 107Q181 91 199 92" stroke="#75a99d"/><path d="M78 132L78 163L88 157L96 166V135" fill="#f3ac4e"/></g><g transform="rotate(32 204 87)"><rect x="194" y="15" width="17" height="100" rx="4" fill="#ffc15d"/><path d="M194 115L203 136L211 115ZM194 29H211M203 34V114" fill="#fff3cd"/></g><path d="M33 22V42M23 32H43M254 111V127M246 119H262M102 13V25M96 19H108" stroke-linecap="round"/></svg></template>
 <dialog id=zoom><div class=row><b>Abbildung</b><button onclick="zoom.close()">Schließen ×</button></div><div style="overflow:auto;max-height:74dvh"><img id=large onclick="this.classList.toggle('big')"></div><small>Zum Zoomen ins Bild tippen.</small></dialog>
 <dialog id=quiz aria-labelledby=quiz-title>
@@ -114,13 +136,14 @@ dialog .preview button:not(.primary):hover { background: #e8f2ed; }
     <small id=quiz-chapter></small>
     <h3 id=quiz-question></h3>
   </section>
-  <label for=quiz-response>Deine Antwort (optional)</label>
-  <textarea id=quiz-response></textarea>
+  <label for=quiz-response>Deine Antwort in eigenen Worten</label>
+  <textarea id=quiz-response maxlength=1200></textarea>
+  <div id=quiz-status role=status></div>
   <section id=quiz-solution class=quiz-paper aria-live=polite hidden>
-    <h3>Musterantwort</h3><p id=quiz-answer></p>
+    <h3>Rückmeldung</h3><div id=quiz-answer></div>
     <button id=quiz-source>Zum passenden Lernstoff</button>
   </section>
-  <div class="row quiz-actions"><button id=quiz-reveal class=primary>Musterantwort zeigen</button><button id=quiz-next>Nächste Frage</button></div>
+  <div class="row quiz-actions"><button id=quiz-reveal class=primary>Antwort prüfen</button><button id=quiz-next>Nächste Frage</button></div>
 </dialog>
 <dialog id=add><div class=row><h2>Stoff hinzufügen</h2><button onclick="add.close()">Schließen ×</button></div>
 <p>Wähle eine Datei oder schreibe eigenen Text. Erst nach deiner Bestätigung wird der Stoff in diesem Browser gespeichert.</p>
@@ -203,7 +226,7 @@ if(b.table)return '<small>Seitlich scrollen, um alle Spalten zu sehen.</small><d
 if(b.img)return '<figure id="'+id+'"><img tabindex=0 src="'+b.img+'" alt="'+esc(b.cap||'Abbildung')+'"><figcaption>'+esc(b.cap)+' · Zum Vergrößern antippen</figcaption><details><summary>'+(b.page?'Seitentext':'Bildtext')+'</summary>'+esc(b.ocr)+'</details></figure>'
 return '<p id="'+id+'" class="target '+(b.li?'li':'')+'">'+(b.h||esc(b.text).replaceAll('\n','<br>'))+'</p>'}
 document.addEventListener('click',e=>{if(e.target.matches('figure img')){large.src=e.target.src;large.className='';zoom.showModal()}})
-document.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('figure img'))e.target.click();if(add.open||zoom.open||$('quiz').open)return;if(e.key==='/'&&e.target!==q){e.preventDefault();q.focus()}if(e.key==='Escape'){nav.classList.remove('open');go(part)}}
+document.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('figure img'))e.target.click();if(add.open||zoom.open||$('quiz').open||$('ask').open)return;if(e.key==='/'&&e.target!==q){e.preventDefault();q.focus()}if(e.key==='Escape'){nav.classList.remove('open');go(part)}}
 function go(n,id,term='',type=''){
 part=n;q.value='';nav.classList.remove('open');let list=all(n),a=list.find(s=>s.title.startsWith('Lernteil ')),h=list.find(s=>s.kind==='Heading 1')
 navigation(list.find(s=>s.id===id||id?.startsWith(s.id+'b'))?.id||topics(n)[0].id)
@@ -378,13 +401,83 @@ const quizBank = {
     ['Warum kann ein Aktienfonds das Risiko gegenüber einer einzelnen Aktie streuen?', 'Ein Fonds kann viele Aktien halten. Wenn eine davon stark fällt, betrifft das nur einen Teil des Fonds. Verluste des gesamten Fonds bleiben möglich.']
   ]
 }
+const quizCriteria = {
+  s3: [
+    [[/allgemein\w* burgerlich\w* gesetzbuch/, 'ABGB heißt Allgemeines Bürgerliches Gesetzbuch.'], [/vertrag|gewahrleistung|mangel/, 'Es enthält allgemeine Regeln zu Verträgen, etwa zum Vertragsabschluss und zu Mängeln.']],
+    [[/\bb2b\b|unternehmen.*unternehmen/, 'Das Hotel kauft für seinen Betrieb. Das ist B2B.'], [/fagg.{0,30}(?:nicht|kein)|(?:kein|nicht).{0,30}fagg/, 'Für B2B gilt das FAGG nicht.']],
+    [[/liefer|ubergab|ubergeben/, 'Der Verkäufer liefert die Ware und sorgt dafür, dass sie dem Käufer gehört.'], [/bezahl|kaufpreis|zahlt/, 'Der Käufer nimmt die Ware an und bezahlt den Kaufpreis.']]
+  ],
+  s4: [
+    [[/angebot/, 'Es muss ein Angebot geben.'], [/annahm|annehm|zustimm/, 'Die andere Seite muss das Angebot rechtzeitig und unverändert annehmen.']],
+    [[/unverbind|anpreis|\bnein\b/, 'Die Werbung ist üblicherweise eine unverbindliche Anpreisung.'], [/angebot.*annahm|angebot.*annehm/, 'Erst Angebot und rechtzeitige, passende Annahme ergeben einen Vertrag.']]
+  ],
+  s5: [
+    [[/\b300\b/, '20 mal 15 Euro sind 300 Euro.']],
+    [[/rabatt|mengen|nachlass/, 'Rabatt gibt es zum Beispiel wegen einer großen Bestellmenge.'], [/fruh|frist|schnell|rechtzeitig/, 'Skonto gibt es für die Zahlung innerhalb der vereinbarten Frist.']]
+  ],
+  s6: [
+    [[/nein|zu spat|vor.{0,25}abschluss|vor.{0,25}vertrag/, 'Der erste Hinweis auf der Rechnung kommt grundsätzlich zu spät. AGB müssen beim Abschluss wirksam vereinbart und vorher zugänglich sein.']],
+    [[/verkaufer|handler|restaurant.{0,20}nicht/, 'Beim Eigentumsvorbehalt gehört der Kühlschrank bis zur vollständigen Bezahlung dem Verkäufer.']]
+  ],
+  s7: [
+    [[/hochzeit|anlass|zweck|termin/, 'Der Termin ist wesentlich, weil die Torte für die Hochzeit gebraucht wird. Eine spätere Lieferung erfüllt den Zweck nicht mehr.']],
+    [[/bestell|vertrag/, 'Lies zuerst Bestellung oder Vertrag.'], [/lieferschein|lieferung/, 'Vergleiche die tatsächliche Lieferung und den Lieferschein.'], [/rechnung/, 'Prüfe die Rechnung auf Abweichungen bei Menge, Ware und Preis.']]
+  ],
+  s8: [
+    [[/sachlich|mengenfehler|falsch.{0,12}menge/, 'Die falsche Menge ist ein sachlicher Fehler.'], [/position|rechnungsnummer|istwert|sollwert/, 'Kennzeichne Rechnungsnummer, Position, Istwert 12 Stück und Sollwert 10 Stück. Bitte den Aussteller um Berichtigung.']],
+    [[/verbesser|reparatur|reparier/, 'Zuerst kommt Verbesserung, etwa eine Reparatur, infrage.'], [/austausch|ersatzliefer/, 'Der andere primäre Behelf ist der Austausch.']],
+    [[/liefer.{0,30}(?:spat|nicht|fallig)|verkaufer.{0,25}liefer/, 'Lieferverzug bedeutet, dass der Verkäufer nicht wie fällig liefert.'], [/nimm.{0,35}nicht|annahme.{0,35}(?:verweiger|nicht)|nicht.{0,12}annimmt/, 'Annahmeverzug bedeutet, dass der Käufer eine ordnungsgemäße Lieferung nicht annimmt.'], [/zahl.{0,30}(?:spat|nicht|frist)|nicht.{0,15}zahl/, 'Zahlungsverzug bedeutet, dass der Käufer nicht fristgerecht zahlt.']]
+  ],
+  s10: [
+    [[/zahlungspflicht|kostenpflicht|bezahlen|zahlung hinweis/, 'Der Button muss klar zeigen, dass die Bestellung eine Zahlungspflicht auslöst.']],
+    [[/angekommen|eingang|erhalten|eingegangen/, 'Die Empfangsbestätigung bestätigt, dass die Bestellung angekommen ist.'], [/zustimm|annahm|annehm|vertrag.{0,20}zustande/, 'Mit der Annahme stimmt der Verkäufer dem Angebot zu. Eine Nachricht kann beides enthalten.']]
+  ],
+  s11: [
+    [[/\b14\b|vierzehn|zwei wochen/, 'Die Frist beträgt in der Regel 14 Tage.'], [/erhalt|liefer|ankomm|bekomm/, 'Beim Warenkauf beginnt die Frist grundsätzlich mit Erhalt der Ware.']],
+    [[/personalisier|sonderanfertig|massanfertig|name|bestick/, 'Für die eindeutig personalisierte Ware greift grundsätzlich eine Ausnahme vom Rücktrittsrecht.']]
+  ],
+  s14: [
+    [[/organisation|wirtschaftlich|betrieb/, 'Das Unternehmen ist die wirtschaftliche Organisation.'], [/name|firmenbuch/, 'Die Firma ist der im Firmenbuch eingetragene Name des Unternehmers.']],
+    [[/register|firma|sitz|vertretung/, 'Im Hauptbuch stehen Registerdaten wie Firma, Sitz und Vertretungsbefugte.'], [/dokument|vertrag|urkunde/, 'Die Urkundensammlung enthält die Dokumente zu den Einträgen, etwa Gesellschaftsverträge.']]
+  ],
+  s15: [
+    [[/weitreich|umfangreich|weiter|mehr|firmenbuch/, 'Prokura ist weitreichend und wird im Firmenbuch eingetragen.'], [/gewohnlich|aufgabenbereich|eingeschrank|alltag/, 'Die Handlungsvollmacht umfasst gewöhnliche Geschäfte im jeweiligen Aufgabenbereich und wird nicht eingetragen.']],
+    [[/besonder|extra|ermachtig|\bnein\b/, 'Für den Grundstücksverkauf braucht die Prokuristin eine besondere Ermächtigung.']]
+  ],
+  s16: [
+    [[/ganz|gesamt|voll|alles/, 'Der Gläubiger kann die ganze offene Summe von einem einzigen haftenden Gesellschafter verlangen.']],
+    [[/unbeschrank|vollhaft|privatvermogen/, 'Der Komplementär haftet persönlich und unbeschränkt.'], [/haftsumme|einlage|beschrank/, 'Der Kommanditist haftet grundsätzlich bis zur Haftsumme, soweit seine Einlage sie noch nicht deckt.']],
+    [[/vorstand/, 'Der Vorstand leitet und vertritt die AG.'], [/aufsichtsrat/, 'Der Aufsichtsrat bestellt und überwacht den Vorstand.']]
+  ],
+  s17: [
+    [[/gmbh/, 'Die GmbH hat ein Mindeststammkapital von 10.000 Euro.'], [/gesellschaftsvermogen|gesellschaft.{0,20}haftet|vermogen.{0,20}gesellschaft/, 'Grundsätzlich haftet die Gesellschaft mit ihrem Vermögen.']]
+  ],
+  s20: [
+    [[/passiv/, 'Die Einlage ist ein Passivgeschäft.'], [/verbindlichkeit|schuld/, 'Die Bank schuldet dem Kunden das Guthaben.']],
+    [[/kurz/, 'Der Geldmarkt dient vor allem der kurzfristigen Geldanlage und Finanzierung.'], [/lang|mittel/, 'Der Kapitalmarkt dient der mittel- und langfristigen Finanzierung.']]
+  ],
+  s21: [
+    [[/rechtlich|gesetz|darf|geschaftsfahig/, 'Kreditfähigkeit heißt, dass jemand rechtlich einen Kreditvertrag abschließen kann.'], [/zuruckzahl|bonitat|ruckzahl/, 'Kreditwürdigkeit heißt, dass jemand voraussichtlich zurückzahlen kann und will.']],
+    [[/\b4[,.]5\b|viereinhalb|vier komma funf/, '3 Prozent plus 1,5 Prozentpunkte ergeben 4,5 Prozent Sollzins.']]
+  ],
+  s22: [
+    [[/sicher/, 'Sicherheit heißt, dass das eingesetzte Kapital möglichst erhalten bleibt.'], [/rendite|rentabil|ertrag/, 'Rentabilität beschreibt den möglichen Ertrag.'], [/liquid|verfugbarkeit|verfugbar/, 'Verfügbarkeit beschreibt, wie schnell du wieder an dein Geld kommst.']],
+    [[/gebund|laufzeit|bindung/, 'Festgeld ist für eine vereinbarte Laufzeit gebunden.'], [/taglich|jederzeit|sofort/, 'Giroguthaben kannst du grundsätzlich täglich für Zahlungen nutzen.']]
+  ],
+  s23: [
+    [[/glaubiger|forderung|leih|fremdkapital/, 'Mit einer Anleihe leihst du dem Emittenten Geld. Du bist Gläubiger.'], [/beteilig|miteigent|eigenkapital|anteil/, 'Mit einer Aktie beteiligst du dich am Unternehmen.']],
+    [[/\b40\b|vierzig/, '1.000 Euro mal 4 Prozent ergeben 40 Euro Zinsen pro Jahr vor Kosten und Steuern.']],
+    [[/mehrere|verschieden|viel|verteil|diversif/, 'Ein Aktienfonds kann viele verschiedene Aktien halten. Ein Kursverlust bei einer einzelnen Aktie betrifft dann nur einen Teil des Fonds.']]
+  ]
+}
 const quiz = $('quiz');
 const quizTopic = $('quiz-topic');
 const quizResponse = $('quiz-response');
 const quizSolution = $('quiz-solution');
 const quizReveal = $('quiz-reveal');
 const quizEntries = base.flatMap(section =>
-  (quizBank[section.id] || []).map(([question, answer]) => ({section, question, answer})));
+  (quizBank[section.id] || []).map(([question],i) =>
+    ({section, question, criteria:quizCriteria[section.id][i]})));
 let quizQueue = [], currentQuestion, previousQuestion;
 
 quizTopic.add(new Option('Alle Lernteile', 'all'));
@@ -413,6 +506,7 @@ function nextQuizQuestion() {
   $('quiz-chapter').textContent = currentQuestion.section.title;
   $('quiz-question').textContent = currentQuestion.question;
   quizResponse.value = '';
+  $('quiz-status').textContent = '';
   quizSolution.hidden = true;
   quizReveal.disabled = false;
   $('quiz-answer').textContent = '';
@@ -425,15 +519,115 @@ $('quiz-launch').onclick=()=>{
 quizTopic.onchange=()=>{quizQueue=[];nextQuizQuestion()};
 $('quiz-next').onclick=()=>{nextQuizQuestion();quizResponse.focus()};
 quizReveal.onclick=()=>{
-  $('quiz-answer').textContent=currentQuestion.answer;
+  const response=quizResponse.value.trim();
+  if(!response){
+    $('quiz-status').textContent='Schreib zuerst deine Antwort in eigenen Worten.';
+    quizResponse.focus();
+    return;
+  }
+  $('quiz-status').textContent='';
+  const normalized=response.toLowerCase().replace(/ß/g,'ss').normalize('NFD').replace(/\p{M}/gu,'');
+  const missing=currentQuestion.criteria.filter(([pattern])=>!pattern.test(normalized));
+  const output=$('quiz-answer');
+  output.replaceChildren();
+  const message=document.createElement('p');
+  const found=currentQuestion.criteria.length-missing.length;
+  message.textContent=missing.length
+    ? 'Erkannte Kernpunkte: '+found+' von '+currentQuestion.criteria.length+'. Prüfe diese Punkte und ergänze deine Antwort:'
+    : 'Alle erwarteten Stichpunkte wurden erkannt. Ob sie im richtigen Zusammenhang stehen, kannst du am Lernstoff prüfen.';
+  output.append(message);
+  if(missing.length){
+    const list=document.createElement('ul');
+    for(const [,hint] of missing){
+      const item=document.createElement('li');
+      item.textContent=hint;
+      list.append(item);
+    }
+    output.append(list);
+  }
   quizSolution.hidden=false;
-  quizReveal.disabled=true;
-  $('quiz-source').focus();
+  output.tabIndex=-1;
+  output.focus();
 };
 $('quiz-source').onclick=()=>{
   quiz.close();
   const {section}=currentQuestion;
   go(section.n,section.id);
+};
+
+const askDialog=$('ask');
+const askQuery=$('ask-query');
+const askResult=$('ask-result');
+const askStatus=$('ask-status');
+const askNoise=new Set(('was wer wie warum wieso weshalb wann wo wohin woher welche welcher welches welchen welchem '+
+  'ist sind bin bist sein hat haben gilt gelten heisst bedeutet bedeuten versteht unter erklare erklart '+
+  'kann konnen soll sollte muss mussen darf durfen funktioniert genau einfach bitte mir ich man du sich '+
+  'der die das den dem des ein eine einer einem einen eines und oder bei auf mit im in am an von zum zur '+
+  'fur uber es etwas auch noch dazu da dazugehorig beispiel unterschied zwischen steht heisen').split(' '));
+function askTerms(text){
+  return Array.from(new Set(text.toLowerCase().replace(/ß/g,'ss').normalize('NFD')
+    .replace(/\p{M}/gu,'').match(/[a-z0-9]+/g)||[]))
+    .filter(term=>term.length>1&&!askNoise.has(term));
+}
+const askEntries=base.flatMap(section=>{
+  if(section.kind==='Title'||!section.blocks.length||section.id==='s24')return [];
+  const entries=[
+    ...(section.id==='s23'?[{
+      label:'Was ist ein Kupon?',
+      body:'Der Kupon ist der vereinbarte Zinssatz einer Anleihe. Bei 1.000 Euro Nennwert und einem jährlichen Kupon von 4 Prozent zahlt der Emittent 40 Euro Zinsen pro Jahr, sofern er zahlen kann.',
+      id:section.id,weight:4
+    }]:[]),
+    ...(quizBank[section.id]||[]).map(([label,body])=>({label,body,id:section.id,weight:3})),
+    ...(section.additions||[]).map(({title:label,text:body},i)=>({label,body,id:section.id+'ba'+i,weight:2})),
+    ...section.blocks.flatMap(({text:body},i)=>body?[{label:section.title,body,id:section.id+'b'+i,weight:1}]:[])
+  ];
+  return entries.map(entry=>({...entry,section,
+    labelTerms:new Set(askTerms(entry.label)),bodyTerms:new Set(askTerms(entry.body))}));
+});
+let answerSource;
+$('ask-launch').onclick=()=>{askDialog.showModal();askQuery.focus()};
+$('ask-form').onsubmit=event=>{
+  event.preventDefault();
+  askResult.hidden=true;
+  const terms=askTerms(askQuery.value);
+  const ranked=askEntries.map(entry=>{
+    const matched=terms.filter(term=>entry.labelTerms.has(term)||entry.bodyTerms.has(term));
+    const score=matched.reduce((total,term)=>total+(entry.labelTerms.has(term)?5:2),0);
+    return {entry,count:matched.length,score:score+entry.weight};
+  }).filter(({count})=>count>0&&count>=Math.ceil(terms.length*.6))
+    .sort((a,b)=>b.count-a.count||b.score-a.score);
+  if(!ranked.length){
+    askStatus.textContent='Dazu habe ich keine passende Antwort im Lernstoff gefunden. Versuch es mit einem Begriff wie ABGB, Prokura oder Anleihe.';
+    return;
+  }
+  askStatus.textContent='';
+  const {entry}=ranked[0];
+  answerSource=entry;
+  $('ask-heading').textContent=entry.section.title;
+  const output=$('ask-answer');
+  output.replaceChildren();
+  const long=$('ask-length').value==='long';
+  const sentences=entry.body.split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ])/u);
+  const primary=document.createElement('p');
+  primary.textContent=long?entry.body:sentences.slice(0,2).join(' ').trim();
+  output.append(primary);
+  if(long){
+    const related=ranked.find(({entry:other})=>other.section===entry.section
+      && other.body!==entry.body && !entry.body.includes(other.body) && !other.body.includes(entry.body)
+      && other.id!==entry.id);
+    if(related){
+      const paragraph=document.createElement('p');
+      paragraph.textContent=related.entry.body;
+      output.append(paragraph);
+    }
+  }
+  askResult.hidden=false;
+  $('ask-heading').tabIndex=-1;
+  $('ask-heading').focus();
+};
+$('ask-source').onclick=()=>{
+  askDialog.close();
+  go(answerSource.section.n,answerSource.id);
 };
 
 index();go(1)
