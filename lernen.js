@@ -13,11 +13,20 @@ if(s.src)push(s.src,s.id,'Quelle')
 s.blocks.forEach((b,j)=>{let id=s.id+'b'+j
 if(b.table)b.table.forEach((r,k)=>r.forEach((v,l)=>push(v,id+'r'+k+'c'+l,'Tabelle · '+r[0]+' · '+b.table[0][l])))
 else if(b.img){push(b.ocr||'',id,'Bildtext');push(b.cap||'',id,'Bildunterschrift')}
+else if(['s5b2','s14b1','s16b1'].includes(id)){
+  // Die durch den Leser getrennten Beispiele haben eigene Sprungziele.
+  const part=document.createElement('template');
+  part.innerHTML=readerBlock(b,id).replaceAll('<br>',' ');
+  for(const node of part.content.querySelectorAll('[id]'))push(node.textContent,node.id,node.id===id?'':'Beispiel');
+}
 else push(b.text,id)
 })
 for (const [j, entry] of (s.additions || []).entries()) {
-  push(entry.title, s.id+'ba'+j, 'Unterabschnitt');
-  push(entry.text, s.id+'ba'+j, 'Ergänzung');
+  const id=s.id+'ba'+j;
+  const piece=examples[id]&&entry.text.match(examples[id])?.[0];
+  push(noteLabel(id,entry),id,'Unterabschnitt');
+  push(piece?entry.text.replace(piece,'').trim():entry.text,id,'Ergänzung');
+  if(piece)push(piece,id+'-example','Beispiel');
 }
 if (s.recap) push(s.recap, s.id+'brecap', 'Kurzfassung');
 }
@@ -31,7 +40,7 @@ for (const n of parts) for (const s of all(n)) {
   }
 }}
 function sectionExtras(section) {
-  const notes = (section.additions || []).map((entry,j)=>noteMarkup(section,entry,j)).join('')+
+  const notes = (section.additions || []).map((entry,j)=>noteMarkup(section,entry,j)+concise(section.id+'ba'+j)).join('')+
     (pitfalls[section.id]?unfold('Typischer Fehler','<p>'+esc(pitfalls[section.id])+'</p>','pitfall'):'');
   const recap = section.recap
     ? '<section class="chapter-recap target" id="'+section.id+'brecap"><h3>Kurz zusammengefasst</h3><p>'+
@@ -273,11 +282,11 @@ const quizCriteria = {
   ],
   s16: [
     [[/ganz|gesamt|voll|alles/, 'Der Gläubiger kann die ganze offene Summe von einem einzigen haftenden Gesellschafter verlangen.']],
-    [[/unbeschrank|vollhaft|privatvermogen/, 'Der Komplementär haftet persönlich und unbeschränkt.'], [/haftsumme|einlage|beschrank/, 'Der Kommanditist haftet grundsätzlich bis zur Haftsumme, soweit seine Einlage sie noch nicht deckt.']],
+    [[/unbeschrank|vollhaft|privatvermogen/, 'Der Komplementär haftet persönlich und unbeschränkt.'], [/haftsumme|einlage|\bbeschrank|begrenzt/, 'Der Kommanditist haftet grundsätzlich bis zur Haftsumme, soweit seine Einlage sie noch nicht deckt.']],
     [[/vorstand/, 'Der Vorstand leitet und vertritt die AG.'], [/aufsichtsrat/, 'Der Aufsichtsrat bestellt und überwacht den Vorstand.']]
   ],
   s17: [
-    [[/gmbh/, 'Die GmbH hat ein Mindeststammkapital von 10.000 Euro.'], [/gesellschaftsvermogen|gesellschaft.{0,20}haftet|vermogen.{0,20}gesellschaft/, 'Grundsätzlich haftet die Gesellschaft mit ihrem Vermögen.']]
+    [[/gmbh/, 'Die GmbH hat ein Mindeststammkapital von 10.000 Euro.'], [/gesellschaftsvermogen|(?:gesellschaft\b|gmbh).{0,26}(?:haftet|vermogen)|haftet.{0,20}(?:gesellschaft\b|gmbh)|vermogen.{0,20}gesellschaft\b/, 'Grundsätzlich haftet die Gesellschaft mit ihrem Vermögen.']]
   ],
   s20: [
     [[/passiv/, 'Die Einlage ist ein Passivgeschäft.'], [/verbindlichkeit|schuld/, 'Die Bank schuldet dem Kunden das Guthaben.']],
@@ -317,7 +326,8 @@ try {
 function syncQuizReview(){
   const count=quizEntries.filter(entry=>quizReview.has(reviewKey(entry))).length;
   $('quiz-repeat').textContent='Nochmal üben ('+count+')';
-  $('quiz-repeat').disabled=count===0||quizTopic.disabled;
+  $('quiz-repeat').disabled=count===0;
+  quizTopic.querySelector('[value=review]').disabled=!count&&quizTopic.value!=='review';
   $('quiz-mark').disabled=!!currentQuestion&&quizReview.has(reviewKey(currentQuestion));
 }
 function saveQuizReview(){
@@ -380,7 +390,7 @@ function nextQuizQuestion() {
     const choice = quizTopic.value;
     quizQueue=createQueue(choice);
     if(!quizQueue.length){
-      quizTopic.value='all';nextQuizQuestion();
+      quizTopic.value='all';quizTopic.onchange();
       $('quiz-status').textContent=choice==='weak'?'Alles wiederholt. Du übst wieder alle Themen.':'Die Merkliste ist leer. Du übst wieder alle Themen.';
       return;
     }
@@ -398,7 +408,26 @@ $('quiz-launch').onclick=()=>{
   if (!currentQuestion) nextQuizQuestion();
   quiz.showModal();
 };
-quizTopic.onchange=()=>{quizQueue=[];quizHistory=[];quizPosition=-1;nextQuizQuestion()};
+let currentTopic='all';
+const roundTopics=new Map();
+function switchTopic(fresh=false){
+  const next=quizTopic.value;
+  if(!fresh&&sprintEnd){
+    saveQuizAnswer();
+    roundTopics.set(currentTopic,{queue:quizQueue,history:quizHistory,position:quizPosition,previous:previousQuestion});
+    const old=roundTopics.get(next);
+    if(old&&old.position>=0&&!['review','weak'].includes(next)){
+      currentTopic=next;
+      quizQueue=old.queue;quizHistory=old.history;quizPosition=old.position;previousQuestion=old.previous;
+      showQuizQuestion();
+      return;
+    }
+  }
+  currentTopic=next;
+  quizQueue=[];quizHistory=[];quizPosition=-1;
+  nextQuizQuestion();
+}
+quizTopic.onchange=()=>switchTopic();
 $('quiz-repeat').onclick=()=>{quizTopic.value='review';quizTopic.onchange()};
 $('quiz-mark').onclick=()=>{
   quizReview.add(reviewKey(currentQuestion));
@@ -413,7 +442,7 @@ $('quiz-known').onclick=()=>{
   nextQuizQuestion();
 };
 syncQuizReview();
-$('quiz-next').onclick=()=>{nextQuizQuestion();quizResponse.focus()};
+$('quiz-next').onclick=()=>{nextQuizQuestion();focusAnswer()};
 $('quiz-prev').onclick=()=>{
   if(quizPosition<=0)return;
   saveQuizAnswer();

@@ -125,7 +125,6 @@ function refreshDashboard(){
   if(view==='home')dashboard();
 }
 function openReview(){
-  if(sprintEnd)endSprint();
   if(!$('quiz-repeat').disabled){
     $('quiz-repeat').click();
     quiz.showModal();
@@ -178,7 +177,6 @@ function article(s){
     ${s.blocks.map((b,j)=>readerBlock(b,s.id+'b'+j)).join('')}${sectionExtras(s)}${actions}</article>`;
 }
 function practiceChapter(id){
-  if(sprintEnd)endSprint();
   if(id==='weak'||quizTopic.value!==id||!currentQuestion){quizTopic.value=id;quizTopic.onchange()}
   quiz.showModal();
 }
@@ -199,16 +197,12 @@ function go(n,id,term='',type=''){
     list.filter(s=>s.blocks.length).map(article).join('')+
     '<footer class=row>'+headerLink()+parts.map(i=>'<button class="'+(n===i?'chosen':'')+'" onclick="go('+i+')">Lernteil '+i+'</button>').join('')+'</footer>';
   paintMarks();
-  const el=id&&$(id);
+  const el=id&&main.contains($(id))&&$(id);
   if(!el)return scrollTo(0,0);
-  for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;
-  if(term){
-    const details=el.querySelector('details.opt')||$(id+'-example');
-    if(details&&lower(details.textContent).includes(lower(term)))details.open=true;
-  }
+  showTarget(el);
   if(type==='Bildtext')el.querySelector('details')?.setAttribute('open','');
   if(term){
-    const scope=el.matches('article')?el.querySelector('h2'):($(id+'-example')?.open?$(id+'-example'):el);
+    const scope=el.matches('article')?el.querySelector('h2'):el;
     const w=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT),nodes=[];
     while(w.nextNode())nodes.push(w.currentNode);
     for(const t of nodes)if(lower(t.data).includes(lower(term))){
@@ -269,7 +263,15 @@ function search(){
   if(view!=='search')searchOrigin={y:scrollY};
   setView('search');
   const needle=lower(k),headingTypes=new Set(['Überschrift','Unterabschnitt']);
-  hits=items.filter(x=>lower(x.t).includes(needle)&&(!searchFilter||x.s.n===searchFilter));
+  const sourceItems=items.slice();
+  if(compact){
+    for(const [id,pair] of Object.entries(essentials)){
+      const s=chapter(id.split('b')[0]),t=pair.join(' – ');
+      if(lower(t).includes(needle)&&!items.some(item=>item.id===id&&lower(item.t).includes(needle)))
+        sourceItems.push({s,t,id:id+'-kurz',type:'Prüfungsstoff'});
+    }
+  }
+  hits=sourceItems.filter(x=>lower(x.t).includes(needle)&&(!searchFilter||x.s.n===searchFilter));
   const rank=x=>headingTypes.has(x.type)?(lower(x.t).startsWith(needle)?0:1):x.source?4:x.type==='Bildtext'?3:2;
   hits.sort((a,b)=>rank(a)-rank(b));
   main.innerHTML='<div class=row><h2>'+hits.length+' Treffer</h2><button onclick="leaveSearch()">Suche schließen ×</button></div>'+
@@ -644,6 +646,7 @@ function displayResult(response,record){
   if(record&&!page.graded){
     page.graded=true;
     page.ok=ok;
+    if(sprintEnd)sprintResults.push(ok);
     logResult(e,ok);
     if(!ok&&quizTopic.value!=='review'&&!quizQueue.includes(e)&&quizQueue.length>=3)quizQueue.splice(quizQueue.length-3,0,e);
   }
@@ -651,12 +654,14 @@ function displayResult(response,record){
 }
 const fmtTime=ms=>Math.floor(Math.ceil(ms/1000)/60)+':'+String(Math.ceil(ms/1000)%60).padStart(2,'0');
 let sprintEnd=0;
+const sprintResults=[];
 function startSprint(){
   if(!sprintEnd){
     sprintEnd=Date.now()+600000;
-    quizTopic.value='all';quizTopic.onchange();
+    roundTopics.clear();sprintResults.length=0;
+    quizTopic.value='all';switchTopic(true);
     $('sprint-bar').hidden=false;
-    quizTopic.disabled=$('quiz-repeat').disabled=true;
+    syncQuizReview();
     tickClocks();
   }
   refreshDashboard();quiz.showModal();
@@ -665,9 +670,9 @@ function endSprint(){
   if(!sprintEnd)return;
   sprintEnd=0;
   $('sprint-bar').hidden=true;
-  quizTopic.disabled=false;syncQuizReview();
-  const checked=quizHistory.filter(p=>p.graded);
-  $('quiz-status').textContent='Runde beendet · '+checked.filter(p=>p.ok).length+' von '+checked.length+' beim ersten Versuch richtig. Du kannst jetzt ohne Zeitlimit weiterüben.';
+  roundTopics.clear();syncQuizReview();
+  const checked=sprintResults;
+  $('quiz-status').textContent='Runde beendet · '+checked.filter(Boolean).length+' von '+checked.length+' beim ersten Versuch richtig. Du kannst jetzt ohne Zeitlimit weiterüben.';
   refreshDashboard();
 }
 function tickClocks(){
@@ -685,7 +690,7 @@ function createQueue(choice){
   const filtered=quizEntries.filter(e=>choice==='calc'&&e.type==='number'||choice==='free'&&!e.type||choice==='assign'&&e.type==='match'||choice==='select'&&e.type==='pick'||choice==='all'||choice==='part-'+e.section.n||choice===e.section.id||
     (choice==='review'&&quizReview.has(reviewKey(e)))||(choice==='weak'&&priority(e)>=3));
   const stack=shuffle(filtered).sort((a,b)=>priority(a)-priority(b));
-  if(sprintEnd){
+  if(sprintEnd&&choice==='all'){
     const partsLeft=parts.map(n=>stack.filter(e=>e.section.n===n)),mixed=[];
     while(partsLeft.some(list=>list.length))for(const list of partsLeft)if(list.length)mixed.push(list.pop());
     return mixed.reverse();
@@ -884,6 +889,9 @@ const pitfalls={
   s23:'Für den Kupon rechnest du mit dem Nennwert, auch wenn der Börsenkurs abweicht.'
 };
 const unfold=(label,inside,cls='example',id='')=>'<details class="opt '+cls+'" '+(id?'id="'+id+'"':'')+'><summary>'+esc(label)+'</summary>'+inside+'</details>';
+function noteLabel(id,entry){
+  return {s5ba0:'Menge und Preis',s20ba0:'Kreditarten und Bankleistungen'}[id]||entry.title;
+}
 function noteMarkup(s,entry,j){
   const id=s.id+'ba'+j;
   const source='<p class="source-note">'+esc(entry.source)+'</p>';
@@ -896,8 +904,8 @@ function noteMarkup(s,entry,j){
     return unfold(entry.title,para(entry.text)+(answers[id]?unfold('Lösungen anzeigen',para(answers[id])):'')+source,'example target',id);
   }
   const piece=examples[id]&&entry.text.match(examples[id])?.[0];
-  const body=piece?para(entry.text.replace(piece,'').trim())+unfold('Beispiel ansehen',para(piece)):para(entry.text);
-  const label={s5ba0:'Menge und Preis',s20ba0:'Kreditarten und Bankleistungen',s23ba2:'Aktie und Kursgewinn'}[id]||entry.title;
+  const body=piece?para(entry.text.replace(piece,'').trim())+unfold('Beispiel ansehen',para(piece),'example',id+'-example'):para(entry.text);
+  const label=noteLabel(id,entry);
   return '<section class="study-note target" id="'+id+'"><h3>'+esc(label)+'</h3>'+body+source+'</section>';
 }
 const headings={
@@ -920,6 +928,7 @@ function readerBlock(b,id){
     const ex=b.text.match(/Bei 1\.000 €.+?970 €\./)?.[0];
     if(ex)return title+block({...b,h:b.h.replace(ex+' ','')},id)+unfold('Beispiel zum Skonto','<p>'+esc(ex)+'</p>','example',id+'-example');
   }
+  if(id==='s11b3'||id==='s16b11'||id==='s23b7')return '<div class="optional-reading">'+block(b,id)+'</div>';
   return title+block(b,id);
 }
 const readerKey='bvw-reader-v1',reader=readLocal(readerKey,{size:17,spacing:1.75,notes:{},highlights:[]});
@@ -1018,7 +1027,105 @@ function initReader(){
 
 
 
-initReader();initTimers();initCards();
+// Kurze Ergänzungen zu den unveränderten Hauptabsätzen. Die Kennung verweist
+// auf denselben Unterabschnitt wie in der ausführlichen Ansicht.
+const essentials={
+ s3ba0:['Vertragsfreiheit','Du wählst grundsätzlich Vertragspartner und Inhalt. Nachgiebige Regeln kannst du ändern, zwingende Schutzregeln nicht zum Nachteil des Verbrauchers.'],
+ s3ba1:['VKrG','Das Verbraucherkreditgesetz verlangt bei erfassten Krediten vorab Informationen über Kosten und effektiven Jahreszins.'],
+ s4ba0:['Bestellung','Eine Anfrage ist unverbindlich. Änderst du bei der Bestellung den angebotenen Preis, machst du ein neues Angebot.'],
+ s5ba0:['Menge und Preis','Bei Circa-Mengen sind übliche oder vereinbarte Abweichungen erlaubt. Variable Preise brauchen eine klare Berechnungsgrundlage.'],
+ s6ba0:['KSchG und AGB','Unklare, überraschende oder grob benachteiligende Klauseln können unwirksam sein.'],
+ s6ba1:['Rücktritt und Umtausch','Rücktritt braucht eine Vereinbarung oder einen gesetzlichen Grund. Bei Haustürgeschäften auch das KSchG prüfen. Bei fehlerfreier Ladenware ist Umtausch meist freiwillig.'],
+ s6ba2:['Verpackung','Sie schützt die Ware, erleichtert Transport und Lagerung, informiert und wirbt. Eigentum und Transportrisiko getrennt prüfen.'],
+ s7ba0:['Versand','Beim üblichen Verbraucherkauf trägt der Händler das Risiko bis zur Übergabe. Beauftragt der Käufer selbst einen anderen Beförderer, kann es früher übergehen.'],
+ s7ba2:['Übergabe','Körperlich durch Aushändigen, symbolisch durch Übergabe eines Zeichens, digital durch Bereitstellung.'],
+ s7ba3:['Kaufvertrag prüfen','Angebot und Annahme vergleichen, dann Bestellung, Lieferung, Lieferschein und Rechnung auf Ware, Menge, Qualität, Preis und Fristen prüfen.'],
+ s8ba0:['Nachfrist','Zusätzliche Lieferzeit. Bei verschuldetem Verzug kann der Käufer unter Umständen Mehrkosten eines Deckungskaufs verlangen.'],
+ s8ba1:['Gewährleistung','Bei gebrauchter beweglicher Ware im B2C-Kauf sind statt zwei Jahren nur unter besonderen Voraussetzungen einzeln vereinbarte zwölf Monate möglich. Bei üblichen B2C-Warenkäufen wird im ersten Jahr vermutet, dass der Mangel bei Übergabe vorlag. Nach dem ABGB grundsätzlich sechs Monate.'],
+ s8ba2:['Zahlungsverzug','Drei Mahnungen sind keine Pflicht. Ohne andere Vereinbarung grundsätzlich 4 % jährlich. Bei verschuldetem B2B-Verzug Basiszinssatz plus 9,2 Prozentpunkte, sonst 4 %. Bei B2B können 40 € Betreibungskosten dazukommen.'],
+ s8ba3:['Produkthaftung','Grundsätzlich haften Hersteller oder Importeur. Wer einen bekannten Mangel absichtlich verschweigt, handelt arglistig.'],
+ s8ba4:['Absicherung','Bonität prüfen, Vorauszahlung vereinbaren oder bei gleichzeitiger Leistung die Ware erst gegen Zahlung übergeben.'],
+ s8ba5:['Belegfehler','Formal – Pflichtangabe fehlt. Sachlich – Ware, Menge oder Preis weichen ab. Rechnerisch – falsch gerechnet. Fehler auf Kopie markieren, Position, Ist- und Sollwert festhalten, Berichtigung anfordern. Original aufbewahren.'],
+ s8ba7:['Untersuchungs- und Rügepflicht','Beim B2B-Warenkauf Lieferung prüfen und Mängel dem Verkäufer innerhalb angemessener Frist melden. Versteckte Mängel nach der Entdeckung melden. Sonst droht der Verlust von Ansprüchen.'],
+ s10ba0:['Sicher einkaufen','Anbieter, Ware, Gesamtpreis, Lieferung, Zahlung, Rücktritt und Gewährleistung prüfen. HTTPS verschlüsselt die Verbindung. Es garantiert keinen seriösen Anbieter.'],
+ s10ba1:['Bestellung','Impressum und Bestellschritte müssen klar sein, Eingaben korrigierbar und AGB speicherbar. Eine Empfangsbestätigung allein ist noch keine Annahme.'],
+ s10ba2:['Bestellbutton','Bei kostenpflichtigen B2C-Bestellungen muss die Zahlungspflicht eindeutig sein. Sonst ist der Verbraucher nicht gebunden.'],
+ s10ba3:['Chancen und Risiken','Schneller Preisvergleich, größere Reichweite und flexible Einkaufszeiten. Risiken sind Betrug, Datenmissbrauch und fehlende Besichtigung.'],
+ s11ba0:['Frist und Ausnahmen','Bei getrennten Lieferungen zählt grundsätzlich die letzte Ware. Ohne Belehrung verlängert sich die Frist um zwölf Monate. Bei rechtzeitig nachgeholter Belehrung bleiben ab dann 14 Tage. Ausnahmen gelten etwa für personalisierte oder schnell verderbliche Waren und entsiegelte Software.'],
+ s11ba1:['Abschlussort','Bei Werbefahrten und Haustürgeschäften Rücktrittsrecht prüfen. Im Laden gibt es bei einwandfreier Ware kein allgemeines Rücktrittsrecht.'],
+ s11ba2:['Erstattung','Grundsätzlich über dasselbe Zahlungsmittel inklusive Standardversand. Der Händler darf unter Umständen die Ware oder den Versandnachweis abwarten.'],
+ s11ba3:['Onlineverträge','Bei erfassten Onlineverträgen gibt es eine Rücktrittsfunktion. Für Hotelzimmer zu festen Terminen gilt eine Ausnahme vom Rücktrittsrecht.'],
+ s14ba0:['Gründung','Nachfrage, Konkurrenz und Kosten prüfen. Bei Übernahme können Verpflichtungen mitkommen. Franchising bedeutet Nutzung eines Konzepts gegen Gebühr. Reglementierte Gewerbe erfordern grundsätzlich einen Befähigungsnachweis.'],
+ s14ba1:['Vertretung','Im Firmenbuch prüfen, wer allein oder nur gemeinsam unterschreiben darf.'],
+ s14ba3:['Firmenfortführung','Bei einer Übernahme darf der bisherige Name grundsätzlich mit ausdrücklicher Zustimmung weiterverwendet werden.'],
+ s16ba1:['Gewinnverteilung','Bei OG und KG zählt zuerst der Gesellschaftsvertrag, bei der GmbH grundsätzlich die eingezahlten Stammeinlagen, bei der AG die Aktien. Ausschüttungen sind nicht garantiert. Die FlexKapG ermöglicht Mitarbeiterbeteiligungen.'],
+ s20ba0:['Weitere Bankgeschäfte','Konsumentenkredit für private Anschaffungen, Lombardkredit gegen Pfand, Bankgarantie als bedingtes Zahlungsversprechen und Leasing als Nutzung gegen Entgelt.'],
+ s20ba1:['Finanzmarkt','Geldmarkt für kurzfristige, Kapitalmarkt für mittel- und langfristige Finanzierung.'],
+ s20ba3:['Bankaufsicht','Das BWG regelt Bankpflichten. Das Bankgeheimnis hat gesetzliche Ausnahmen. FMA – österreichische Aufsicht. EBA – europäische Standards. EZB – direkte Aufsicht über bedeutende Banken.'],
+ s21ba0:['Kreditablauf','Antrag → Kreditprüfung → Entscheidung und Vertrag → laufende Überwachung.'],
+ s21ba1:['Zinsen','Geldbeschaffungskosten und Ausfallrisiko beeinflussen die Zinsen. Schlechte Bonität kann Kredite verteuern.'],
+ s21ba2:['Bonitätsprüfung','Einnahmen und Ausgaben vergleichen. Privat Gehaltszettel und Kontoauszüge, bei Unternehmen Jahresabschluss, Firmenbuchauszug und Kennzahlen prüfen.'],
+ s21ba3:['Sicherheiten','Hypothek und Pfand sichern mit Vermögenswerten ab, bei der Bürgschaft haftet eine andere Person, bei der Zession tritt man eine Forderung ab. Bereitstellung und vorzeitige Tilgung können zusätzlich kosten.'],
+ s22ba0:['Anlagevergleich','Sparbuch meist sicher mit niedrigem Ertrag, Festgeld zeitlich gebunden, Aktien mit höheren Gewinnchancen und Verlustrisiken.'],
+ s22ba1:['Zinseszins','Mitangelegte Zinsen bringen weitere Zinsen. Der Risikoindikator SRI reicht von 1 bis 7. Auch Stufe 1 ist nicht risikofrei.'],
+ s22ba2:['Anlagepyramide','Unten steht die verfügbare Geldreserve, oben riskantere Anlagen. Nachhaltigkeit erweitert das magische Dreieck zum Viereck.'],
+ s23ba0:['Börsenhandel','Am Primärmarkt erhält der Herausgeber das Kapital, am Sekundärmarkt der bisherige Besitzer.'],
+ s23ba2:['Aktienkennzahlen','KGV = Aktienkurs ÷ Gewinn je Aktie. Dividendenrendite = Dividende je Aktie ÷ Kurs × 100.'],
+ s23ba3:['Fonds','Rückgabe nach Fondsbedingungen. Ein ETF wird an der Börse gehandelt und bildet oft einen Index nach. Gebühren und Ausgabeaufschlag mindern den Ertrag.'],
+ s23ba4:['Börsen und Anleihen','Handel vor Ort oder elektronisch. Staaten, Unternehmen und Banken geben Anleihen aus. Pfandbriefe haben eine zusätzliche Deckung.'],
+ s23ba5:['Risikostreuung','Mehrere Anlagen verringern das Risiko einzelner Ausfälle. Vereinfachte Reihenfolge nach steigendem Risiko im Unterricht – Sparbuch, Anleihe, Fondsanteil, Aktie, Option.']
+};
+const compactKey='bvw-pruefungsstoff-v1';
+let compact=readLocal(compactKey,true)===true;
+function concise(id){
+  const pair=essentials[id];
+  return pair?'<p class="target concise" id="'+id+'-kurz"><strong>'+esc(pair[0])+'</strong> – '+esc(pair[1])+'</p>':'';
+}
+function syncMode(){
+  document.body.classList.toggle('compact',compact);
+  $('compact').setAttribute('aria-checked',String(compact));
+  $('compact').title=compact?'Alle Lernhilfen wieder anzeigen':'Lernseiten ohne Beispiele, Wiederholungen und Übungen lesen';
+}
+function initMode(){
+  syncMode();
+  const narrow=matchMedia('(max-width:1060px)');
+  const searchHint=()=>q.placeholder=narrow.matches?'Suchen …':'Lernstoff durchsuchen …';
+  searchHint();narrow.addEventListener('change',searchHint);
+  $('compact').onclick=()=>{
+    const reading=view==='read';
+    const edge=document.querySelector('header').getBoundingClientRect().bottom+10;
+    const anchor=reading&&[...main.querySelectorAll('article.paper,article.paper>p,article.paper>.study-note,article.paper>figure,article.paper>.scroll,article.paper>h2')].filter(el=>el.getClientRects().length&&el.getBoundingClientRect().top<=edge).at(-1);
+    const top=anchor&&anchor.getBoundingClientRect().top;
+    compact=!compact;
+    persist(compactKey,compact);
+    dismissSelection();
+    main.querySelectorAll('.requested').forEach(el=>el.classList.remove('requested'));
+    syncMode();
+    if(view==='search')search();
+    if(reading){
+      navigation(activeId);
+      if(!anchor)return;
+      const sibling=anchor.classList.contains('concise')?$(anchor.id.replace('-kurz','')):$(anchor.id+'-kurz');
+      const target=anchor.getClientRects().length?anchor:sibling?.getClientRects().length?sibling:anchor.closest('article');
+      if(target)scrollBy(0,target.getBoundingClientRect().top-top);
+    }
+  };
+}
+// Auf ausdrücklichen Aufruf bleibt auch ein Treffer aus den Zusatzinhalten erreichbar.
+function showTarget(el){
+  if(el.classList.contains('concise'))el.classList.add('requested');
+  if(el.closest('.study-note'))el.closest('.study-note').classList.add('requested');
+  const container=el.closest('.study-note, .source-list, .chapter-recap, main>details, .optional-reading');
+  if(container)container.classList.add('requested');
+
+  for(let d=el.closest('details');d;d=d.parentElement.closest('details')){
+    d.classList.add('requested');d.open=true;
+  }
+}
+
+
+
+initMode();initReader();initTimers();initCards();
 index();
 history.scrollRestoration='manual';
 const initialHash=location.hash;
