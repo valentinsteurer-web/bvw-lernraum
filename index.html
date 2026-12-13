@@ -91,12 +91,37 @@ dialog .preview button:not(.primary):hover { background: #e8f2ed; }
 .source-transcript { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
 .source-entry figure { margin: 8px 0; }
 .sub.subdetail { width: calc(100% - 35px); margin-left: 35px; font-size: 12px; color: var(--chrome-muted); }
+.header-actions { display: flex; align-items: center; gap: 6px; }
+.quiz-launch { white-space: nowrap; border: 1px solid var(--chrome-line); }
+.quiz-paper { color-scheme: light; background: #fff; color: #202f36; padding: 18px; border-radius: 12px; }
+.quiz-paper h3 { margin-top: 6px; }
+.quiz-paper p { margin-bottom: 0; }
+.quiz-actions { justify-content: flex-start; margin-top: 12px; }
+@media (max-width: 400px) {
+  .header-actions button { padding: 7px; font-size: 13px; }
+}
 </style>
 
-<header><div class=bar><button id=menu aria-label="Inhalt öffnen" onclick="nav.classList.toggle('open')">☰</button><button class=brand onclick="go(1)"><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.8"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></svg>BVW <span>Lernraum</span></button><label class=search><svg width=21 height=21 viewBox="0 0 24 24" fill=none stroke="#58716b" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input id=q type=search placeholder="Alle Lernteile durchsuchen …" aria-label="Alle Lernteile durchsuchen"><kbd>/</kbd></label><button class=primary onclick="add.showModal()">＋ Stoff hinzufügen</button></div></header>
+<header><div class=bar><button id=menu aria-label="Inhalt öffnen" onclick="nav.classList.toggle('open')">☰</button><button class=brand onclick="go(1)"><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width="1.8"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></svg>BVW <span>Lernraum</span></button><label class=search><svg width=21 height=21 viewBox="0 0 24 24" fill=none stroke="#58716b" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input id=q type=search placeholder="Alle Lernteile durchsuchen …" aria-label="Alle Lernteile durchsuchen"><kbd>/</kbd></label><div class=header-actions><button id=quiz-launch class=quiz-launch>Abfragen</button><button class=primary onclick="add.showModal()">＋ Stoff hinzufügen</button></div></div></header>
 <div class=layout><aside id=nav></aside><main id=main></main></div>
 <template id=art><svg viewBox="0 0 282 188" fill="none" stroke="#184c43" stroke-width="2.4" stroke-linejoin="round"><circle cx="146" cy="96" r="85" fill="#c5e7db" stroke="none"/><g transform="rotate(-9 138 102)"><path d="M36 58L138 79L237 57V147L139 169L36 145Z" fill="#17816d"/><path d="M45 51Q89 46 138 72Q186 48 228 51V139Q181 135 138 158Q94 137 45 138Z" fill="#fffdf3"/><path d="M52 44Q94 39 138 69Q182 39 221 44V132Q181 128 138 154Q91 128 52 132Z" fill="#fffdf6"/><path d="M138 69V154M65 64Q91 62 123 80M65 77Q91 75 123 93M65 90Q91 88 114 101M154 81Q181 65 207 64M154 94Q181 78 207 77M154 107Q181 91 199 92" stroke="#75a99d"/><path d="M78 132L78 163L88 157L96 166V135" fill="#f3ac4e"/></g><g transform="rotate(32 204 87)"><rect x="194" y="15" width="17" height="100" rx="4" fill="#ffc15d"/><path d="M194 115L203 136L211 115ZM194 29H211M203 34V114" fill="#fff3cd"/></g><path d="M33 22V42M23 32H43M254 111V127M246 119H262M102 13V25M96 19H108" stroke-linecap="round"/></svg></template>
 <dialog id=zoom><div class=row><b>Abbildung</b><button onclick="zoom.close()">Schließen ×</button></div><div style="overflow:auto;max-height:74dvh"><img id=large onclick="this.classList.toggle('big')"></div><small>Zum Zoomen ins Bild tippen.</small></dialog>
+<dialog id=quiz aria-labelledby=quiz-title>
+  <div class=row><h2 id=quiz-title>Wissen abfragen</h2><form method=dialog><button>Schließen ×</button></form></div>
+  <label for=quiz-topic>Thema</label>
+  <select id=quiz-topic></select>
+  <section class=quiz-paper aria-live=polite aria-atomic=true>
+    <small id=quiz-chapter></small>
+    <h3 id=quiz-question></h3>
+  </section>
+  <label for=quiz-response>Deine Antwort (optional)</label>
+  <textarea id=quiz-response></textarea>
+  <section id=quiz-solution class=quiz-paper aria-live=polite hidden>
+    <h3>Musterantwort</h3><p id=quiz-answer></p>
+    <button id=quiz-source>Zum passenden Lernstoff</button>
+  </section>
+  <div class="row quiz-actions"><button id=quiz-reveal class=primary>Musterantwort zeigen</button><button id=quiz-next>Nächste Frage</button></div>
+</dialog>
 <dialog id=add><div class=row><h2>Stoff hinzufügen</h2><button onclick="add.close()">Schließen ×</button></div>
 <p>Wähle eine Datei oder schreibe eigenen Text. Erst nach deiner Bestätigung wird der Stoff in diesem Browser gespeichert.</p>
 <input id=file type=file accept=".docx,.pdf,image/*,.txt"><textarea id=note placeholder="Eigener Text oder ergänzende Notiz"></textarea><button class=primary id=scan>Vorschau erstellen</button><p id=statusbar role=status></p><div id=review></div></dialog>
@@ -178,7 +203,7 @@ if(b.table)return '<small>Seitlich scrollen, um alle Spalten zu sehen.</small><d
 if(b.img)return '<figure id="'+id+'"><img tabindex=0 src="'+b.img+'" alt="'+esc(b.cap||'Abbildung')+'"><figcaption>'+esc(b.cap)+' · Zum Vergrößern antippen</figcaption><details><summary>'+(b.page?'Seitentext':'Bildtext')+'</summary>'+esc(b.ocr)+'</details></figure>'
 return '<p id="'+id+'" class="target '+(b.li?'li':'')+'">'+(b.h||esc(b.text).replaceAll('\n','<br>'))+'</p>'}
 document.addEventListener('click',e=>{if(e.target.matches('figure img')){large.src=e.target.src;large.className='';zoom.showModal()}})
-document.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('figure img'))e.target.click();if(add.open||zoom.open)return;if(e.key==='/'&&e.target!==q){e.preventDefault();q.focus()}if(e.key==='Escape'){nav.classList.remove('open');go(part)}}
+document.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('figure img'))e.target.click();if(add.open||zoom.open||$('quiz').open)return;if(e.key==='/'&&e.target!==q){e.preventDefault();q.focus()}if(e.key==='Escape'){nav.classList.remove('open');go(part)}}
 function go(n,id,term='',type=''){
 part=n;q.value='';nav.classList.remove('open');let list=all(n),a=list.find(s=>s.title.startsWith('Lernteil ')),h=list.find(s=>s.kind==='Heading 1')
 navigation(list.find(s=>s.id===id||id?.startsWith(s.id+'b'))?.id||topics(n)[0].id)
@@ -284,6 +309,133 @@ let e={n,parent:p?.id,id:'e'+Date.now(),src:source,title:heading.value.trim(),bl
 await write(store=>store.add(e));extra.push(e);index();add.close();file.value=note.value='';reset();go(n,e.id)}
 catch(e){err.textContent='Speichern fehlgeschlagen. Prüfe Speicherplatz und Browserrechte.';save.disabled=false}}
 async function removeEntry(id){if(confirm('Diese Ergänzung samt Medien entfernen?')){await write(store=>store.delete(id));extra=extra.filter(s=>s.id!==id);index();go(part)}}
+const quizBank = {
+  s3: [
+    ['Wofür steht ABGB, und was regelt es?', 'ABGB steht für Allgemeines Bürgerliches Gesetzbuch. Es enthält allgemeine Regeln zu Verträgen, zum Beispiel dazu, wie ein Kaufvertrag zustande kommt und welche Rechte bei Mängeln bestehen.'],
+    ['Ein Hotel bestellt Handtücher für den Betrieb. Ist das B2B oder B2C? Gilt das FAGG?', 'Das ist B2B, weil beide Seiten als Unternehmen handeln. Das FAGG gilt für erfasste B2C-Fernabsatz- und Auswärtsgeschäfte.'],
+    ['Was müssen Verkäufer und Käufer bei einem Kaufvertrag tun?', 'Der Verkäufer liefert die vereinbarte Ware und sorgt dafür, dass sie dem Käufer gehört. Der Käufer nimmt die Ware an und bezahlt den vereinbarten Preis.']
+  ],
+  s4: [
+    ['Welche zwei Erklärungen braucht es für einen Kaufvertrag?', 'Ein Angebot und eine dazu passende, rechtzeitige Annahme.'],
+    ['Du siehst ein Fahrrad um 500 Euro in einer Werbung. Ist dadurch schon ein Kaufvertrag entstanden?', 'Nein. Werbung ist üblicherweise eine unverbindliche Anpreisung. Ein Vertrag entsteht erst durch ein verbindliches Angebot und eine rechtzeitige, unveränderte Annahme.']
+  ],
+  s5: [
+    ['Ein Restaurant bestellt 20 Kilogramm Fleisch zu 15 Euro pro Kilogramm. Was kostet die Bestellung?', '20 mal 15 Euro ergibt 300 Euro. Die Lieferung am Montag oder eine Zahlungsfrist wären zusätzliche Vereinbarungen über die Abwicklung.'],
+    ['Was ist der Unterschied zwischen Rabatt und Skonto?', 'Rabatt ist ein Preisnachlass, etwa für eine große Menge. Skonto ist ein Nachlass, den du bei Zahlung innerhalb der vereinbarten Frist bekommst.']
+  ],
+  s6: [
+    ['Die AGB stehen zum ersten Mal auf der Rechnung. Sind sie dadurch Teil des Kaufvertrags?', 'Grundsätzlich nein. Die AGB müssen vor oder bei Vertragsabschluss wirksam vereinbart werden. Der Käufer muss sie dabei zur Kenntnis nehmen können.'],
+    ['Ein Restaurant hat einen Kühlschrank schon erhalten, aber noch nicht vollständig bezahlt. Wem gehört er bei einem wirksamen Eigentumsvorbehalt?', 'Er gehört bis zur vollständigen Bezahlung dem Verkäufer. Das Restaurant hat ihn bereits bei sich und darf ihn wie vereinbart nutzen.']
+  ],
+  s7: [
+    ['Warum ist eine Hochzeitstorte ein typisches Beispiel für ein Fixgeschäft?', 'Die Torte ist für einen bestimmten Anlass bestellt. Nach der Hochzeit erfüllt eine spätere Lieferung den vereinbarten Zweck nicht mehr.'],
+    ['Welche Unterlagen vergleichst du, wenn du eine Lieferung und ihre Rechnung prüfst?', 'Du vergleichst die Bestellung oder den Vertrag mit der tatsächlichen Lieferung, dem Lieferschein und der Rechnung. Prüfe unter anderem Menge, Ware, Preis und die vereinbarten Fristen.']
+  ],
+  s8: [
+    ['Auf der Rechnung stehen 12 Stück zu je 20 Euro. Bestellt und geliefert wurden 10 Stück. Welcher Fehler liegt vor und wie kennzeichnest du ihn?', 'Das ist ein sachlicher Fehler, weil die Menge falsch übernommen wurde. Notiere Rechnungsnummer, Position, Istwert 12 Stück beziehungsweise 240 Euro und Sollwert 10 Stück beziehungsweise 200 Euro. Bitte den Aussteller um Berichtigung.'],
+    ['Eine gelieferte Maschine hat schon bei der Übergabe einen Mangel. Welche Lösungen kommen normalerweise zuerst infrage?', 'Zuerst kommen Verbesserung oder Austausch infrage. Unter bestimmten Voraussetzungen sind danach Preisminderung oder Vertragsauflösung möglich.'],
+    ['Wie unterscheidest du Lieferverzug, Annahmeverzug und Zahlungsverzug?', 'Beim Lieferverzug liefert der Verkäufer nicht wie fällig. Beim Annahmeverzug nimmt der Käufer eine ordnungsgemäß angebotene Lieferung nicht an. Beim Zahlungsverzug zahlt der Käufer nicht fristgerecht.']
+  ],
+  s10: [
+    ['Worauf muss der Bestellbutton in einem B2C-Webshop eindeutig hinweisen?', 'Auf die Zahlungspflicht. Eine klare Beschriftung ist zum Beispiel „zahlungspflichtig bestellen“.'],
+    ['Worin unterscheiden sich eine Empfangsbestätigung für die Bestellung und eine Vertragsannahme?', 'Die Empfangsbestätigung sagt zunächst, dass die Bestellung angekommen ist. Die Annahme erklärt, dass der Verkäufer dem Angebot zustimmt. Ob eine Nachricht beides enthält, hängt von ihrem Inhalt ab.']
+  ],
+  s11: [
+    ['Eine Privatperson erhält eine gewöhnliche Ware aus einem Webshop. Wie lange kann sie grundsätzlich zurücktreten?', 'Bei einem erfassten Kauf gilt grundsätzlich eine Frist von 14 Tagen ab Erhalt der Ware. Eine fehlende Belehrung kann die Frist verlängern.'],
+    ['Im Webshop bestellst du ein Handtuch mit deinem eingestickten Namen. Warum ist der Rücktritt hier besonders zu prüfen?', 'Für eindeutig personalisierte Ware greift grundsätzlich eine Ausnahme vom Rücktrittsrecht.']
+  ],
+  s14: [
+    ['Was ist der Unterschied zwischen einem Unternehmen und seiner Firma?', 'Das Unternehmen ist die wirtschaftliche Organisation. Die Firma ist der Name, unter dem der Unternehmer im Firmenbuch eingetragen ist und Geschäfte führt.'],
+    ['Was findest du im Hauptbuch und was in der Urkundensammlung?', 'Im Hauptbuch stehen Registerdaten wie Firma, Sitz und Vertretungsbefugte. In der Urkundensammlung liegen zugrunde liegende Dokumente, zum Beispiel Gesellschaftsverträge.']
+  ],
+  s15: [
+    ['Was unterscheidet Prokura von Handlungsvollmacht?', 'Prokura ist eine weitreichende Vollmacht und wird ins Firmenbuch eingetragen. Handlungsvollmacht umfasst gewöhnliche Geschäfte im jeweiligen Aufgabenbereich und braucht keinen Firmenbucheintrag.'],
+    ['Darf eine Prokuristin allein ein Unternehmensgrundstück verkaufen?', 'Für den Verkauf eines Grundstücks braucht sie eine besondere Ermächtigung. Außerdem muss sie die für ihre Prokura geltende Zeichnungsregel beachten.']
+  ],
+  s16: [
+    ['Was bedeutet solidarische Haftung bei der OG?', 'Ein Gläubiger kann von einem einzigen haftenden Gesellschafter die ganze offene Summe verlangen. Wie die Gesellschafter die Last untereinander aufteilen, ist eine eigene Frage.'],
+    ['Wie unterscheidet sich die Haftung in einer KG zwischen Komplementär und Kommanditist?', 'Der Komplementär haftet persönlich und unbeschränkt. Der Kommanditist haftet gegenüber Gläubigern grundsätzlich bis zur eingetragenen Haftsumme, soweit seine Einlage sie noch nicht deckt.'],
+    ['Wer leitet eine AG und wer überwacht die Leitung?', 'Der Vorstand leitet und vertritt die AG. Der Aufsichtsrat bestellt und überwacht den Vorstand.']
+  ],
+  s17: [
+    ['Welche Rechtsform hat ein Mindeststammkapital von 10.000 Euro, und wer haftet dort grundsätzlich?', 'Die GmbH. Grundsätzlich haftet die Gesellschaft mit ihrem Vermögen.']
+  ],
+  s20: [
+    ['Ein Kunde legt Geld auf ein Sparkonto. Ist das für die Bank ein Aktiv- oder Passivgeschäft?', 'Ein Passivgeschäft. Aus Sicht der Bank ist das Guthaben eine Verbindlichkeit gegenüber dem Kunden.'],
+    ['Was unterscheidet Geldmarkt und Kapitalmarkt?', 'Der Geldmarkt dient vor allem der kurzfristigen Geldanlage und Finanzierung. Der Kapitalmarkt dient der mittel- und langfristigen Finanzierung, etwa über Anleihen und Aktien.']
+  ],
+  s21: [
+    ['Was ist der Unterschied zwischen Kreditfähigkeit und Kreditwürdigkeit?', 'Kreditfähigkeit meint, ob jemand rechtlich einen Kreditvertrag abschließen kann. Kreditwürdigkeit meint, ob jemand den Kredit voraussichtlich zurückzahlen kann und will.'],
+    ['Der Referenzzins beträgt 3 Prozent und die Marge 1,5 Prozentpunkte. Wie hoch ist der variable Sollzins?', 'Der variable Sollzins beträgt 4,5 Prozent. Für einen Kreditvergleich ist zusätzlich der effektive Jahreszins wichtig, weil er relevante Kosten einbezieht.']
+  ],
+  s22: [
+    ['Welche drei Ziele gehören zum magischen Dreieck der Geldanlage?', 'Sicherheit, Rentabilität und Verfügbarkeit. Bei einer Anlage musst du diese Ziele gegeneinander abwägen.'],
+    ['Warum ist Festgeld weniger verfügbar als ein normales Giroguthaben?', 'Festgeld ist für eine vereinbarte Laufzeit gebunden. Giroguthaben ist grundsätzlich täglich für Zahlungen verfügbar.']
+  ],
+  s23: [
+    ['Worin unterscheidet sich eine Anleihe von einer Aktie?', 'Mit einer Anleihe leihst du dem Emittenten Geld und bist Gläubiger. Mit einer Aktie beteiligst du dich am Unternehmen und kannst beispielsweise durch eine Dividende oder einen Kursgewinn verdienen.'],
+    ['Eine Anleihe hat einen Nennwert von 1.000 Euro und einen jährlichen Kupon von 4 Prozent. Wie viel Zinsen bekommst du pro Jahr?', '40 Euro vor Kosten und Steuern, sofern der Emittent zahlt. Du rechnest 1.000 Euro mal 4 Prozent.'],
+    ['Warum kann ein Aktienfonds das Risiko gegenüber einer einzelnen Aktie streuen?', 'Ein Fonds kann viele Aktien halten. Wenn eine davon stark fällt, betrifft das nur einen Teil des Fonds. Verluste des gesamten Fonds bleiben möglich.']
+  ]
+}
+const quiz = $('quiz');
+const quizTopic = $('quiz-topic');
+const quizResponse = $('quiz-response');
+const quizSolution = $('quiz-solution');
+const quizReveal = $('quiz-reveal');
+const quizEntries = base.flatMap(section =>
+  (quizBank[section.id] || []).map(([question, answer]) => ({section, question, answer})));
+let quizQueue = [], currentQuestion, previousQuestion;
+
+quizTopic.add(new Option('Alle Lernteile', 'all'));
+for (const n of parts) {
+  const group = document.createElement('optgroup');
+  group.label = title(n);
+  group.append(new Option('Ganzer Lernteil: '+title(n), 'part-'+n));
+  for (const section of topics(n).filter(s=>quizBank[s.id])) group.append(new Option(section.title, section.id));
+  quizTopic.append(group);
+}
+
+function nextQuizQuestion() {
+  if (!quizQueue.length) {
+    const choice = quizTopic.value;
+    quizQueue = quizEntries.filter(({section}) =>
+      choice==='all' || choice==='part-'+section.n || choice===section.id);
+    for (let i=quizQueue.length-1;i>0;i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [quizQueue[i],quizQueue[j]]=[quizQueue[j],quizQueue[i]];
+    }
+    if (quizQueue.length>1 && quizQueue.at(-1)===previousQuestion) {
+      [quizQueue[0],quizQueue[quizQueue.length-1]]=[quizQueue.at(-1),quizQueue[0]];
+    }
+  }
+  currentQuestion = previousQuestion = quizQueue.pop();
+  $('quiz-chapter').textContent = currentQuestion.section.title;
+  $('quiz-question').textContent = currentQuestion.question;
+  quizResponse.value = '';
+  quizSolution.hidden = true;
+  quizReveal.disabled = false;
+  $('quiz-answer').textContent = '';
+}
+
+$('quiz-launch').onclick=()=>{
+  if (!currentQuestion) nextQuizQuestion();
+  quiz.showModal();
+};
+quizTopic.onchange=()=>{quizQueue=[];nextQuizQuestion()};
+$('quiz-next').onclick=()=>{nextQuizQuestion();quizResponse.focus()};
+quizReveal.onclick=()=>{
+  $('quiz-answer').textContent=currentQuestion.answer;
+  quizSolution.hidden=false;
+  quizReveal.disabled=true;
+  $('quiz-source').focus();
+};
+$('quiz-source').onclick=()=>{
+  quiz.close();
+  const {section}=currentQuestion;
+  go(section.n,section.id);
+};
+
 index();go(1)
 let req=indexedDB.open('bvw-lernraum-v1',1)
 req.onupgradeneeded=()=>req.result.createObjectStore('entries',{keyPath:'id'})
