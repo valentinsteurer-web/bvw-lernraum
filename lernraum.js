@@ -57,6 +57,7 @@ $('menu').onclick=()=>{
 };
 $('scrim').onclick=closeMenu;
 function setView(name){
+  dismissSelection();
   view=name;
   document.body.dataset.view=name;
   closeMenu();
@@ -131,7 +132,7 @@ function recaps(){
   route('#kurz');
   main.innerHTML=headerLink()+'<h1>Kurzfassungen</h1>'+parts.map(n=>
     '<h2 class=recap-heading id="kurz'+n+'">'+esc(title(n))+'</h2>'+topics(n).map(s=>
-      `<article class=paper><h3>${esc(s.title)}</h3><p>${esc(s.recap)}</p><button class=chapter-ask onclick="go(${s.n},'${s.id}')">Zum Kapitel ${icon('arrow',16)}</button></article>`
+      `<article class=paper data-chapter="${s.id}"><h3>${esc(s.title)}</h3><p>${esc(s.recap)}</p><button class=chapter-ask onclick="go(${s.n},'${s.id}')">Zum Kapitel ${icon('arrow',16)}</button></article>`
     ).join('')
   ).join('');
   scrollTo(0,0);
@@ -282,9 +283,91 @@ function moreResults(){
 function jump(i){const x=hits[i];q.blur();go(x.s.n,x.id,q.value.trim(),x.type)}
 q.oninput=()=>{searchFilter=0;search()};
 q.onkeydown=e=>{if(e.key==='Enter'&&hits.length&&q.value.trim())jump(0)};
+
+// Keep the native selection available for copying until the reader chooses to ask.
+const explainButton=$('explain-selection');
+let markedTerm, selectionFrame, selectingWithMouse=false, pressingExplain=false;
+function dismissSelection(){
+  cancelAnimationFrame(selectionFrame);
+  markedTerm=null;
+  explainButton.hidden=true;
+}
+function positionSelection(){
+  if(pressingExplain)return;
+  const selection=window.getSelection();
+  if(!selection||selection.rangeCount!==1||selection.isCollapsed||selectingWithMouse||
+      !['read','recaps'].includes(view)||nav.classList.contains('open')||document.querySelector('dialog[open]')){
+    return dismissSelection();
+  }
+  const range=selection.getRangeAt(0);
+  const element=node=>node.nodeType===Node.ELEMENT_NODE?node:node.parentElement;
+  const start=element(range.startContainer),end=element(range.endContainer);
+  const paper=start?.closest('article.paper,.reader-title,main > details,.recap-heading');
+  if(!paper||!main.contains(paper)||!paper.contains(end)||
+      start.closest('button,input,textarea,select')||end.closest('button,input,textarea,select'))return dismissSelection();
+  const term=selection.toString().replace(/\s+/g,' ').trim()
+    .replace(/^[„“«"(']+|[.,!?:;“”»"')]+$/g,'').trim();
+  if(!/[a-zäöüß]/i.test(term)||term.length>280)return dismissSelection();
+  const viewport=window.visualViewport;
+  const left=viewport?.offsetLeft||0, top=viewport?.offsetTop||0;
+  const right=left+(viewport?.width||innerWidth),bottom=top+(viewport?.height||innerHeight);
+  const ceiling=Math.max(top,document.querySelector('header').getBoundingClientRect().bottom);
+  const clip=start.closest('.scroll')?.getBoundingClientRect();
+  const visible=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0&&
+    r.bottom>ceiling&&r.top<bottom&&r.right>left&&r.left<right&&
+    (!clip||r.right>clip.left&&r.left<clip.right&&r.bottom>clip.top&&r.top<clip.bottom));
+  if(!visible.length)return dismissSelection();
+  markedTerm={term,section:chapter(paper.dataset.chapter||paper.id)};
+  explainButton.hidden=false;
+  const w=explainButton.offsetWidth,h=explainButton.offsetHeight;
+  const first=visible[0],last=visible.at(-1);
+  // Touch selection handles and the system copy menu need extra space.
+  const touch=matchMedia('(pointer:coarse)').matches;
+  const gap=touch?32:10;
+  const above=first.top-gap-h,below=last.bottom+gap;
+  const useAbove=above>=ceiling+6&&(!touch||below+h>bottom-6);
+  const anchor=useAbove?first:last;
+  const x=(Math.max(left,anchor.left)+Math.min(right,anchor.right)-w)/2;
+  explainButton.style.left=Math.max(left+8,Math.min(x,right-w-8))+'px';
+  explainButton.style.top=Math.max(ceiling+4,Math.min(useAbove?above:below,bottom-h-6))+'px';
+}
+function scheduleSelection(){
+  cancelAnimationFrame(selectionFrame);
+  selectionFrame=requestAnimationFrame(positionSelection);
+}
+document.addEventListener('selectionchange',scheduleSelection);
+document.addEventListener('pointerdown',event=>{
+  pressingExplain=explainButton.contains(event.target);
+  if(pressingExplain)return;
+  selectingWithMouse=event.pointerType==='mouse'&&event.button===0;
+  dismissSelection();
+});
+document.addEventListener('pointerup',()=>{
+  selectingWithMouse=false;
+  if(!pressingExplain)scheduleSelection();
+  pressingExplain=false;
+});
+document.addEventListener('pointercancel',()=>{
+  selectingWithMouse=pressingExplain=false;
+  scheduleSelection();
+});
+explainButton.addEventListener('mousedown',event=>event.preventDefault());
+explainButton.onclick=()=>{
+  if(!markedTerm)return;
+  const {term,section}=markedTerm;
+  dismissSelection();
+  window.getSelection()?.removeAllRanges();
+  openAsk(section,term);
+};
+document.addEventListener('scroll',()=>{if(markedTerm)scheduleSelection()},true);
+window.addEventListener('resize',()=>{if(markedTerm)scheduleSelection()});
+window.visualViewport?.addEventListener('resize',()=>{if(markedTerm)scheduleSelection()});
+window.visualViewport?.addEventListener('scroll',()=>{if(markedTerm)scheduleSelection()});
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.matches('figure img'))e.target.click();
   if(document.querySelector('dialog[open]'))return;
+  if(markedTerm&&e.key==='Enter'&&e.altKey){e.preventDefault();explainButton.click();return}
+  if(markedTerm&&e.key==='Escape'){e.preventDefault();dismissSelection();return}
   if(e.key==='/'&&e.target!==q&&!e.ctrlKey&&!e.metaKey){e.preventDefault();q.focus()}
   if(e.key==='Escape'){
     if(view==='search'){e.preventDefault();leaveSearch();q.blur()}

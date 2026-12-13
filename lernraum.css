@@ -273,3 +273,23 @@ dialog .quiz-paper small{color:#30655c}
 #ask-answer p+p{border-top:1px solid #d7e5df;padding-top:12px}
 #ask-answer .ask-links button{white-space:normal;text-align:left}
 #ask-result #ask-heading{line-height:1.35}
+#explain-selection{
+ position:fixed;z-index:6;display:flex;align-items:center;gap:7px;
+ background:var(--accent);color:#082923;padding:9px 16px;
+ border:1px solid #228a78;border-radius:12px;box-shadow:0 4px 16px #041e2a38;
+ font-size:15px;line-height:1.45;font-weight:700;user-select:none;touch-action:manipulation
+}
+#explain-selection:hover{background:#a3f4df}
+#ask.explaining{width:min(590px,94vw)}
+#ask.explaining #ask-title{overflow-wrap:anywhere}
+#ask.explaining #ask-form{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#ask.explaining :is([for=ask-query],#ask-query,#lex-list,#ask-form .primary){display:none}
+#ask.explaining #ask-length{width:auto;margin:0;padding:7px 10px}
+#ask.explaining #edit-selection{margin-left:auto;color:var(--accent)}
+#ask.explaining #ask-answer{line-height:1.6}
+#ask.explaining #ask-answer p:first-child{margin-top:0}
+#ask.explaining #ask-heading:focus{outline:none}
+@media(max-width:520px){
+ #ask.explaining [for=ask-length]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #ask.explaining #edit-selection{padding:7px;font-size:13px}
+}

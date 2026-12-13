@@ -568,15 +568,39 @@ const askEntries=base.flatMap(section=>{
 });
 let answerSource;
 let askChapter;
-function openAsk(chapter){
+let priorQuestion;
+function openAsk(chapter,selection=''){
   askChapter=chapter;
   $('lex-list').open=false;
-  $('ask-title').textContent=chapter?'Frage zu: '+chapter.title:'Frage zum Stoff';
+  askDialog.classList.toggle('explaining',!!selection);
+  $('edit-selection').hidden=!selection;
+  $('ask-title').textContent=selection?'Begriff erklären':chapter?'Frage zu: '+chapter.title:'Frage zum Stoff';
   askResult.hidden=true;
   askStatus.textContent='';
+  if(selection){
+    priorQuestion=askQuery.value;
+    askQuery.value='Was bedeutet '+selection+'?';
+  }
   askDialog.showModal();
-  askQuery.focus();
+  askDialog.scrollTop=0;
+  if(selection){
+    $('ask-form').requestSubmit();
+    if(askResult.hidden)$('ask-title').textContent=selection;
+  }else askQuery.focus();
 }
+askDialog.addEventListener('close',()=>{
+  if(priorQuestion!==undefined)askQuery.value=priorQuestion;
+  priorQuestion=undefined;
+  askDialog.classList.remove('explaining');
+  $('edit-selection').hidden=true;
+});
+$('edit-selection').onclick=()=>{
+  askDialog.classList.remove('explaining');
+  $('edit-selection').hidden=true;
+  $('ask-title').textContent='Frage zum Stoff';
+  askQuery.focus();
+  askQuery.select();
+};
 $('ask-launch').onclick=()=>openAsk();
 setupLexicon();
 askQuery.oninput=()=>{askResult.hidden=true;askStatus.textContent=''};
@@ -656,7 +680,7 @@ $('ask-form').onsubmit=event=>{
   $('ask-source').hidden=entry.links?.length>1;
   askResult.hidden=false;
   $('ask-heading').tabIndex=-1;
-  $('ask-heading').focus();
+  $('ask-heading').focus({preventScroll:askDialog.classList.contains('explaining')});
 };
 $('ask-source').onclick=()=>{
   askDialog.close();
