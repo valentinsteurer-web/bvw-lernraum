@@ -33,7 +33,7 @@ for (const n of parts) for (const s of all(n)) {
 function sectionExtras(section) {
   const notes = (section.additions || []).map((entry, j) =>
     '<section class="study-note target" id="'+section.id+'ba'+j+'"><h3>'+esc(entry.title)+'</h3><p>'+
-    esc(entry.text)+'</p><p class="source-note">'+esc(entry.source)+'</p></section>').join('');
+    esc(entry.text).replaceAll('\n','<br>')+'</p><p class="source-note">'+esc(entry.source)+'</p></section>').join('');
   const recap = section.recap
     ? '<section class="chapter-recap target" id="'+section.id+'brecap"><h3>Kurz zusammengefasst</h3><p>'+
       esc(section.recap)+'</p></section>'
@@ -162,71 +162,71 @@ catch(e){err.textContent='Speichern fehlgeschlagen. Prüfe Speicherplatz und Bro
 async function removeEntry(id){if(confirm('Diese Ergänzung samt Medien entfernen?')){await write(store=>store.delete(id));extra=extra.filter(s=>s.id!==id);index();go(part)}}
 const quizBank = {
   s3: [
-    ['Wofür steht ABGB, und was regelt es?', 'ABGB steht für Allgemeines Bürgerliches Gesetzbuch. Es enthält allgemeine Regeln zu Verträgen, zum Beispiel dazu, wie ein Kaufvertrag zustande kommt und welche Rechte bei Mängeln bestehen.'],
-    ['Ein Hotel bestellt Handtücher für den Betrieb. Ist das B2B oder B2C? Gilt das FAGG?', 'Das ist B2B, weil beide Seiten als Unternehmen handeln. Das FAGG gilt für erfasste B2C-Fernabsatz- und Auswärtsgeschäfte.'],
-    ['Was müssen Verkäufer und Käufer bei einem Kaufvertrag tun?', 'Der Verkäufer liefert die vereinbarte Ware und sorgt dafür, dass sie dem Käufer gehört. Der Käufer nimmt die Ware an und bezahlt den vereinbarten Preis.']
+    ['Wofür steht ABGB, und was regelt es?', 'ABGB heißt Allgemeines Bürgerliches Gesetzbuch. Es regelt etwa den Vertragsabschluss und die Gewährleistung.'],
+    ['Ein Hotel bestellt Handtücher für den Betrieb. Ist das B2B oder B2C? Gilt das FAGG?', 'B2B. Beide handeln als Unternehmen. Das FAGG gilt hier nicht.'],
+    ['Was müssen Verkäufer und Käufer bei einem Kaufvertrag tun?', 'Der Verkäufer liefert die Ware und sorgt dafür, dass sie dem Käufer gehört. Der Käufer nimmt sie an und zahlt.']
   ],
   s4: [
-    ['Welche zwei Erklärungen braucht es für einen Kaufvertrag?', 'Ein Angebot und eine dazu passende, rechtzeitige Annahme.'],
-    ['Du siehst ein Fahrrad um 500 Euro in einer Werbung. Ist dadurch schon ein Kaufvertrag entstanden?', 'Nein. Werbung ist üblicherweise eine unverbindliche Anpreisung. Ein Vertrag entsteht erst durch ein verbindliches Angebot und eine rechtzeitige, unveränderte Annahme.']
+    ['Welche zwei Erklärungen braucht es für einen Kaufvertrag?', 'Ein verbindliches Angebot und eine rechtzeitige, passende Annahme.'],
+    ['Du siehst ein Fahrrad um 500 Euro in einer Werbung. Ist dadurch schon ein Kaufvertrag entstanden?', 'Nein. Werbung ist meist unverbindlich. Es fehlen ein verbindliches Angebot und die passende Annahme.']
   ],
   s5: [
-    ['Ein Restaurant bestellt 20 Kilogramm Fleisch zu 15 Euro pro Kilogramm. Was kostet die Bestellung?', '20 mal 15 Euro ergibt 300 Euro. Die Lieferung am Montag oder eine Zahlungsfrist wären zusätzliche Vereinbarungen über die Abwicklung.'],
-    ['Was ist der Unterschied zwischen Rabatt und Skonto?', 'Rabatt ist ein Preisnachlass, etwa für eine große Menge. Skonto ist ein Nachlass, den du bei Zahlung innerhalb der vereinbarten Frist bekommst.']
+    ['Ein Restaurant bestellt 20 Kilogramm Fleisch zu 15 Euro pro Kilogramm. Was kostet die Bestellung?', '20 kg × 15 € je kg = 300 €.'],
+    ['Was ist der Unterschied zwischen Rabatt und Skonto?', 'Rabatt senkt den Preis, etwa bei großen Mengen. Skonto bekommst du für die Zahlung innerhalb einer bestimmten Frist.']
   ],
   s6: [
-    ['Die AGB stehen zum ersten Mal auf der Rechnung. Sind sie dadurch Teil des Kaufvertrags?', 'Grundsätzlich nein. Die AGB müssen vor oder bei Vertragsabschluss wirksam vereinbart werden. Der Käufer muss sie dabei zur Kenntnis nehmen können.'],
-    ['Ein Restaurant hat einen Kühlschrank schon erhalten, aber noch nicht vollständig bezahlt. Wem gehört er bei einem wirksamen Eigentumsvorbehalt?', 'Er gehört bis zur vollständigen Bezahlung dem Verkäufer. Das Restaurant hat ihn bereits bei sich und darf ihn wie vereinbart nutzen.']
+    ['Die AGB stehen zum ersten Mal auf der Rechnung. Sind sie dadurch Teil des Kaufvertrags?', 'Nein. Der Käufer muss die AGB vor oder beim Vertragsabschluss lesen können und ihnen zustimmen.'],
+    ['Ein Restaurant hat einen Kühlschrank schon erhalten, aber noch nicht vollständig bezahlt. Wem gehört er bei einem wirksamen Eigentumsvorbehalt?', 'Bis zur vollständigen Bezahlung gehört der Kühlschrank dem Verkäufer.']
   ],
   s7: [
-    ['Warum ist eine Hochzeitstorte ein typisches Beispiel für ein Fixgeschäft?', 'Die Torte ist für einen bestimmten Anlass bestellt. Nach der Hochzeit erfüllt eine spätere Lieferung den vereinbarten Zweck nicht mehr.'],
-    ['Welche Unterlagen vergleichst du, wenn du eine Lieferung und ihre Rechnung prüfst?', 'Du vergleichst die Bestellung oder den Vertrag mit der tatsächlichen Lieferung, dem Lieferschein und der Rechnung. Prüfe unter anderem Menge, Ware, Preis und die vereinbarten Fristen.']
+    ['Warum ist eine Hochzeitstorte ein typisches Beispiel für ein Fixgeschäft?', 'Nach der Hochzeit kommt die Torte zu spät. Deshalb zählt der genaue Liefertermin.'],
+    ['Welche Unterlagen vergleichst du, wenn du eine Lieferung und ihre Rechnung prüfst?', 'Vergleiche Bestellung, gelieferte Ware, Lieferschein und Rechnung. Prüfe Ware, Menge, Preis und Fristen.']
   ],
   s8: [
-    ['Auf der Rechnung stehen 12 Stück zu je 20 Euro. Bestellt und geliefert wurden 10 Stück. Welcher Fehler liegt vor und wie kennzeichnest du ihn?', 'Das ist ein sachlicher Fehler, weil die Menge falsch übernommen wurde. Notiere Rechnungsnummer, Position, Istwert 12 Stück beziehungsweise 240 Euro und Sollwert 10 Stück beziehungsweise 200 Euro. Bitte den Aussteller um Berichtigung.'],
-    ['Eine gelieferte Maschine hat schon bei der Übergabe einen Mangel. Welche Lösungen kommen normalerweise zuerst infrage?', 'Zuerst kommen Verbesserung oder Austausch infrage. Unter bestimmten Voraussetzungen sind danach Preisminderung oder Vertragsauflösung möglich.'],
-    ['Wie unterscheidest du Lieferverzug, Annahmeverzug und Zahlungsverzug?', 'Beim Lieferverzug liefert der Verkäufer nicht wie fällig. Beim Annahmeverzug nimmt der Käufer eine ordnungsgemäß angebotene Lieferung nicht an. Beim Zahlungsverzug zahlt der Käufer nicht fristgerecht.']
+    ['Auf der Rechnung stehen 12 Stück zu je 20 Euro. Bestellt und geliefert wurden 10 Stück. Welcher Fehler liegt vor und wie kennzeichnest du ihn?', 'Sachlicher Fehler. Vermerke Rechnungsnummer, Position und Abweichung. Verrechnet wurden 12 Stück (240 €), richtig sind 10 Stück (200 €). Fordere eine Korrektur an.'],
+    ['Eine gelieferte Maschine hat schon bei der Übergabe einen Mangel. Welche Lösungen kommen normalerweise zuerst infrage?', 'Meist zuerst Reparatur oder Austausch. Unter bestimmten Voraussetzungen sind Preisminderung oder Vertragsauflösung möglich.'],
+    ['Wie unterscheidest du Lieferverzug, Annahmeverzug und Zahlungsverzug?', 'Lieferverzug – Der Verkäufer liefert zu spät. Annahmeverzug – Der Käufer nimmt die korrekt angebotene Ware nicht an. Zahlungsverzug – Er zahlt zu spät.']
   ],
   s10: [
-    ['Worauf muss der Bestellbutton in einem B2C-Webshop eindeutig hinweisen?', 'Auf die Zahlungspflicht. Eine klare Beschriftung ist zum Beispiel „zahlungspflichtig bestellen“.'],
-    ['Worin unterscheiden sich eine Empfangsbestätigung für die Bestellung und eine Vertragsannahme?', 'Die Empfangsbestätigung sagt zunächst, dass die Bestellung angekommen ist. Die Annahme erklärt, dass der Verkäufer dem Angebot zustimmt. Ob eine Nachricht beides enthält, hängt von ihrem Inhalt ab.']
+    ['Worauf muss der Bestellbutton in einem B2C-Webshop eindeutig hinweisen?', 'Auf die Zahlungspflicht, etwa mit „zahlungspflichtig bestellen“.'],
+    ['Worin unterscheiden sich eine Empfangsbestätigung für die Bestellung und eine Vertragsannahme?', 'Die Bestätigung meldet den Eingang. Mit der Annahme stimmt der Verkäufer der Bestellung zu. Eine Mail kann beides enthalten.']
   ],
   s11: [
-    ['Eine Privatperson erhält eine gewöhnliche Ware aus einem Webshop. Wie lange kann sie grundsätzlich zurücktreten?', 'Bei einem erfassten Kauf gilt grundsätzlich eine Frist von 14 Tagen ab Erhalt der Ware. Eine fehlende Belehrung kann die Frist verlängern.'],
-    ['Im Webshop bestellst du ein Handtuch mit deinem eingestickten Namen. Warum ist der Rücktritt hier besonders zu prüfen?', 'Für eindeutig personalisierte Ware greift grundsätzlich eine Ausnahme vom Rücktrittsrecht.']
+    ['Eine Privatperson erhält eine gewöhnliche Ware aus einem Webshop. Wie lange kann sie grundsätzlich zurücktreten?', 'Bei erfassten Käufen meist 14 Tage ab Erhalt der Ware. Ohne Belehrung kann die Frist länger sein.'],
+    ['Im Webshop bestellst du ein Handtuch mit deinem eingestickten Namen. Warum ist der Rücktritt hier besonders zu prüfen?', 'Das Handtuch ist für dich personalisiert. Dafür gilt meist kein gesetzliches Rücktrittsrecht.']
   ],
   s14: [
-    ['Was ist der Unterschied zwischen einem Unternehmen und seiner Firma?', 'Das Unternehmen ist die wirtschaftliche Organisation. Die Firma ist der Name, unter dem der Unternehmer im Firmenbuch eingetragen ist und Geschäfte führt.'],
-    ['Was findest du im Hauptbuch und was in der Urkundensammlung?', 'Im Hauptbuch stehen Registerdaten wie Firma, Sitz und Vertretungsbefugte. In der Urkundensammlung liegen zugrunde liegende Dokumente, zum Beispiel Gesellschaftsverträge.']
+    ['Was ist der Unterschied zwischen einem Unternehmen und seiner Firma?', 'Das Unternehmen ist die wirtschaftliche Organisation. Die Firma ist der im Firmenbuch eingetragene Name.'],
+    ['Was findest du im Hauptbuch und was in der Urkundensammlung?', 'Im Hauptbuch stehen etwa Firma, Sitz und Vertretungsbefugte. Die Urkundensammlung enthält etwa den Gesellschaftsvertrag.']
   ],
   s15: [
-    ['Was unterscheidet Prokura von Handlungsvollmacht?', 'Prokura ist eine weitreichende Vollmacht und wird ins Firmenbuch eingetragen. Handlungsvollmacht umfasst gewöhnliche Geschäfte im jeweiligen Aufgabenbereich und braucht keinen Firmenbucheintrag.'],
-    ['Darf eine Prokuristin allein ein Unternehmensgrundstück verkaufen?', 'Für den Verkauf eines Grundstücks braucht sie eine besondere Ermächtigung. Außerdem muss sie die für ihre Prokura geltende Zeichnungsregel beachten.']
+    ['Was unterscheidet Prokura von Handlungsvollmacht?', 'Prokura reicht weit und wird ins Firmenbuch eingetragen. Handlungsvollmacht gilt für übliche Geschäfte im Aufgabenbereich und steht nicht im Firmenbuch.'],
+    ['Darf eine Prokuristin allein ein Unternehmensgrundstück verkaufen?', 'Nur mit besonderer Ermächtigung und wenn sie allein unterschreiben darf.']
   ],
   s16: [
-    ['Was bedeutet solidarische Haftung bei der OG?', 'Ein Gläubiger kann von einem einzigen haftenden Gesellschafter die ganze offene Summe verlangen. Wie die Gesellschafter die Last untereinander aufteilen, ist eine eigene Frage.'],
-    ['Wie unterscheidet sich die Haftung in einer KG zwischen Komplementär und Kommanditist?', 'Der Komplementär haftet persönlich und unbeschränkt. Der Kommanditist haftet gegenüber Gläubigern grundsätzlich bis zur eingetragenen Haftsumme, soweit seine Einlage sie noch nicht deckt.'],
-    ['Wer leitet eine AG und wer überwacht die Leitung?', 'Der Vorstand leitet und vertritt die AG. Der Aufsichtsrat bestellt und überwacht den Vorstand.']
+    ['Was bedeutet solidarische Haftung bei der OG?', 'Der Gläubiger kann von einem einzigen Gesellschafter die ganze offene Summe verlangen.'],
+    ['Wie unterscheidet sich die Haftung in einer KG zwischen Komplementär und Kommanditist?', 'Der Komplementär haftet unbeschränkt. Der Kommanditist haftet bis zur Haftsumme, soweit seine geleistete Einlage diese noch nicht deckt.'],
+    ['Wer leitet eine AG und wer überwacht die Leitung?', 'Der Vorstand leitet die AG. Der Aufsichtsrat bestellt und überwacht ihn.']
   ],
   s17: [
     ['Welche Rechtsform hat ein Mindeststammkapital von 10.000 Euro, und wer haftet dort grundsätzlich?', 'Die GmbH. Grundsätzlich haftet die Gesellschaft mit ihrem Vermögen.']
   ],
   s20: [
-    ['Ein Kunde legt Geld auf ein Sparkonto. Ist das für die Bank ein Aktiv- oder Passivgeschäft?', 'Ein Passivgeschäft. Aus Sicht der Bank ist das Guthaben eine Verbindlichkeit gegenüber dem Kunden.'],
-    ['Was unterscheidet Geldmarkt und Kapitalmarkt?', 'Der Geldmarkt dient vor allem der kurzfristigen Geldanlage und Finanzierung. Der Kapitalmarkt dient der mittel- und langfristigen Finanzierung, etwa über Anleihen und Aktien.']
+    ['Ein Kunde legt Geld auf ein Sparkonto. Ist das für die Bank ein Aktiv- oder Passivgeschäft?', 'Passivgeschäft. Die Bank schuldet dem Kunden das Geld.'],
+    ['Was unterscheidet Geldmarkt und Kapitalmarkt?', 'Geldmarkt – kurzfristige Finanzierung. Kapitalmarkt – mittel- und langfristige Finanzierung, etwa durch Aktien oder Anleihen.']
   ],
   s21: [
-    ['Was ist der Unterschied zwischen Kreditfähigkeit und Kreditwürdigkeit?', 'Kreditfähigkeit meint, ob jemand rechtlich einen Kreditvertrag abschließen kann. Kreditwürdigkeit meint, ob jemand den Kredit voraussichtlich zurückzahlen kann und will.'],
-    ['Der Referenzzins beträgt 3 Prozent und die Marge 1,5 Prozentpunkte. Wie hoch ist der variable Sollzins?', 'Der variable Sollzins beträgt 4,5 Prozent. Für einen Kreditvergleich ist zusätzlich der effektive Jahreszins wichtig, weil er relevante Kosten einbezieht.']
+    ['Was ist der Unterschied zwischen Kreditfähigkeit und Kreditwürdigkeit?', 'Kreditfähigkeit – Darf ich den Vertrag abschließen? Kreditwürdigkeit – Kann und will ich den Kredit zurückzahlen?'],
+    ['Der Referenzzins beträgt 3 Prozent und die Marge 1,5 Prozentpunkte. Wie hoch ist der variable Sollzins?', '3 % Referenzzins plus 1,5 Prozentpunkte Marge ergeben 4,5 % Sollzins.']
   ],
   s22: [
-    ['Welche drei Ziele gehören zum magischen Dreieck der Geldanlage?', 'Sicherheit, Rentabilität und Verfügbarkeit. Bei einer Anlage musst du diese Ziele gegeneinander abwägen.'],
-    ['Warum ist Festgeld weniger verfügbar als ein normales Giroguthaben?', 'Festgeld ist für eine vereinbarte Laufzeit gebunden. Giroguthaben ist grundsätzlich täglich für Zahlungen verfügbar.']
+    ['Welche drei Ziele gehören zum magischen Dreieck der Geldanlage?', 'Sicherheit, Rentabilität und Liquidität (Verfügbarkeit).'],
+    ['Warum ist Festgeld weniger verfügbar als ein normales Giroguthaben?', 'Festgeld ist für eine bestimmte Zeit gebunden. Auf dein Giroguthaben kannst du meist täglich zugreifen.']
   ],
   s23: [
-    ['Worin unterscheidet sich eine Anleihe von einer Aktie?', 'Mit einer Anleihe leihst du dem Emittenten Geld und bist Gläubiger. Mit einer Aktie beteiligst du dich am Unternehmen und kannst beispielsweise durch eine Dividende oder einen Kursgewinn verdienen.'],
-    ['Eine Anleihe hat einen Nennwert von 1.000 Euro und einen jährlichen Kupon von 4 Prozent. Wie viel Zinsen bekommst du pro Jahr?', '40 Euro vor Kosten und Steuern, sofern der Emittent zahlt. Du rechnest 1.000 Euro mal 4 Prozent.'],
-    ['Warum kann ein Aktienfonds das Risiko gegenüber einer einzelnen Aktie streuen?', 'Ein Fonds kann viele Aktien halten. Wenn eine davon stark fällt, betrifft das nur einen Teil des Fonds. Verluste des gesamten Fonds bleiben möglich.']
+    ['Worin unterscheidet sich eine Anleihe von einer Aktie?', 'Mit einer Anleihe verleihst du Geld und bist Gläubiger. Mit einer Aktie bist du Miteigentümer einer AG.'],
+    ['Eine Anleihe hat einen Nennwert von 1.000 Euro und einen jährlichen Kupon von 4 Prozent. Wie viel Zinsen bekommst du pro Jahr?', '1.000 € × 4 % = 40 € Zinsen pro Jahr vor Kosten und Steuern, sofern der Herausgeber zahlt.'],
+    ['Warum kann ein Aktienfonds das Risiko gegenüber einer einzelnen Aktie streuen?', 'Ein Fonds verteilt das Geld auf viele Aktien. Der Verlust bei einer Aktie trifft dadurch nur einen Teil der Anlage.']
   ]
 }
 const quizCriteria = {
@@ -478,7 +478,7 @@ const notice={
 };
 defectsChapter.additions.push({
   title:'Untersuchungs- und Rügepflicht beim Warenkauf',
-  text:[notice.rule,notice.check,notice.time,notice.loss,notice.buyer,notice.report,notice.example].join(' '),
+  text:'Beim B2B-Kauf prüfst du die Ware nach der Lieferung. Melde dem Verkäufer erkennbare Mängel innerhalb angemessener Frist, versteckte Mängel nach der Entdeckung. Sonst kannst du Ansprüche verlieren.\nBeispiel für eine Mängelrüge – „Bei vier Tuben aus der heutigen Lieferung läuft Salbe aus. Bitte tauschen Sie diese aus.“' ,
   source:'Unzuverlässige Käufer und Verkäufer.pptx · Folien 20, 33 und 34 · Unternehmensgesetzbuch (UGB), Mängelrüge'
 });
 function askNormalize(text){
