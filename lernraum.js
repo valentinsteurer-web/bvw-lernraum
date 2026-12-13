@@ -1,5 +1,19 @@
 'use strict';
 const symbols={
+  focus:'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5M9 12h6',
+  unfocus:'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5',
+  scales:'M12 3v18m-5 0h10M4 7l16-2M5 7l-4 8h8L5 7m14-2-4 8h8l-4-8M1 15q4 5 8 0m6-2q4 5 8 0',
+  pen:'M4 16 16 4q2-2 4 0t0 4L8 20l-5 1zM14 6l4 4M4 16l4 4',
+  parcel:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 5l9 5',
+  warning:'M10 4a2.3 2.3 0 0 1 4 0l8 14a2 2 0 0 1-2 3H4a2 2 0 0 1-2-3zM12 9v4m0 4h.01',
+  cart:'M2 3h3l3 13h11l3-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0m10 0a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+  shield:'M12 2c2 2 6 3 9 3v6q0 7-9 11Q3 18 3 11V5q5-1 9-3M8 12l3 3 5-6',
+  key:'M21 7a5 5 0 0 1-7 5L5 21H2v-4l9-9a5 5 0 1 1 10-1M17 7h.01M7 13l3 3',
+  people:'M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 21v-2q0-4 7-4t7 4v2M17 4q6 4 0 8m2 3q3 1 3 6',
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  calculator:'M5 2h14v20H5zM9 6h6M9 11h.1m3 0h.1m3 0h.1M9 15h.1m3 0h.1m3 0v3M9 18h.1m3 0h.1',
+  triangle:'M12 3 2 20h20zM12 3v11L2 20m10-6 10 6',
+  chart:'M3 3v18h18M7 15l4-5 4 2 6-7m-5 0h5v5',
   menu:'M3 5h18M3 12h18M3 19h18',
   search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-2 6 6 6',
   ask:'M20 16a3 3 0 0 1-3 3H8l-5 3V6a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3z M9 9a2.6 2.6 0 1 1 4 2.2q-1.3.8-1.3 1.8m0 2.6h.01',
@@ -46,19 +60,28 @@ const meter=(num,total)=>'<span class=meter aria-hidden="true"><i style="width:'
 const headerLink=()=>'<button class=back onclick="home()">'+icon('back',17)+' Übersicht</button>';
 function closeMenu(){
   nav.classList.remove('open');
-  $('menu').setAttribute('aria-expanded','false');
+  syncReaderChrome();
   $('scrim').hidden=true;
 }
 $('menu').onclick=()=>{
+  if(wideScreen.matches){
+    keepReadingPosition(()=>{
+      railHidden=!railHidden;
+      persist('bvw-menu-hidden',railHidden);
+    });
+    if(!railHidden)navigation(activeId);
+    return;
+  }
   if(nav.classList.contains('open'))return closeMenu();
   nav.classList.add('open');
-  $('menu').setAttribute('aria-expanded','true');
+  syncReaderChrome();
   $('scrim').hidden=false;
 };
 $('scrim').onclick=closeMenu;
 function setView(name){
   dismissSelection();
   view=name;
+  if(name!=='read')focusReading=false;
   document.body.dataset.view=name;
   closeMenu();
   if(name!=='search'){q.value='';searchOrigin=null}
@@ -99,10 +122,11 @@ function dashboard(){
       <div class=overview>
         <div class=kicker>${icon('cap',19)} Prüfungsvorbereitung</div>
         <h1>${learned?'Alle Kapitel gelernt!':'BVW-Schularbeit'}</h1>
-        <div class=score><span>${amount} von ${total} Kapiteln gelernt</span><b>${percent(amount,total)} %</b></div>
-        ${meter(amount,total)}
-        <div class=resume><button class=primary onclick="go(${target.n},'${target.id}')">${learned?'Wiederholen':last?'Weiterlernen':'Lernen starten'} ${icon('arrow',18)}</button>
-        ${last?'<span title="'+esc(target.title)+'">'+esc(target.title)+'</span>':''}</div>
+        <div class=hero-actions>
+          <div class=resume><button class=primary onclick="go(${target.n},'${target.id}')">${learned?'Wiederholen':last?'Weiterlernen':'Lernen starten'} ${icon('arrow',18)}</button></div>
+          <div class=score>${progressRing(amount,total,'Kapitel gelernt')}<span><strong>${amount} von ${total}</strong> Kapiteln gelernt</span></div>
+        </div>
+        ${last?'<p class=resume-title>'+esc(target.title)+'</p>':''}
       </div>
     </section>
 
@@ -138,17 +162,18 @@ function recaps(){
   route('#kurz');
   main.innerHTML=headerLink()+'<h1>Kurzfassungen</h1>'+parts.map(n=>
     '<h2 class=recap-heading id="kurz'+n+'">'+esc(title(n))+'</h2>'+topics(n).map(s=>
-      `<article class=paper data-chapter="${s.id}"><h3>${esc(s.title)}</h3><p>${esc(s.recap)}</p><button class=chapter-ask onclick="go(${s.n},'${s.id}')">Zum Kapitel ${icon('arrow',16)}</button></article>`
+      `<article class=paper data-part="${n}" data-chapter="${s.id}"><h3>${esc(s.title)}</h3><p>${esc(s.recap)}</p><button class=chapter-ask onclick="go(${s.n},'${s.id}')">Zum Kapitel ${icon('arrow',16)}</button></article>`
     ).join('')
   ).join('');
   scrollTo(0,0);
 }
 function navigation(id){
   const pos=nav.scrollTop;
+  nav.dataset.part=part;
   nav.innerHTML=headerLink()+'<div class=eyebrow>Lernteile</div>'+parts.map(n=>
     `<button class="group tone${n} ${part===n?'active':''}" onclick="go(${n})">${icon(icons[n],20)}<span>${shortTitles[n]}</span>${icon('more',15)}</button>`+
     (part!==n?'':all(n).filter(s=>s.blocks.length&&s.kind!=='Title').map(s=>
-      `<button class="sub ${s.id===id?'chosen':''}" data-key="${s.id}" ${s.id===id?'aria-current="location"':''}>${s.src?'＋ ':completed.has(s.id)?'✓ ':''}${esc(s.title)}</button>`+
+      `<button class="sub chapter-link ${s.id===id?'chosen':''}" data-key="${s.id}" ${s.id===id?'aria-current="location"':''}>${chapterIcon(s)}<span>${esc(s.title)}</span></button>`+
       (s.id===id?(lexRows.some(r=>r.section===s)?'<button class="sub subdetail navterms" onclick="closeMenu();showGlossary(\''+s.id+'\')">Begriffe nachschlagen</button>':'')+s.blocks.map((b,i)=>headings[s.id+'b'+i]?'<button class="sub subdetail" data-key="'+s.id+'b'+i+'">'+esc(headings[s.id+'b'+i])+'</button>':'').join('')+(s.additions||[]).map((entry,j)=>'<button class="sub subdetail" data-key="'+s.id+'ba'+j+'">'+esc(entry.title)+'</button>').join(''):'')
     ).join(''))
   ).join('')+`<footer><button onclick="recaps()">${icon('list',18)} Kurzfassungen</button>
@@ -173,7 +198,7 @@ function article(s){
     `<div class="chapter-tools row">${learnedButton(s)}
     ${quizBank[s.id]?`<button onclick="practiceChapter('${s.id}')">${icon('quiz',17)} Kapitel üben</button>`:''}
     ${following?`<button onclick="go(${following.n},'${following.id}')">Nächstes Kapitel ${icon('arrow',16)}</button>`:'<button onclick="home()">Zur Übersicht</button>'}</div>`;
-  return `<article class=paper id="${s.id}"><h2>${esc(s.title)}</h2>${readerMenu(s)}${s.src?'<small>'+esc(s.src)+'</small>':''}
+  return `<article class=paper data-part="${s.n}" id="${s.id}"><h2>${esc(s.title)}</h2>${readerMenu(s)}${s.src?'<small>'+esc(s.src)+'</small>':''}
     ${s.blocks.map((b,j)=>readerBlock(b,s.id+'b'+j)).join('')}${sectionExtras(s)}${actions}</article>`;
 }
 function practiceChapter(id){
@@ -190,6 +215,7 @@ function go(n,id,term='',type=''){
   const list=all(n),a=list.find(s=>s.title.startsWith('Lernteil ')),h=list.find(s=>s.kind==='Heading 1');
   activeId=list.find(s=>s.blocks.length&&s.kind!=='Title'&&(s.id===id||id?.startsWith(s.id+'b')))?.id||topics(n)[0].id;
   remember(activeId);
+  requestAnimationFrame(updateReadMeter);
   route('#'+(id||'teil'+n));
   navigation(activeId);
   main.innerHTML=`<section class="reader-title tone${n}"><div class=kicker id="${a.id}">Lernteil 0${n} · ${topics(n).length} Kapitel</div>
@@ -233,11 +259,13 @@ window.addEventListener('scroll',()=>{
   requestAnimationFrame(()=>{
     ticking=false;
     if(view!=='read')return;
+    updateReadMeter();
     const visible=[...main.querySelectorAll('article')].filter(el=>el.getBoundingClientRect().top<=Math.max(164,innerHeight*.28)).at(-1);
     if(visible&&visible.id!==activeId){
       activeId=visible.id;
       remember(activeId);
       navigation(activeId);
+      updateReadMeter();
     }
   });
 },{passive:true});
@@ -388,6 +416,8 @@ document.addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]'))return;
   if(markedTerm&&e.key==='Enter'&&e.altKey){e.preventDefault();$('explain-selection').click();return}
   if(markedTerm&&e.key==='Escape'){e.preventDefault();dismissSelection();return}
+  if(focusReading&&e.key==='Escape'){e.preventDefault();toggleFocus();return}
+  if(e.key==='/'&&focusReading&&!e.ctrlKey&&!e.metaKey)toggleFocus();
   if(e.key==='/'&&e.target!==q&&!e.ctrlKey&&!e.metaKey){e.preventDefault();q.focus()}
   if(e.key==='Escape'){
     if(view==='search'){e.preventDefault();leaveSearch();q.blur()}
@@ -611,7 +641,7 @@ function questionInputs(page){
     input.oninput=()=>{quizResponse.value=input.value;answerChanged()};
     input.onkeydown=ev=>{if(ev.key==='Enter')quizReveal.click()};
   }
-  $('quiz-chapter').textContent='Frage '+(quizPosition+1)+' · '+(e.options?.length===2?'Richtig oder falsch':quizKinds[e.type]||'Freitext')+' · '+e.section.title;
+  $('quiz-chapter').textContent=(e.options?.length===2?'Richtig oder falsch':quizKinds[e.type]||'Freitext')+' · '+e.section.title;
   $('quiz-question').textContent=page.prompt||e.question;
   function answerChanged(){quizSolution.hidden=true;$('quiz-status').textContent=''}
 }
@@ -651,6 +681,10 @@ function displayResult(response,record){
     if(!ok&&quizTopic.value!=='review'&&!quizQueue.includes(e)&&quizQueue.length>=3)quizQueue.splice(quizQueue.length-3,0,e);
   }
   quizSolution.hidden=false;
+  updateQuizProgress();
+  if(record){
+    if((!sprintEnd&&quizPosition===quizHistory.length-1&&!quizQueue.length)||!$('round-summary').hidden)showRoundSummary();
+  }
 }
 const fmtTime=ms=>Math.floor(Math.ceil(ms/1000)/60)+':'+String(Math.ceil(ms/1000)%60).padStart(2,'0');
 let sprintEnd=0;
@@ -672,13 +706,14 @@ function endSprint(){
   $('sprint-bar').hidden=true;
   roundTopics.clear();syncQuizReview();
   const checked=sprintResults;
+  updateQuizProgress();showRoundSummary(true);
   $('quiz-status').textContent='Runde beendet · '+checked.filter(Boolean).length+' von '+checked.length+' beim ersten Versuch richtig. Du kannst jetzt ohne Zeitlimit weiterüben.';
   refreshDashboard();
 }
 function tickClocks(){
   if(sprintEnd){
     if(Date.now()>=sprintEnd)endSprint();
-    else $('sprint-time').textContent='Kurzrunde · '+fmtTime(sprintEnd-Date.now());
+    else { $('sprint-time').textContent='Kurzrunde · '+fmtTime(sprintEnd-Date.now()); $('quiz-progress').value=Math.max(0,1-(sprintEnd-Date.now())/600000) }
   }
   if(examClock?.end&&!examClock.done){
     const left=examClock.end-Date.now();
@@ -765,7 +800,10 @@ function finishExam(focus=true){
     const total=scores.length*2,earned=scores.reduce((a,b)=>a+(b||0),0),ratio=earned/total;
     const grade=ratio>=.9?1:ratio>=.8?2:ratio>=.65?3:ratio>=.5?4:5;
     const pending=scores.filter(n=>n===null).length;
-    result.textContent=(pending?'Noch '+pending+' Antworten selbst bewerten':earned+' / '+total+' Punkte · Übungsnote '+grade)+' · Eigener Übungsschlüssel ab 90 / 80 / 65 / 50 % für 1 / 2 / 3 / 4.';
+    const caption=pending?'Noch '+pending+(pending===1?' Antwort':' Antworten')+' selbst bewerten':earned+' / '+total+' Punkte · Übungsnote '+grade;
+    result.className='exam-breakdown';
+    result.innerHTML=(pending?'':progressRing(earned,total,'Erreichte Punkte'))+'<div><b>'+esc(caption)+'</b><small>Eigener Übungsschlüssel ab 90 / 80 / 65 / 50 % für 1 / 2 / 3 / 4.</small></div>';
+
   }
   summarize();
   heading.textContent=numbers?correct+' von '+numbers+' Rechenantworten richtig':'Auswertung';
@@ -1125,7 +1163,130 @@ function showTarget(el){
 
 
 
-initMode();initReader();initTimers();initCards();
+// Gemeinsame Anzeige für Kapitel, Übungen und Prüfung.
+function progressRing(count,total,description){
+  const value=total?percent(count,total):0;
+  return '<span class="progress-ring" role="img" aria-label="'+esc(description)+' · '+value+' %">'+
+    '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/>'+
+    '<circle class="ring-value" cx="32" cy="32" r="28" pathLength="100" stroke-dasharray="'+value+' 100" opacity="'+(value?1:0)+'"/></svg>'+
+    '<b>'+value+'<small>%</small></b></span>';
+}
+const chapterSymbols={s3:'scales',s4:'pen',s5:'list',s6:'file',s7:'parcel',s8:'warning',s10:'cart',s11:'shield',s14:'firm',s15:'key',s16:'people',s17:'grid',s20:'bank',s21:'calculator',s22:'triangle',s23:'chart',s24:'quiz'};
+function chapterIcon(s){
+  if(completed.has(s.id))return '<span class="nav-check" aria-label="Gelernt">'+icon('check',13)+'</span>';
+  return icon(chapterSymbols[s.id]||'file',16);
+}
+const wideScreen=matchMedia('(min-width:851px)');
+let railHidden=readLocal('bvw-menu-hidden',false)===true;
+let focusReading=false;
+function syncReaderChrome(){
+  const reading=view==='read';
+  document.body.classList.toggle('rail-hidden',wideScreen.matches&&railHidden);
+  document.body.classList.toggle('reading-focus',reading&&focusReading);
+  const expanded=reading&&!focusReading&&(wideScreen.matches?!railHidden:nav.classList.contains('open'));
+  $('menu').setAttribute('aria-expanded',String(expanded));
+  $('menu').title=expanded?'Kapitelmenü einklappen':'Kapitelmenü öffnen';
+  const focus=$('focus-toggle');
+  focus.setAttribute('aria-pressed',String(focusReading));
+  focus.title=focusReading?'Fokus beenden (Esc)':'Fokusmodus';
+  focus.setAttribute('aria-label',focus.title);
+  $('reading-meter').hidden=!reading;
+  document.body.dataset.part=reading?part:'';
+}
+function keepReadingPosition(action){
+  const head=document.querySelector('header');
+  const edge=head.getBoundingClientRect().bottom+12;
+  const nodes=main.querySelectorAll('article.paper h2,article.paper p,article.paper figure,article.paper .scroll,article.paper .chapter-tools');
+  const node=[...nodes].find(n=>n.getBoundingClientRect().bottom>edge);
+  const before=node?.getBoundingClientRect().top-edge;
+  const top=scrollY;
+  action();
+  syncReaderChrome();
+  if(node&&top>12){
+    const shift=node.getBoundingClientRect().top-head.getBoundingClientRect().bottom-12-before;
+    scrollBy(0,shift);
+  }
+  updateReadMeter();
+}
+function toggleFocus(){
+  if(view!=='read')return;
+  keepReadingPosition(()=>{
+    closeMenu();
+    dismissSelection();
+    focusReading=!focusReading;
+  });
+  $('focus-toggle').focus({preventScroll:true});
+}
+function updateReadMeter(){
+  if(view!=='read')return;
+  const max=document.documentElement.scrollHeight-innerHeight;
+  const portion=max>0?Math.max(0,Math.min(1,scrollY/max)):1;
+  $('reading-fill').style.transform='scaleX('+portion+')';
+  $('reading-meter').setAttribute('aria-valuenow',String(Math.round(portion*100)));
+  const label=$(activeId)?.querySelector('h2')?.textContent||shortTitles[part];
+  if($('focus-title').textContent!==label)$('focus-title').textContent=label;
+}
+function initLayout(){
+  $('focus-toggle').onclick=toggleFocus;
+  wideScreen.addEventListener('change',()=>{closeMenu();syncReaderChrome()});
+  new ResizeObserver(updateReadMeter).observe(main);
+  window.addEventListener('resize',updateReadMeter);
+  $('view-round').onclick=()=>{
+    if($('round-summary').hidden)showRoundSummary();
+    else hideRoundSummary();
+  };
+}
+function hideRoundSummary(){
+  $('round-summary').hidden=true;
+  $('view-round').textContent='Auswertung';
+  $('view-round').setAttribute('aria-expanded','false');
+}
+function roundData(){
+  const page=quizHistory[quizPosition];
+  const first=page?.roundStart??0;
+  const attempts=quizHistory.slice(first).filter(a=>(a.roundStart??0)===first);
+  const checked=attempts.filter(x=>x.graded).map(x=>x.ok);
+  const remaining=quizHistory.at(-1)?.roundStart===first?quizQueue.length:0;
+  return {first,checked,total:attempts.length+remaining,seen:attempts.length};
+}
+function updateQuizProgress(){
+  const page=quizHistory[quizPosition];
+  if(!page)return;
+  const {first,total,checked}=roundData();
+  const number=quizPosition-first+1;
+  const timeLeft=Math.max(0,Math.min(600000,sprintEnd-Date.now()));
+  const ratio=sprintEnd?1-timeLeft/600000:number/Math.max(1,total);
+  const count=sprintEnd?sprintResults.length:checked.length;
+  $('quiz-step').textContent=(sprintEnd?'Kurzrunde':'Frage '+number+' von '+total)+' · '+count+' geprüft';
+  $('quiz-progress').value=Math.min(1,ratio);
+  $('quiz-progress').setAttribute('aria-label',sprintEnd?'Verstrichene Zeit':'Position in der Fragerunde');
+  $('quiz').dataset.part=page.entry.section.n;
+}
+function showRoundSummary(finished=false){
+  const {checked,seen}=roundData();
+  const sprint=finished||!!sprintEnd;
+  const scores=sprint?sprintResults:checked;
+  const right=scores.filter(Boolean).length;
+  const open=sprint?0:seen-scores.length;
+  const box=$('round-summary');
+  box.innerHTML=progressRing(right,scores.length,'Erster Versuch richtig')+
+    '<div><b>'+(finished?'Kurzrunde beendet':scores.length?'Dein Ergebnis':'Noch keine Antwort geprüft')+'</b>'+
+    '<p><span class="answer-good">'+right+' richtig</span> · <span class="answer-miss">'+(scores.length-right)+' zu wiederholen</span>'+(open?' · '+open+' offen':'')+'</p>'+
+    '<small>'+(scores.length?'Nur geprüfte Antworten zählen, jeweils der erste Versuch.':'Mit „Antwort prüfen“ nimmst du eine Antwort in die Auswertung auf.')+'</small></div>';
+  box.classList.toggle('no-scores',scores.length===0);
+  box.hidden=false;
+  $('view-round').textContent='Ausblenden';
+  $('view-round').setAttribute('aria-expanded','true');
+  if(quiz.open)box.scrollIntoView({block:'nearest'});
+}
+function animateQuestion(){
+  const card=$('quiz-question').parentElement;
+  if(quiz.open&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    card.animate([{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:165,easing:'ease-out'});
+}
+
+
+initLayout();initMode();initReader();initTimers();initCards();
 index();
 history.scrollRestoration='manual';
 const initialHash=location.hash;

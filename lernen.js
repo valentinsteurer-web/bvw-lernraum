@@ -369,7 +369,9 @@ function showQuizQuestion(){
   const page=quizHistory[quizPosition];
   currentQuestion=page.entry;
   $('quiz-chapter').textContent='Frage '+(quizPosition+1)+' · '+currentQuestion.section.title;
+  hideRoundSummary();
   questionInputs(page);
+  updateQuizProgress();animateQuestion();
   if(quiz.open)quiz.scrollTop=0;
   quizResponse.value=page.response;
   $('quiz-status').textContent='';
@@ -386,7 +388,8 @@ function nextQuizQuestion() {
     showQuizQuestion();
     return;
   }
-  if (!quizQueue.length) {
+  const freshRound=!quizQueue.length;
+  if (freshRound) {
     const choice = quizTopic.value;
     quizQueue=createQueue(choice);
     if(!quizQueue.length){
@@ -399,7 +402,9 @@ function nextQuizQuestion() {
     }
   }
   previousQuestion=quizQueue.pop();
-  quizHistory.push(buildPage(previousQuestion));
+  const page=buildPage(previousQuestion);
+  page.roundStart=freshRound?quizHistory.length:(quizHistory.at(-1)?.roundStart??0);
+  quizHistory.push(page);
   quizPosition++;
   showQuizQuestion();
 }
@@ -461,7 +466,8 @@ quizReveal.onclick=()=>{
   renderQuizFeedback(response,true);
   const output=$('quiz-answer');
   output.tabIndex=-1;
-  output.focus();
+  output.focus({preventScroll:true});
+  ($('round-summary').hidden?output:$('round-summary')).scrollIntoView({block:'nearest'});
 };
 function renderQuizFeedback(response,record=false){displayResult(response,record)}
 $('quiz-source').onclick=()=>{

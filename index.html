@@ -7,11 +7,13 @@
 <meta name=theme-color content="#0c121c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2372e1cd'/%3E%3Cpath d='M5 8L16 11L27 8V22L16 25L5 22ZM16 11V25' stroke='%23132332' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <link rel=stylesheet href="basis.css">
-<link rel=stylesheet href="lernraum.css?v=7">
+<link rel=stylesheet href="lernraum.css?v=8">
 </head>
 <body>
 <header><div class=bar>
-  <button id=menu aria-label="Kapitelmenü" aria-expanded=false aria-controls=nav data-icon=menu></button>
+  <div class=reading-controls><button id=menu aria-label="Kapitelmenü" aria-expanded=false aria-controls=nav data-icon=menu></button>
+    <button id=focus-toggle aria-pressed=false aria-label=Fokusmodus><span data-icon=focus></span><span data-icon=unfocus></span><span>Fokus beenden</span></button>
+  </div><span id=focus-title></span>
   <button class=brand onclick="home()" aria-label="BVW Lernraum – Startseite"><svg viewBox="0 0 26 26" fill=none stroke=currentColor stroke-width="2" stroke-linejoin="round"><path d="M13 7 Q8 4 2 5V21 Q8 20 13 23 Q18 20 24 21V5Q18 4 13 7V23"/></svg>BVW<span>Lernraum</span></button>
   <label class=search><span data-icon=search></span><input id=q type=search placeholder="Lernstoff durchsuchen …" aria-label="Alle Lernteile durchsuchen"><kbd>/</kbd></label>
   <button id=compact type=button role=switch aria-checked=true><span aria-hidden=true></span>Nur Prüfungsstoff</button>
@@ -20,7 +22,7 @@
     <button id=quiz-launch class=quiz-launch data-icon=quiz>Abfragen</button>
     <button class=add-btn data-icon=plus aria-label="Stoff hinzufügen" title="Stoff hinzufügen" onclick="add.showModal()"></button>
   </div>
-</div></header>
+</div><div id=reading-meter role=progressbar aria-label="Leseposition im Lernteil" aria-valuemin=0 aria-valuemax=100 aria-valuenow=0 hidden><div id=reading-fill></div></div></header>
 <div id=scrim hidden></div>
 <div class=layout><aside id=nav aria-label="Inhaltsverzeichnis"></aside><main id=main></main></div>
 <div id=selection-tools hidden><button id=explain-selection type=button aria-haspopup=dialog aria-controls=ask aria-keyshortcuts="Alt+Enter" title="Markierung erklären (Alt + Enter)">
@@ -91,12 +93,15 @@
   <div id=sprint-bar hidden><b id=sprint-time></b><button id=end-sprint>Runde beenden</button></div><label for=quiz-topic>Thema</label>
   <select id=quiz-topic autocomplete=off></select>
   <div class="row quiz-actions"><button id=quiz-repeat>Nochmal üben (0)</button><button id=exam-launch class=primary>Probe-Schularbeit und Praxisfälle</button></div>
+  <div class=round-line><span id=quiz-step></span><button id=view-round type=button aria-controls=round-summary aria-expanded=false>Auswertung</button></div>
+  <progress id=quiz-progress max=1 value=0></progress>
+  <section id=round-summary aria-live=polite hidden></section>
   <section class=quiz-paper aria-live=polite aria-atomic=true>
     <small id=quiz-chapter></small>
     <h3 id=quiz-question></h3>
   </section>
   <div id=answer-options></div><label id=free-label for=quiz-response>Deine Antwort in eigenen Worten</label>
-  <textarea id=quiz-response maxlength=1200></textarea>
+  <textarea id=quiz-response placeholder="Schreib deine Antwort hier …" maxlength=1200></textarea>
   <div id=quiz-status role=status></div>
   <section id=quiz-solution class=quiz-paper aria-live=polite hidden>
     <h3>Rückmeldung</h3><div id=quiz-answer></div>
@@ -110,6 +115,6 @@
 <input id=file type=file accept=".docx,.pdf,image/*,.txt"><textarea id=note placeholder="Eigener Text oder ergänzende Notiz"></textarea><button class=primary id=scan>Vorschau erstellen</button><p id=statusbar role=status></p><div id=review></div></dialog>
 <script src="stoff.js?v=5"></script>
 <script src="begriffe.js?v=5"></script>
-<script src="lernen.js?v=7"></script>
-<script src="lernraum.js?v=7"></script>
+<script src="lernen.js?v=8"></script>
+<script src="lernraum.js?v=8"></script>
 </body></html>
