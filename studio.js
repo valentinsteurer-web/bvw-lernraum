@@ -72,7 +72,7 @@ function drawScene(sky){
 
 // Der Zeiger steuert nur den Lichtschein auf der Glasfläche.
 function animateAlps(sky){
-  const hero=sky.parentElement,svg=sky.querySelector('svg');
+  const hero=sky,svg=sky.querySelector('svg');
   const get=cls=>svg.querySelector('.'+cls);
   const boat=get('boat23'),house=get('house23');
   const ns='http://www.w3.org/2000/svg';
@@ -126,21 +126,6 @@ function animateAlps(sky){
     draw(shooting,'circle',{r:2.4,fill:'#fffce5'});
     shooting.animate([{transform:'translate(84px,-36px)',opacity:0},{opacity:1,offset:.35},{transform:'translate(-154px,66px)',opacity:0}],{duration:1350,easing:'ease-out',fill:'both'});
   };
-  let frame=0,px=0,py=0;
-  function follow(x,y){
-    px=x;py=y;
-    if(!frame)frame=requestAnimationFrame(()=>{
-      frame=0;
-      hero.style.setProperty('--beam-x',(px+1)*50+'%');
-      hero.style.setProperty('--beam-y',(py+1)*50+'%');
-    });
-  }
-  hero.addEventListener('pointermove',ev=>{
-    if(quiet())return;
-    const rect=hero.getBoundingClientRect();
-    follow((ev.clientX-rect.left)*2/rect.width-1,(ev.clientY-rect.top)*2/rect.height-1);
-  },{passive:true});
-  for(const name of ['pointerleave','pointercancel'])hero.addEventListener(name,()=>follow(0,0));
   sky.removeAttribute('aria-hidden');
   svg.setAttribute('aria-hidden','true');
   sky.setAttribute('role','button');
@@ -212,7 +197,7 @@ function look(){
   root.dataset.light=data.light==='auto'?(hour<6||hour>=21?'night':hour<10?'dawn':hour>=17?'dusk':'day'):data.light;
   root.classList.toggle('low',data.low);
   root.classList.toggle('warm',data.warm===true);
-  const sky=main.querySelector('.sky');
+  const sky=$('panorama28');
   if(sky&&!sky.firstChild)drawScene(sky);
   if(sky)sky.classList.toggle('still23',quiet());
 }
@@ -220,8 +205,8 @@ function homeUI(){
   const n=$('studioNav');if(!n)return;
   renderTabs(n);
   const scene=main.querySelector('.landscape');
-  if(!scene.querySelector('.sky')){
-    scene.insertAdjacentHTML('afterbegin','<div class="sky" aria-hidden="true"></div>');
+  if(!scene.dataset.ready28){
+    scene.dataset.ready28='1';
     if(!quiet()){
       const number=scene.querySelector('.progress-ring b'),target=Number.parseInt(number.textContent);
       const start=performance.now();
@@ -1003,6 +988,47 @@ actions.help27=()=>{
  screen('help27','Funktionen',items.map(([t,desc],i)=>'<details '+(!i?'open':'')+'><summary>'+h(t)+'</summary><p>'+h(desc)+'</p></details>').join('')+'<div class="labRow">'+btn('keys','Tastenkürzel')+btn('design','Darstellung')+'</div>');
 };
 
+// Eine einzige Szene bleibt beim Wechsel zwischen Startseite und Lesen erhalten.
+const vista=document.createElement('div');
+vista.className='sky';vista.id='panorama28';
+document.body.prepend(vista);
+drawScene(vista);
+const scenery=vista.querySelector('svg');
+scenery.removeAttribute('preserveAspectRatio');
+
+const smoke=Array.from({length:6},(_,i)=>'<circle cx="1108" cy="106" r="2" fill="#e1edff" style="animation-delay:-'+i*1.35+'s"/>').join('');
+scenery.querySelector('.house23').insertAdjacentHTML('beforebegin','<g class="smoke28">'+smoke+'</g>');
+const needles=Array.from({length:74},(_,i)=>{
+ const right=i%2, x=right?1200-(i*47%232):480+(i*61%302);
+ const y=455+(i*43%180);
+ return '<use href="#pine" fill="#081c30" transform="translate('+x+' '+y+') scale('+(1+i%9*.14)+')"/>';
+}).join('');
+scenery.insertAdjacentHTML('beforeend','<defs><linearGradient id="depth28" x2="0" y2="1"><stop stop-color="#0b2137" stop-opacity="0"/><stop offset=".14" stop-color="#0d2944"/><stop offset=".55" stop-color="#0a1e35"/><stop offset="1" stop-color="#081424"/></linearGradient></defs><path d="M0 228h1200v425H0Z" fill="url(#depth28)"/><g opacity=".6">'+needles+'</g>');
+
+scenery.querySelector('.smoke28').setAttribute('pointer-events','none');
+function frameVista(){
+ const width=innerWidth,height=innerHeight;
+ const span=width<=760?Math.min(610,Math.max(425,width*1.06)):Math.min(1130,Math.max(690,width*.57));
+ const start=width<=760?1180-span:1200-span;
+ scenery.setAttribute('viewBox',start+' 0 '+span+' 650');
+ scenery.style.height=(650*width/span)+'px';
+ vista.style.setProperty('--ridge',Math.round(235*width/span)+'px');
+}
+frameVista();
+window.addEventListener('resize',frameVista,{passive:true});
+function syncVista(){
+ vista.inert=document.body.dataset.view!=='home';
+}
+new MutationObserver(syncVista).observe(document.body,{attributes:true,attributeFilter:['data-view']});
+syncVista();
+document.addEventListener('pointermove',ev=>{
+ if(view!=='home'||quiet())return;
+ const glass=ev.target.closest('.overview,.homePane button,#bar27 button');
+ if(!glass)return;
+ const rect=glass.getBoundingClientRect();
+ glass.style.setProperty('--beam-x',(ev.clientX-rect.left)+'px');
+ glass.style.setProperty('--beam-y',(ev.clientY-rect.top)+'px');
+},{passive:true});
 document.body.insertAdjacentHTML('beforeend','<section id="print20"></section><div id="tools20"><button id="undo20" data-do="undo" hidden>Markierung zurückholen</button></div>');
 const toolButton=btn('design','Darstellung, App & Sicherung');
 $('introAgain').insertAdjacentHTML('afterend',toolButton);
