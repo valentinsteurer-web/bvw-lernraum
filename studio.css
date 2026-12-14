@@ -644,3 +644,105 @@ body .framed34>#panorama28.modal30:after{background:linear-gradient(90deg,#14253
 }
 @media(max-width:370px){#quiz #quiz-title{font-size:16px}}
 @media(min-width:681px){#quiz[open]>.framed34:first-child{padding-inline:26px 15px}}
+
+/* Jahreszeiten und Licht */
+#panorama28{--sun35:#fff2bc;--lake35:#ffe6ad;--shade35:#96eaff;--night35:0;--stars35:.04}
+#panorama28[data-tab=Practice]{--sun35:#ffdd91;--lake35:#ffbf78;--shade35:#ff934e;--night35:.09;--stars35:.16}
+#panorama28[data-tab=Terms]{--sun35:#ffdfda;--lake35:#deaaff;--shade35:#794fbd;--night35:.41;--stars35:.62}
+#panorama28[data-tab=Personal]{--sun35:#d5eeff;--lake35:#abcaff;--shade35:#123678;--night35:.89;--stars35:1}
+#panorama28 .sun23 circle{fill:var(--sun35);transition:fill 1.6s,r 1.6s}
+#panorama28[data-tab=Personal] .sun23 circle{r:30px}
+#panorama28 .night35{opacity:max(var(--night35),var(--end35,0));transition:opacity 2s}
+#panorama28 .skyStars35{opacity:max(var(--stars35),var(--end35,0));transition:opacity 2s}
+#panorama28 .sun30{opacity:var(--light35,1);transition:transform 2.95s linear,opacity 2.95s linear}
+#panorama28 .sun23 ellipse{opacity:.82;transition:opacity 1.7s}
+#panorama28[data-tab=Personal] .sun23 ellipse{opacity:.09}
+#panorama28 .peaks23 path{transition:fill 1.6s,opacity 1.6s}
+#panorama28 .peaks23{filter:brightness(calc(1 - max(var(--night35),var(--end35,0)) * .45));transition:filter 2s}
+#panorama28 .fir35 path{transition:opacity 1s}
+#panorama28 .water35{transition:opacity 2s}
+#panorama28 .lake23{pointer-events:none}
+#panorama28 #pine{transform-origin:0 0}
+#panorama28[data-weather=h] #pine{animation:blow35 2.8s ease-in-out infinite alternate}
+#panorama28 #pine{animation:pine35 5s ease-in-out infinite alternate}
+#panorama28[data-season=winter] .peaks23 path:nth-child(1){fill:#e2dce5}
+#panorama28[data-season=winter] .peaks23 path:nth-child(2){fill:#a1b7d1}
+#panorama28 .peaks23 path[fill="#ffba78"],#panorama28 .wave22 path{fill:var(--lake35);transition:fill 1.4s}
+#panorama28 .water35{opacity:.25}
+#panorama28[data-season=winter] .water35{opacity:.9}
+#panorama28[data-season=classic] .winter35{display:none}
+#panorama28 .mist35{animation:mist35 24s ease-in-out infinite alternate}
+#panorama28 .snow35{animation:snow35 linear infinite}
+#panorama28 .garland35{animation:lamp35 3.8s ease-in-out infinite alternate}
+#panorama28 .fir35{transform-origin:0 0;animation:fir35 6s ease-in-out infinite alternate}
+#panorama28 .reflection35{fill:var(--lake35);opacity:calc(.54 * var(--light35,1));transition:fill 1.6s,opacity 2s}
+#panorama28 .reflection35 path,#panorama28 .wake35{transform-box:fill-box;transform-origin:center;animation:shine35 3.4s ease-in-out infinite alternate}
+#panorama28 .wake35{stroke-width:1.35}
+#panorama28 .birds22 path{scale:1 1;transform-origin:center;transform-box:fill-box;animation:wing35 1.9s ease-in-out infinite alternate}
+#panorama28 .birds22 path:nth-child(even){animation-delay:-.86s}
+#panorama28 .ray30.visible30{animation:lamp35 2.7s ease-in-out infinite alternate}
+#panorama28 .hearth35{opacity:0;transition:opacity 1s}
+#panorama28 .boat30{transition:transform 3s ease-in-out}
+#panorama28.arrived35 .glide23{animation:none!important}
+#panorama28[data-weather=h] .fir35{animation:gust35 1.7s ease-in-out infinite alternate}
+#panorama28[data-weather=h] .sailing22{animation-duration:2.1s}
+#panorama28[data-weather=h] .reflection35 path{animation-duration:1s}
+#panorama28[data-weather=h] .flakes35{transform:skewX(-11deg)}
+#panorama28[data-weather=h] .mist35{animation-duration:7s}
+#panorama28 .smoke28{filter:blur(1px)}
+#panorama28 .smoke28 circle{animation-duration:6s}
+body #panorama28.calm30:not(.still30) :is(.birds22,.glide23,.haze22){animation-play-state:paused!important}
+body #panorama28.calm30 .snow35{animation-duration:29s!important}
+#panorama28[data-weather=e] :is(.reflection35 path,.wake35){animation-play-state:paused}
+#panorama28[data-weather=e] .wake35{opacity:0;animation:none}
+#panorama28 .saved30 circle{filter:drop-shadow(0 0 2px #ffd17a)}
+@keyframes lamp35{from{opacity:.55}to{opacity:.98}}
+@keyframes wing35{0%,32%{scale:1 1}48%{scale:1 .13}64%{scale:1 1}80%{scale:1 .32}100%{scale:1 1}}
+@keyframes snow35{0%{transform:translate(0,0)}50%{transform:translate(12px,160px)}100%{transform:translate(0,320px)}}
+@keyframes mist35{from{transform:translateX(-44px);opacity:.28}to{transform:translateX(42px);opacity:.8}}
+@keyframes shine35{from{scale:.34 1;opacity:.24;translate:-6px 0}to{scale:1.2 1;opacity:.93;translate:6px 1px}}
+@keyframes fir35{from{transform:skewX(-.6deg)}to{transform:skewX(.65deg)}}
+@keyframes pine35{from{rotate:-.7deg}to{rotate:.8deg}}
+@keyframes blow35{from{rotate:1deg}to{rotate:3deg}}
+@keyframes gust35{from{transform:skewX(1deg)}to{transform:skewX(5deg)}}
+/* In Prüfungen bleiben Uhr und Panorama gemeinsam sichtbar. */
+#exam[open],#lab[open]:has(#examBar20){--height35:clamp(94px,16vh,138px);scroll-padding-top:calc(var(--height35) + 60px)}
+:is(#exam,#lab):is([open])>.framed34:first-child{position:sticky!important;top:0!important;z-index:7;min-height:var(--height35,132px)!important;margin:0 0 14px;box-shadow:0 -40px #14253a}
+#exam[open] #exam-time:not([hidden]),#lab[open] #examBar20{top:var(--height35);z-index:6;background:#14253a;color:#c7ebff;margin-bottom:12px}
+#exam[open] #exam-time:not([hidden]){border-radius:0 0 12px 12px}
+body[data-view=home] main .landscape .overview,body[data-view=home] #bar27,.groups25 section{backdrop-filter:blur(15px) saturate(115%)}
+#quiz #controls34{border:0;background:#0d1b2b88;padding:14px;border-radius:14px;margin:6px 0 14px}
+#quiz .round-line{margin-top:0}
+#quiz .challenge{box-shadow:0 5px 16px #020e1a20}
+#quiz .action-bar button:not(.primary){border-color:transparent}
+#quiz #controls34 .quiz-actions button{background:transparent;border-color:transparent}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.low):not([data-motion=off]) :is(dialog[open],#controls34:not([hidden])){animation:show35 .22s ease-out}
+}
+@keyframes show35{from{opacity:.32;translate:0 5px}to{opacity:1;translate:0 0}}
+@media(max-height:560px){
+ #exam[open],#lab[open]:has(#examBar20){--height35:82px}
+ #exam[open] .framed34 h2{font-size:15px}
+}
+@media print{#panorama28,.winter35,.flies30{display:none!important}}
+/* Zeitstimmung bleibt auch bei abendlicher Systemzeit lesbar. */
+#panorama28[data-tab] #alpineSky stop{transition:stop-color 1.65s}
+#panorama28[data-tab=Read] #alpineSky stop:nth-child(2){stop-color:#6797bb}
+#panorama28[data-tab=Read] #alpineSky stop:nth-child(3){stop-color:#f6cbab}
+#panorama28[data-tab=Practice] #alpineSky stop:nth-child(2){stop-color:#cc7883}
+#panorama28[data-tab=Practice] #alpineSky stop:nth-child(3){stop-color:#ffc16f}
+#panorama28[data-tab=Terms] #alpineSky stop:nth-child(2){stop-color:#83539c}
+#panorama28[data-tab=Terms] #alpineSky stop:nth-child(3){stop-color:#e792b5}
+#panorama28[data-tab=Personal] #alpineSky stop:nth-child(3){stop-color:#6485b7}
+#panorama28[data-tab]:not([data-tab=Personal]) .sun23 circle,#panorama28.timed35 .sun23 circle{fill:var(--sun35);r:49px}
+#panorama28[data-tab]:not([data-tab=Personal]) .sun23 ellipse{opacity:.72}
+#panorama28[data-tab]:before{background:linear-gradient(to bottom,#0a1c3726,transparent 58%,#0a1c3726)}
+#panorama28[data-tab=Personal] .birds22 path{fill:#96bad7}
+#panorama28.timed35{--night35:0;--stars35:.04;--sun35:#fff2b0;--lake35:#ffcf80}
+#panorama28.timed35 .sun23 ellipse{opacity:.82}
+#panorama28[data-tab] .house23 .pane30.lit30{fill:#ffe197}
+#panorama28[data-tab] .house23 .pane30:not(.lit30){fill:#353646}
+#panorama28 .garland35{animation-duration:4.5s}
+#panorama28 .winter35{pointer-events:none}
+#panorama28 .ray30{pointer-events:none}
+#panorama28 .hearth35{pointer-events:none}
