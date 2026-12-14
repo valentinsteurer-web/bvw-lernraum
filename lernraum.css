@@ -1056,8 +1056,12 @@ aside footer button{gap:9px}
 .paper .read-tools button,.paper .chapter-tools button{border-radius:11px;min-height:42px;padding:9px 13px;font-weight:620;font-size:14px}
 .paper .chapter-tools button:hover,.paper .read-tools button:hover{background:var(--tint);box-shadow:inset 0 0 0 1px var(--ink)}
 .paper .chapter-tools .done[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
-#journey{display:none;position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);align-items:center;gap:6px;width:min(516px,94vw);padding:7px;z-index:2;background:#101e31f7;box-shadow:0 8px 28px #020d2090;border:1px solid #39526d;border-radius:20px;backdrop-filter:blur(16px)}
-body[data-view=read]:not(.reading-focus):not(:has(aside.open)):not(:has(#selection-tools:not([hidden]))) #journey{display:flex}
+/* Sticky table cells stay inside the paper, below the chapter controls. */
+.paper .scroll{isolation:isolate}
+.chapter-dock{display:none;position:fixed;inset:auto 0 0;z-index:4;background:#101e31;border-top:1px solid #39526d;padding-bottom:env(safe-area-inset-bottom);justify-content:center}
+body[data-view=read]:not(.reading-focus):not(:has(aside.open)):not(:has(#selection-tools:not([hidden]))) .chapter-dock{display:flex}
+#journey{display:flex;align-items:center;gap:6px;width:min(516px,96vw);padding:8px}
+body[data-view=read]:not(.reading-focus) aside{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 body[data-view=read]:not(.reading-focus) main{padding-bottom:115px}
 html:has(body[data-view=read]){scroll-padding-bottom:100px}
 #journey button{border:0;display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:13px;background:#24364e;color:#eef6ff;padding:0}
@@ -1081,7 +1085,7 @@ html:has(body[data-view=read]){scroll-padding-bottom:100px}
 #dir-list button span{width:50px;color:var(--tone);font-size:12px}
 #dir-list button span:last-child{text-align:right;width:auto}
 #dir-list button:hover,#dir-list button[aria-current]{background:var(--dim);color:var(--tone)}
-@media(min-width:851px){body:not(.rail-hidden) #journey{left:calc(50% + 144px)}}
+@media(min-width:851px){body:not(.rail-hidden) .chapter-dock{padding-left:288px}}
 @media(max-width:700px){
  .section-links{gap:4px}
  .section-title button.highlight{padding:7px 8px;font-size:12px;min-height:37px}
@@ -1092,7 +1096,7 @@ html:has(body[data-view=read]){scroll-padding-bottom:100px}
  .paper .chapter-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .paper .chapter-tools button{margin:0;width:100%;padding:8px;white-space:normal;font-size:13px;justify-content:center}
  .paper .chapter-tools button:last-child{grid-column:1/-1}
- #journey{bottom:calc(7px + env(safe-area-inset-bottom));padding:5px;gap:4px;border-radius:16px}
+ #journey{padding:6px 5px;gap:4px}
  #journey #step-list{padding:0 5px}
  #step-list svg{display:none}
  #step-list b{font-size:13px}
