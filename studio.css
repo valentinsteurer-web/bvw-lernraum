@@ -472,3 +472,46 @@ body[data-view=home] #homePractice .focus-box{margin:0 0 20px;gap:20px;padding:2
 #homePractice .focus-box button.primary{background:var(--accent);color:#082638;border:none}
 @media(max-width:700px){body[data-view=home] #homePractice .focus-box{padding:16px;margin-bottom:16px}}
 body:not([data-view=home]) #panorama28{position:fixed}
+
+/* Etappe 1 – interaktive SVG-Ebenen, ohne Einfluss auf den Textfluss */
+#panorama28 .tone30{fill:#63ddcd;opacity:.055;transition:fill 1.4s,opacity 1.4s}
+#panorama28[data-tab=Practice] .tone30{fill:#ffa669;opacity:.19}
+#panorama28[data-tab=Terms] .tone30{fill:#ab8bff;opacity:.21}
+#panorama28[data-tab=Personal] .tone30{fill:#55bdf2;opacity:.18}
+#panorama28 .dusk30{transition:opacity 2s}
+#panorama28 .sun30{transition:transform 2.95s linear}
+#panorama28 .boat30{transition:transform 1.9s ease-in-out}
+#panorama28 .wind30,#panorama28 .ridge30{transition:translate .85s ease-out}
+#panorama28 .house23 path.pane30[d]{fill:#3e3a45;transition:fill .9s}
+#panorama28 .house23 path.pane30[d].lit30{fill:#ffcf80;filter:drop-shadow(0 0 2px #ffa758)}
+#panorama28 .pool30>*,#panorama28 .saved30>*,#panorama28 .smoke28 ellipse{transform-box:fill-box;transform-origin:center}
+#panorama28 .ray30{opacity:0;transition:opacity 1s}
+#panorama28 .ray30.visible30{opacity:.42;filter:blur(3px)}
+#panorama28 .wave22{opacity:.75;transition:opacity 1.2s}
+#panorama28.calm30 .wave22{opacity:.42}
+#panorama28.calm30 .birds22,#panorama28.calm30 .glide23,#panorama28.calm30 .haze22{animation-play-state:paused}
+#panorama28[data-weather=e] .wave22{opacity:0}
+#panorama28[data-weather=e] :is(.wave22 path,.sailing22,.glide23){animation-play-state:paused}
+#panorama28[data-weather=h] .wave22{opacity:1}
+#panorama28[data-weather=h] .near22{animation-duration:6s}
+#panorama28[data-weather=h] .far22{animation-duration:10s}
+#panorama28[data-weather=h] .smoke28{transform:skewX(-19deg);transform-origin:1108px 106px}
+#panorama28[data-weather=h] .wave22 path{animation-duration:1.9s!important}
+#panorama28.modal30{position:fixed;opacity:1;filter:none}
+body:not([data-view=home]) #panorama28.modal30:not(.still30) :is(.smoke28 circle,.wave22 path,.sailing22,.near22,.far22,.birds22,.stars22 circle){animation-play-state:running!important}
+:is(#quiz,#cards,#ask,#exam,#lab:has(#remaining20))::backdrop{background:#040c1b96;backdrop-filter:blur(1.5px)}
+.mirror30{position:absolute;top:50%;transform:translateY(-50%);pointer-events:none;mask-image:radial-gradient(ellipse closest-side,#000 48%,transparent 100%);opacity:.88;overflow:hidden}
+.framed30{isolation:isolate}
+.flies30{pointer-events:none;position:fixed;inset:0;z-index:500;overflow:hidden}
+.flies30 i{position:absolute;width:4px;height:4px;background:#fff0a5;border-radius:50%;box-shadow:0 0 7px 3px #ffd363a8;opacity:0}
+#panorama28.still30 *,body.reading-focus #panorama28 *{animation-play-state:paused!important;transition:none!important}
+body.reading-focus .mirror30{display:none!important}
+@media print{.flies30,.mirror30,#panorama28{display:none!important}}
+.anchor30{position:relative}
+.framed30>.mirror30{z-index:-1}
+#land30 .smoke28 circle{opacity:0}
+#land30 .tone30{transition:fill 1.4s,opacity 1.4s}
+#land30 .pool30>*,#land30 .saved30>*,#land30 .smoke28 ellipse{transform-box:fill-box;transform-origin:center}
+#land30 .ray30{filter:blur(3px)}
+#panorama28 .smoke28 circle{opacity:0}
+body:not([data-view=home]) #panorama28.modal30[data-weather=e]:not(.still30) :is(.wave22 path,.sailing22){animation-play-state:paused!important}
