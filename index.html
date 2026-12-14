@@ -7,19 +7,19 @@
 <meta name=theme-color content="#0c121c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2372e1cd'/%3E%3Cpath d='M5 8L16 11L27 8V22L16 25L5 22ZM16 11V25' stroke='%23132332' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <link rel=stylesheet href="basis.css">
-<link rel=stylesheet href="lernraum.css?v=17">
-</head>
+<link rel=stylesheet href="lernraum.css?v=18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2032%2032%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%2375e3cc%22/%3E%3Cpath%20d%3D%22M5%2022V10l11%204%2011-4v12l-11%204zM16%2014v12M8%207l8%203%208-3%22%20stroke%3D%22%23101e31%22%20fill%3D%22none%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E"></head>
 <body>
 <header><div class=bar>
   <div class=reading-controls><button id=menu aria-label="Kapitelmenü" aria-expanded=false aria-controls=nav data-icon=menu></button>
     <button id=focus-toggle aria-pressed=false aria-label=Fokusmodus><span data-icon=focus></span><span data-icon=unfocus></span><span>Fokus beenden</span></button>
   </div><span id=focus-title></span>
-  <button class=brand onclick="home()" aria-label="BVW Lernraum – Startseite"><svg viewBox="0 0 26 26" fill=none stroke=currentColor stroke-width="2" stroke-linejoin="round"><path d="M13 7 Q8 4 2 5V21 Q8 20 13 23 Q18 20 24 21V5Q18 4 13 7V23"/></svg>BVW<span>Lernraum</span></button>
+  <button class=brand onclick="home()" aria-label="BVW Lernraum – Startseite"><svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect width="32" height="32" rx="9" fill="#75e3cc"/><path d="M5 22V10l11 4 11-4v12l-11 4zM16 14v12M8 7l8 3 8-3" stroke="#101e31" fill="none" stroke-width="2" stroke-linejoin="round"/></svg>BVW<span>Lernraum</span></button>
   <label class=search><span data-icon=search></span><input id=q type=search placeholder="Lernstoff durchsuchen …" aria-label="Alle Lernteile durchsuchen"><kbd>/</kbd></label>
   <div class=header-actions>
     <button id=ask-launch class=ask-launch data-icon=ask>Frage zum Stoff</button>
     <button id=quiz-launch class=quiz-launch data-icon=quiz>Abfragen</button>
-    <button class=add-btn data-icon=plus aria-label="Stoff hinzufügen" title="Stoff hinzufügen" onclick="add.showModal()"></button>
+    <button class=prefs-btn aria-label="Einstellungen" title="Einstellungen" onclick="$('read-settings').showModal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h5m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></svg></button>
   </div>
 </div><div id=reading-meter role=progressbar aria-label="Leseposition im Lernteil" aria-valuemin=0 aria-valuemax=100 aria-valuenow=0 hidden><div id=reading-fill></div></div></header>
 <div id=scrim hidden></div>
@@ -57,10 +57,18 @@
  <input id=dictionary-search type=search class=field placeholder="Begriff suchen …" aria-label="Begriff suchen">
  <label class=inline-check><input id=dictionary-short type=checkbox> Nur Abkürzungen</label><div id=dictionary-list></div>
 </dialog>
-<dialog id=read-settings aria-label="Lesemodus">
- <div class=row><h2>Lesemodus</h2><form method=dialog><button>Fertig</button></form></div>
+<dialog id=read-settings aria-label="Einstellungen">
+ <div class=row><h2>Einstellungen</h2><form method=dialog><button>Fertig</button></form></div>
  <p>Schriftgröße</p><div class=row><button id=font-down aria-label=Verkleinern>A−</button><b id=font-value></b><button id=font-up aria-label=Vergrößern>A+</button></div>
  <label for=line-height>Zeilenabstand</label><select id=line-height><option value=1.5>Kompakt</option><option value=1.75>Normal</option><option value=2>Weit</option></select>
+<div id=prefs>
+<label>Lesebreite<select id=widthPref><option value=standard>Normal</option><option value=slim>Schmal</option><option value=wide>Breit</option></select></label>
+<label>Leseseite<select id=paperPref><option value=white>Warmweiß</option><option value=night>Dunkel</option></select></label>
+<label>Menü am PC<select id=railPref><option value=normal>Vollständig</option><option value=mini>Symbolleiste</option><option value=off>Ausgeblendet</option></select></label>
+<label>Übergänge<select id=motionPref><option value=auto>Automatisch</option><option value=off>Aus</option></select></label>
+<label>Schularbeit am<input type=date id=datePref></label>
+<label>Fragen pro Tag<input type=number min=0 max=200 placeholder="Kein Ziel" id=goalPref></label></div>
+<div class=row><button onclick="window.print()">Drucken</button><button onclick="$('read-settings').close();add.showModal()">Stoff hinzufügen</button></div>
 </dialog>
 <dialog id=notes aria-labelledby=note-heading>
  <div class=row><h2 id=note-heading></h2><form method=dialog><button>Fertig</button></form></div>
@@ -85,7 +93,7 @@
   <div id=ask-status role=status></div>
   <section id=ask-result class=quiz-paper hidden>
     <h3 id=ask-heading></h3><div id=ask-answer></div>
-    <button id=ask-source>Zum passenden Lernstoff</button>
+    <div id=answerModes class=row><button data-len=short>Kurz</button><button data-len=long>Ausführlich</button><button data-len=case>Beispiel</button><button id=keepTerm>Merken</button></div><button id=ask-source>Zum passenden Lernstoff</button>
   </section>
 </dialog>
 <dialog id=exam aria-labelledby=exam-title>
@@ -96,7 +104,7 @@
     <option value=all>Gemischte Probe-Schularbeit</option><option value=0>Praxisfall: Rechnung und Lieferschein</option>
     <option value=1>Praxisfall: Rechtsform und Vollmacht</option><option value=2>Praxisfall: Kredit und Geldanlage</option>
   </select>
-  <div class="row exam-clock"><button id=exam-start>Mit Zeitlimit starten</button><small>2 Punkte pro Aufgabe · 50 Min. gesamt oder 15 Min. pro Fall. Die Uhr läuft auch nach dem Schließen des Fensters weiter.</small></div><b id=exam-time hidden></b><div id=exam-progress class=row><span></span><button type=button id=exam-clear>Neu beginnen</button></div><form id=exam-form><div id=exam-tasks></div><button id=exam-submit class=primary>Abgeben und auswerten</button></form>
+  <div class="row exam-clock"><button id=exam-start>Mit Zeitlimit starten</button><small>2 Punkte pro Aufgabe · 50 Min. gesamt oder 15 Min. pro Fall. Die Uhr läuft auch nach dem Schließen des Fensters weiter.</small></div><b id=exam-time hidden></b><div id=exam-progress class=row><span></span><button type=button id=exam-clear>Neu beginnen</button></div><form id=exam-form><div id=examMap></div><div id=exam-tasks></div><button id=exam-submit class=primary>Abgeben und auswerten</button></form>
   <div id=exam-result aria-live=polite></div>
 </dialog>
 <dialog id=zoom><div class=row><b>Abbildung</b><button onclick="zoom.close()">Schließen ×</button></div><div style="overflow:auto;max-height:74dvh"><img id=large onclick="this.classList.toggle('big')"></div><small>Zum Zoomen ins Bild tippen.</small></dialog>
@@ -119,15 +127,15 @@
 <dialog id=quiz aria-labelledby=quiz-title>
   <div class=row><h2 id=quiz-title><span data-icon="quiz"></span>Wissen abfragen</h2><form method=dialog><button>Schließen ×</button></form></div>
   <div id=sprint-bar hidden><b id=sprint-time></b><button id=end-sprint>Runde beenden</button></div>
-  <div class=round-settings>
+  <div class=round-settings><div id=levelBox><label for=level>Schwierigkeit</label><select id=level><option value=all>Gemischt</option><option value=e>Leicht</option><option value=m>Mittel</option><option value=h>Schwer</option></select></div>
    <div><label for=quiz-topic>Thema</label><select id=quiz-topic autocomplete=off></select></div>
    <div id="length-setting"><label for="round-size">Fragen pro Runde</label>
     <select id="round-size" autocomplete=off><option value="5">5 Fragen</option><option value="10" selected>10 Fragen</option><option value="20">20 Fragen</option><option value="0">Alle Fragen</option></select>
    </div>
   </div>
-  <div class="row quiz-actions"><button id=quiz-repeat>Nochmal üben (0)</button><button id=exam-launch class=primary>Probe-Schularbeit und Praxisfälle</button></div>
+  <div class="row quiz-actions"><button id=expandQuiz aria-pressed=false>Vollbild</button><button id=quiz-repeat>Nochmal üben (0)</button><button id=exam-launch class=primary>Probe-Schularbeit und Praxisfälle</button></div>
   <div class=round-line><span id=quiz-step></span><button id=view-round type=button aria-controls=round-summary aria-expanded=false>Auswertung</button></div>
-  <div id="quiz-steps" aria-hidden="true" hidden></div><progress id=quiz-progress max=1 value=0></progress>
+  <div id="quiz-steps" hidden></div><progress id=quiz-progress max=1 value=0></progress>
   <section id=round-summary aria-live=polite hidden></section>
   <section class="quiz-paper challenge" aria-live=polite aria-atomic=true>
     <div class="challenge-top"><small id=quiz-chapter></small><span id="format-tag"></span></div>
@@ -138,6 +146,7 @@
   <div class="key-tip" hidden id="key-tip"></div><div id=quiz-status role=status></div>
   <section id=quiz-solution class=quiz-paper aria-live=polite hidden>
     <h3>Rückmeldung</h3><div id=quiz-answer></div>
+    <button id=reviseAnswer>Antwort verbessern</button>
     <button id=quiz-source>Zum passenden Lernstoff</button>
   </section>
   <div class="row quiz-actions action-bar"><button id=quiz-reveal class=primary>Antwort prüfen</button><button id=quiz-prev disabled>← Vorige Frage</button><button id=quiz-next>Nächste Frage →</button></div>
@@ -146,8 +155,10 @@
 <dialog id=add><div class=row><h2>Stoff hinzufügen</h2><button onclick="add.close()">Schließen ×</button></div>
 <p>Wähle eine Datei oder schreibe eigenen Text. Erst nach deiner Bestätigung wird der Stoff in diesem Browser gespeichert.</p>
 <input id=file type=file accept=".docx,.pdf,image/*,.txt"><textarea id=note placeholder="Eigener Text oder ergänzende Notiz"></textarea><button class=primary id=scan>Vorschau erstellen</button><p id=statusbar role=status></p><div id=review></div></dialog>
+<dialog id=compare><div class=row><h2>Tabelle vergleichen</h2><form method=dialog><button>Schließen ×</button></form></div><div id=matrix></div></dialog>
+<div id=toast role=status hidden></div>
 <script src="stoff.js?v=13"></script>
 <script src="begriffe.js?v=13"></script>
-<script src="lernen.js?v=16"></script>
-<script src="lernraum.js?v=16"></script>
+<script src="lernen.js?v=18"></script>
+<script src="lernraum.js?v=18"></script>
 </body></html>

@@ -55,8 +55,16 @@ function sectionReferences(section) {
     '<summary>'+esc(ref.title)+'</summary>'+
     (ref.image?'<div class="source-figure"></div>':'')+
     (ref.text?'<p class="source-transcript">'+esc(ref.text)+'</p>':'')+
-    (ref.ocr?'<p class="source-transcript"><strong>Automatisch gelesene Bildbeschriftung</strong><br>'+esc(ref.ocr)+'</p>':'')+'</details>').join('');
-  return '<details class="source-list"><summary>Originalfundstellen ('+section.references.length+')</summary>'+guide+references+'</details>';
+    (ref.ocr?'<p class="source-transcript"><strong>Automatisch gelesene Bildbeschriftung</strong><br>'+esc(ref.ocr)+'</p>':'')+'</details>');
+  const files=new Map();
+  section.references.forEach((ref,i)=>{
+    const file=ref.title.split(/ · (?:Folie|Seite|Bild)\b/)[0];
+    if(!files.has(file))files.set(file,[]);
+    files.get(file).push(references[i]);
+  });
+  const grouped=[...files].map(([file,rows])=>rows.length===1?rows[0]:'<details class="fileGroup"><summary>'+esc(file)+' ('+rows.length+')</summary>'+rows.join('')+'</details>').join('');
+
+  return '<details class="source-list"><summary>Originalfundstellen ('+section.references.length+')</summary>'+guide+grouped+'</details>';
 }
 main.addEventListener('toggle', e => {
   const entry = e.target;
@@ -398,7 +406,7 @@ function showQuizQuestion(){
   questionInputs(page);
   updateQuizProgress();animateQuestion();
   if(quiz.open)quiz.scrollTop=0;
-  quizResponse.value=page.response;
+  quizResponse.value=page.response;requestAnimationFrame(growResponse);
   $('quiz-next').textContent=page.ended&&quizPosition===quizHistory.length-1?'Neue Runde':'Nächste Frage →';
   $('quiz-status').textContent=page.retry?'Wiederholung · Eine richtige Antwort entfernt die Frage aus der Merkliste.':'';
   quizSolution.hidden=true;
@@ -413,6 +421,11 @@ function nextQuizQuestion() {
     quizPosition++;
     showQuizQuestion();
     return;
+  }
+  if(!sprintEnd&&!quizQueue.length&&quizHistory.length&&!quizHistory.at(-1).ended){
+    const first=quizHistory.at(-1).roundStart;
+    const open=quizHistory.findIndex((p,i)=>i>=first&&!p.graded&&i!==quizPosition);
+    if(open>=0&&quizHistory.at(-1).graded){quizPosition=open;showQuizQuestion();return}
   }
   const freshRound=!quizQueue.length;
   const retry=freshRound&&quizHistory.length?retryList():[];
@@ -431,6 +444,10 @@ function nextQuizQuestion() {
   if (!quizQueue.length) {
     const choice = quizTopic.value;
     quizQueue=createQueue(choice);
+    if(!quizQueue.length&&$('level').value!=='all'){
+      $('level').value='all';quizQueue=createQueue(choice);
+      if(quizQueue.length)notifyStudy('Für dieses Thema gibt es nur andere Schwierigkeitsstufen.');
+    }
     if(!quizQueue.length){
       quizTopic.value='all';switchTopic(true);
       $('quiz-status').textContent=choice==='unseen'?'Du hast bereits alle Fragen geübt. Weiter geht es mit allen Themen.':choice==='weak'?'Alles wiederholt. Du übst wieder alle Themen.':'Die Merkliste ist leer. Du übst wieder alle Themen.';
@@ -641,7 +658,7 @@ function openAsk(chapter,selection=''){
     priorQuestion=askQuery.value;
     askQuery.value='Was bedeutet '+selection+'?';
   }
-  askDialog.showModal();
+  askDialog.showModal();positionAnswer(selection);
   askDialog.scrollTop=0;
   if(selection){
     $('ask-form').requestSubmit();
@@ -810,7 +827,7 @@ function renderExam(){
     }
     examTasks.append(section);
   }
-  restoreExam();
+  decorateExam();restoreExam();refreshExamMap();
   recoverClock();
 }
 examMode.onchange=renderExam;
