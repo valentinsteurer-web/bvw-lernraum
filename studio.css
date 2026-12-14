@@ -890,3 +890,86 @@ body[data-intensity=soft] #panorama28 :is(.snow35,.birds22,.mist35,.ribbon39){an
 body[data-intensity=soft] #panorama28 .flakes35{opacity:.35}
 body.hidden39 *,body[data-intensity=off] *{animation-play-state:paused!important}
 body[data-intensity=off] *{animation:none!important;transition:none!important}
+
+/* Lichtstimmungen und Wetter */
+#panorama28 :is(.rays41,.moon41,.twilight41,.eagle41,.deer41,.owl41,.rain41,.cloud41,.near41,.mist41,.lamp41,.fire41,.lightWater41){opacity:0}
+#panorama28 :is(.moon41,.twilight41,.cloud41,.near41,.mist41,.rain41,.lamp41,.fire41,.lightWater41,.sun30,.ridge30,.flake35,.flakes35,.mirror41){transition:opacity 2.8s,filter 3s,transform 3.4s}
+#panorama28[data-time=night]:not(.timed35) :is(.moon41,.twilight41,.lamp41,.fire41,.lightWater41,.skyStars35){opacity:1}
+#panorama28[data-time=night]:not(.timed35) .sun30{opacity:0}
+#panorama28[data-time=night]:not(.timed35) .ridge30{filter:brightness(.63) saturate(.72)}
+#panorama28[data-time=night] .mirror41{opacity:.9}
+#panorama28[data-time=night]:not(.timed35) .ribbon39{opacity:1}
+#panorama28[data-time=dusk] :is(.twilight41,.lamp41,.fire41,.lightWater41){opacity:.7}
+#panorama28[data-time=dusk] .ridge30{filter:brightness(.82)}
+#panorama28[data-time=day]:not(.timed35) :is(.ribbon39,.skyStars35,.night35){opacity:0}
+#panorama28[data-time=day]:not(.timed35) #alpineSky stop:first-child{stop-color:#184973}
+#panorama28[data-time=day]:not(.timed35) #alpineSky stop:nth-child(2){stop-color:#63afd7}
+#panorama28[data-time=day]:not(.timed35) #alpineSky stop:nth-child(3){stop-color:#ffe7bd}
+#panorama28[data-time=day] .ridge30{filter:brightness(1.13) saturate(.78)}
+#panorama28:is([data-time=dawn],[data-time=gold]):not(.timed35) .ribbon39{opacity:.19}
+#panorama28:is([data-time=dawn],[data-time=gold]):not(.timed35) .night35{opacity:.12}
+#panorama28[data-time=dawn]:not(.timed35) #alpineSky stop:nth-child(2){stop-color:#e48a9c}
+#panorama28[data-time=gold]:not(.timed35) #alpineSky stop:nth-child(2){stop-color:#dc7751}
+#panorama28[data-time=gold]:not(.timed35) #alpineSky stop:nth-child(3){stop-color:#ffce80}
+#panorama28[data-time=gold] .snowcap41{filter:sepia(.4)}
+#panorama28[data-season=winter] .summer41{display:none}
+#panorama28[data-climate]:not([data-climate=snow]) .flakes35{opacity:0}
+#panorama28[data-season=classic][data-climate=snow] .flakes35{display:block}
+#panorama28[data-climate=snow]:not(.calm30) .near41{opacity:.84;filter:blur(.8px)}
+#panorama28[data-climate=rain] .rain41{opacity:1}
+#panorama28[data-climate=mist] .mist41{opacity:.97}
+#panorama28:is([data-climate=rain],[data-climate=cloud],[data-climate=wind]) .cloud41{opacity:1}
+#panorama28[data-climate=rain] .ridge30{filter:brightness(.72) saturate(.53)}
+#panorama28 .waterLife41 ellipse,#panorama28 .sailing22{transform-box:fill-box;transform-origin:center bottom}
+#panorama28 .crown41{transform-origin:0 0}
+#panorama28 .lakeGlass41{opacity:.87}
+#panorama28 .tools41{pointer-events:none}
+@keyframes rain41{from{transform:translate(0,0)}to{transform:translate(-20px,60px)}}
+@keyframes drift41{to{transform:translate(45px,5px);opacity:.66}}
+@keyframes driftBack41{to{transform:translate(-23px,-4px) scaleY(1.15)}}
+@keyframes float41{from{rotate:-1.6deg}to{rotate:1.55deg}}
+@keyframes sway41{from{transform:skewX(-1deg)}to{transform:skewX(3deg)}}
+@keyframes falls41{to{stroke-dashoffset:-25}}
+@keyframes catch41{to{transform:translate(1.6px,.8px);opacity:.64}}
+@keyframes bug41{0%,100%{opacity:0}50%{opacity:1;transform:translate(-7px,-8px)}}
+@media(prefers-reduced-motion:no-preference){
+ #panorama28:not(.still30,.calm30) .ribbon39 g:first-child{animation:driftBack41 13s ease-in-out infinite alternate}
+ #panorama28:not(.still30,.calm30) .ribbon39 g:last-child{animation:drift41 19s ease-in-out infinite alternate}
+ #panorama28[data-climate=rain] .rain41 path{animation:rain41 .62s linear infinite}
+ #panorama28[data-climate=snow] .near41{animation:fall37 14s linear infinite}
+ #panorama28:not(.still30,.calm30) :is(.mist41,.cloud41){animation:drift41 30s ease-in-out infinite alternate}
+ #panorama28:not(.still30,.calm30) .lakeGlass41{animation:catch41 3.4s ease-in-out infinite alternate}
+ #panorama28:not(.still30,.calm30) .sailing22{animation:float41 4.7s ease-in-out infinite alternate}
+ #panorama28[data-climate=wind] .crown41{animation:sway41 3s ease-in-out infinite alternate}
+ #panorama28[data-climate=wind] :is(.smoke28 circle,.cloud41,.fir35,.lakeGlass41,.sailing22){animation-duration:2.7s}
+ #panorama28[data-climate=wind] .cloud41{animation-duration:13s}
+ #panorama28 .falls41 path{stroke-dasharray:12 4 6 3;animation:falls41 1.8s linear infinite}
+ #panorama28 .fire41 circle{animation:bug41 6s ease infinite}
+}
+#panorama28:not([data-climate=mist]) .mist41,#panorama28:is([data-climate=clear],[data-climate=mist],[data-climate=snow]) .cloud41{animation:none}
+#panorama28.still30 :is(.near41,.rain41),body[data-intensity=soft] #panorama28 .near41{display:none}
+#panorama28.calm30 .rain41{opacity:.23}
+#panorama28 .snow35{animation-play-state:running}
+#panorama28:not([data-climate=snow]) .snow35{animation-play-state:paused}
+.tools39[open] label{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools39 select{max-width:100%;flex:1 1 175px}
+.tools39 summary{line-height:1.5}
+#panorama28:not([data-time=night]) use[href="#luna41"],#panorama28.timed35 use[href="#luna41"]{opacity:0}
+#panorama28[data-time=day]:not(.timed35) .sun23 circle{r:32px!important;fill:#fff6d2}
+#panorama28[data-time=day]:not(.timed35) .sun23 ellipse{opacity:.26!important}
+#panorama28 .cloth41{transform-box:fill-box;transform-origin:right bottom}
+#panorama28 .wake41 path{transform-box:fill-box;transform-origin:center top}
+#panorama28.arrived35 .wake41{opacity:0}
+#panorama28[data-time=night] .birds22 path{fill:#7389a6}
+@keyframes sail41{to{scale:.93 1}}
+@keyframes wake41{from{opacity:0;scale:.76 .64}34%{opacity:.6}to{opacity:0;scale:1.28 1.65}}
+@keyframes glint41{0%,91%,100%{opacity:0}95%{opacity:.98}}
+@media(prefers-reduced-motion:no-preference){
+ #panorama28:not(.still30,.calm30) .cloth41{animation:sail41 5s ease-in-out infinite alternate}
+ #panorama28:not(.still30,.calm30) .wake41 path{animation:wake41 4.35s linear infinite}
+ #panorama28:not(.still30,.calm30) .snowGlints41 path{animation:glint41 18s infinite}
+}
+
+body.low #panorama28 .lakeGlass41{filter:none}
+body.low #panorama28 :is(.rain41,.near41,.eagle41,.fire41){display:none}
+body[data-intensity=soft] #panorama28 :is(.ribbon39 g,.wake41 path,.near41,.fire41 circle){animation:none}
