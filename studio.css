@@ -414,18 +414,18 @@ body[data-view=home] #bar27 #studioNav{position:relative;flex:1;min-width:0;marg
 
 /* Alpenpanorama */
 body{isolation:isolate}
-#panorama28{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(#193754,#081422 80%);transition:filter .45s,opacity .45s;touch-action:pan-y pinch-zoom}
+#panorama28{position:absolute;inset:var(--top28) 0 auto;height:var(--height28);z-index:-1;overflow:hidden;background:#0c1c31;mask-image:linear-gradient(to bottom,#000 0%,#000 73%,#000e 79%,#0009 86%,#0003 94%,transparent 99.8%);transition:filter .45s,opacity .45s;touch-action:pan-y pinch-zoom}
 #panorama28 svg{display:block;width:100%;transform:none;position:absolute;inset:0 0 auto;pointer-events:none}
 #panorama28::before,#panorama28::after{pointer-events:none;z-index:1}
-#panorama28:after{background:linear-gradient(180deg,#07172b63,transparent 16%,transparent calc(var(--ridge) - 80px),#05132270 calc(var(--ridge) + 60px),#061220a1)}
+#panorama28:after{background:linear-gradient(180deg,#0b203644,transparent 22%,transparent 69%,#091c3455 86%,#0a1424)}
 #panorama28:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
 body:not([data-view=home]) #panorama28{opacity:.54;filter:blur(12px) brightness(.68);pointer-events:none}
 body:not([data-view=home]) #panorama28 *{animation-play-state:paused!important}
 body[data-view=home] main,body[data-view=home] .landscape,body[data-view=home] .homePane{pointer-events:none}
 body[data-view=home] :is(main button,main a,main input,main select,main details,#bar27,.overview,.mini25,.groups25 section,.subject,#report25,#studyPlan,main label,.focus-box){pointer-events:auto}
 body[data-view=home] main .landscape,body[data-view=home] main .landscape:not([data-pane=Read]){background:none;border:0;box-shadow:none;padding:0;overflow:visible;isolation:auto}
-body[data-view=home] main .landscape{min-height:clamp(314px,25vw,440px)}
-body[data-view=home] main .landscape:not([data-pane=Read]){min-height:clamp(165px,17vw,310px)}
+body[data-view=home] main .landscape{min-height:max(312px,var(--lake28))}
+body[data-view=home] main .landscape:not([data-pane=Read]){min-height:max(216px,calc(var(--lake28) - 29px))}
 body[data-view=home] main .landscape .overview{background:linear-gradient(120deg,#1d374fd9,#0b1c34b3);border:1px solid #e6f4ff4a;box-shadow:0 16px 55px #03122544,inset 0 1px #fff2}
 body[data-view=home]>header{background:#0b1b31c9;backdrop-filter:blur(18px)}
 body[data-view=home] #bar27 #studioNav,body[data-view=home] #bar27 .help27{background:#102238dc;backdrop-filter:blur(18px) saturate(135%);box-shadow:0 7px 25px #02112350,inset 0 1px #fff1}
@@ -447,11 +447,9 @@ body[data-view=home]:not(.low) :is(.homePane,#bar27) button:hover{box-shadow:0 0
 @keyframes smoke28{0%{opacity:0;transform:translate(0,0)}15%{opacity:.32;transform:translate(1px,-6px) scale(1.35)}55%{opacity:.22;transform:translate(10px,-21px) scale(3)}100%{opacity:0;transform:translate(30px,-38px) scale(5)}}
 @media(max-width:1000px){body[data-view=home] main .landscape .overview{max-width:385px;padding:20px}}
 @media(max-width:760px){
- #panorama28 svg{top:85px}
- #panorama28:after{background:linear-gradient(#0b1b31aa 80px,transparent 133px,transparent calc(var(--ridge) + 25px),#07182c80 calc(var(--ridge) + 145px))}
- body[data-view=home] main .landscape,body[data-view=home] main .landscape:not([data-pane=Read]){display:flex;align-items:flex-end;min-height:0;padding-top:clamp(178px,49vw,259px)}
+ body[data-view=home] main .landscape,body[data-view=home] main .landscape:not([data-pane=Read]){display:flex;align-items:flex-end;min-height:0;padding-top:var(--lake28)}
  body[data-view=home] main .landscape .overview{width:100%;margin:0;max-width:none;padding:16px;background:linear-gradient(130deg,#19344fc9,#0e2038cc)}
- body[data-view=home] main .landscape:not([data-pane=Read]){padding-top:clamp(144px,38vw,223px)}
+ body[data-view=home] main .landscape:not([data-pane=Read]){padding-top:calc(var(--lake28) - 28px)}
  .mini25{display:none}
 }
 @media(min-width:761px) and (max-width:850px){body[data-view=home] main .landscape{display:flex;align-items:center}body[data-view=home] main .landscape .overview{width:350px;margin:0}}
@@ -459,7 +457,6 @@ body[data-view=home]:not(.low) :is(.homePane,#bar27) button:hover{box-shadow:0 0
 @media print{#panorama28{display:none!important}}
 #panorama28 .smoke28{filter:blur(1.7px)}
 @media(min-width:761px) and (max-width:1070px){
- #panorama28 svg{top:48px}
  body[data-view=home] main .landscape .overview{width:clamp(328px,40vw,390px);padding:17px}
  body[data-view=home] main .hero-actions button{font-size:13px;padding:8px 11px;white-space:nowrap}
  body[data-view=home] .hero-actions svg{display:none}
@@ -468,3 +465,10 @@ body[data-view=home]:not(.low) :is(.homePane,#bar27) button:hover{box-shadow:0 0
 @media(min-width:1900px){body[data-view=home] main .landscape{min-height:clamp(450px,21vw,700px)}}
 body[data-view=home] .layout{pointer-events:none}
 body[data-view=home] .layout :is(footer,nav,aside,.homePane){pointer-events:auto}
+body[data-view=home]{background:linear-gradient(180deg,#0e2137,#0b192c var(--lake28),#0a1424 calc(var(--lake28) + 280px),#091220)}
+body[data-view=home] #homePractice .focus-box{margin:0 0 20px;gap:20px;padding:20px 22px;background:linear-gradient(115deg,#153443f7,#112837f5);border:1px solid #78e2ce45;box-shadow:0 8px 26px #04132726;border-radius:17px}
+#homePractice .focus-box strong{color:var(--accent);font-size:16px;line-height:1.4}
+#homePractice .focus-box small{color:#d1e0ee;line-height:1.65;margin-top:6px;max-width:106ch;text-wrap:pretty}
+#homePractice .focus-box button.primary{background:var(--accent);color:#082638;border:none}
+@media(max-width:700px){body[data-view=home] #homePractice .focus-box{padding:16px;margin-bottom:16px}}
+body:not([data-view=home]) #panorama28{position:fixed}

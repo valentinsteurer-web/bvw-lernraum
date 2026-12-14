@@ -51,8 +51,8 @@ function drawScene(sky){
   <g id="cloud22"><path fill="url(#cloudLight)" d="M0 22Q14 17 26 18Q38 6 55 12C63 -2 89 -4 102 11Q121 7 131 18L159 22Z"/><path d="M34 26h88l-42 2z" fill="#ffeed2" opacity=".6"/></g></defs>
   <g class="stars22">${Array.from({length:34},(_,i)=>`<circle cx="${510+i*83%680}" cy="${8+i*47%71}" r="${i%4===0?1.4:.75}" fill="#feedd8" style="animation-delay:-${i*.37}s"/>`).join('')}</g>
   <g class="clouds22">
-    <g class="far22"><use href="#cloud22" transform="translate(610 37) scale(1.1 .88)"/><use href="#cloud22" transform="translate(976 31) scale(.8 .74)"/></g>
-    <g class="near22"><use href="#cloud22" transform="translate(784 13) scale(.76 .69)"/><use href="#cloud22" transform="translate(890 67) scale(.69 .54)"/></g>
+    <g class="far22"><use href="#cloud22" transform="translate(608 59) scale(1.1 .88)"/><use href="#cloud22" transform="translate(979 51) scale(.8 .74)"/></g>
+    <g class="near22"><use href="#cloud22" transform="translate(771 27) scale(.76 .69)"/><use href="#cloud22" transform="translate(883 79) scale(.69 .54)"/></g>
   </g>`;
   svg=svg.replace('<g class="haze22">',match=>clouds+match);
   const y=182,x=872;
@@ -818,7 +818,12 @@ function prepareHome(){
    else if(id==='due'&&!due().length)screen('due','Noch unsicher','<p>Hier erscheinen gemerkte, fällige und zuletzt falsch beantwortete Fragen.</p>'+btn('round25','Abfragen starten'));
    else actions[id]();
   };
-  if(practice.querySelector('.focus-box'))practice.insertBefore(practice.querySelector('.focus-box'),$('playLinks'));
+  const focusBox=practice.querySelector('.focus-box');
+  if(focusBox){
+   const list=focusBox.querySelector('small');
+   list.textContent=list.textContent.replace(/ \((\d+)\)/g,'\u00a0($1)');
+   practice.insertBefore(focusBox,$('playLinks'));
+  }
   $('homeTerms').querySelector('.section-title').insertAdjacentHTML('afterend','<form id="lookup25"><input type="search" aria-label="Wörterbuch" placeholder="Begriff oder Erklärung …" autocomplete="off"><button class="primary">Suchen</button><div></div></form>');
   const form=$('lookup25'),input=form.querySelector('input');
   form.onsubmit=e=>{e.preventDefault();dictionary25(input.value)};
@@ -998,22 +1003,19 @@ scenery.removeAttribute('preserveAspectRatio');
 
 const smoke=Array.from({length:6},(_,i)=>'<circle cx="1108" cy="106" r="2" fill="#e1edff" style="animation-delay:-'+i*1.35+'s"/>').join('');
 scenery.querySelector('.house23').insertAdjacentHTML('beforebegin','<g class="smoke28">'+smoke+'</g>');
-const needles=Array.from({length:74},(_,i)=>{
- const right=i%2, x=right?1200-(i*47%232):480+(i*61%302);
- const y=455+(i*43%180);
- return '<use href="#pine" fill="#081c30" transform="translate('+x+' '+y+') scale('+(1+i%9*.14)+')"/>';
-}).join('');
-scenery.insertAdjacentHTML('beforeend','<defs><linearGradient id="depth28" x2="0" y2="1"><stop stop-color="#0b2137" stop-opacity="0"/><stop offset=".14" stop-color="#0d2944"/><stop offset=".55" stop-color="#0a1e35"/><stop offset="1" stop-color="#081424"/></linearGradient></defs><path d="M0 228h1200v425H0Z" fill="url(#depth28)"/><g opacity=".6">'+needles+'</g>');
-
-scenery.querySelector('.smoke28').setAttribute('pointer-events','none');
+// Die sichtbare Fläche endet im weichen Verlauf der Wasserfläche.
+const topBar=document.querySelector('header');
 function frameVista(){
- const width=innerWidth,height=innerHeight;
- const span=width<=760?Math.min(610,Math.max(425,width*1.06)):Math.min(1130,Math.max(690,width*.57));
+ const width=document.documentElement.clientWidth;
+ const span=width<=760?Math.min(610,Math.max(425,width*1.06)):Math.min(1200,Math.max(690,width*.57));
  const start=width<=760?1180-span:1200-span;
- scenery.setAttribute('viewBox',start+' 0 '+span+' 650');
- scenery.style.height=(650*width/span)+'px';
- vista.style.setProperty('--ridge',Math.round(235*width/span)+'px');
+ const h=286*width/span;
+ scenery.setAttribute('viewBox',start+' 0 '+span+' 286');
+ vista.style.setProperty('--top28',topBar.offsetHeight+'px');
+ vista.style.setProperty('--height28',h+'px');
+ document.body.style.setProperty('--lake28',Math.round(222*width/span)+'px');
 }
+new ResizeObserver(frameVista).observe(topBar);
 frameVista();
 window.addEventListener('resize',frameVista,{passive:true});
 function syncVista(){
@@ -1029,6 +1031,7 @@ document.addEventListener('pointermove',ev=>{
  glass.style.setProperty('--beam-x',(ev.clientX-rect.left)+'px');
  glass.style.setProperty('--beam-y',(ev.clientY-rect.top)+'px');
 },{passive:true});
+
 document.body.insertAdjacentHTML('beforeend','<section id="print20"></section><div id="tools20"><button id="undo20" data-do="undo" hidden>Markierung zurückholen</button></div>');
 const toolButton=btn('design','Darstellung, App & Sicherung');
 $('introAgain').insertAdjacentHTML('afterend',toolButton);
