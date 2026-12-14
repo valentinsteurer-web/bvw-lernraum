@@ -199,7 +199,7 @@ body[data-view=home] .section-title{margin:24px 0 14px}
 .overview:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(112deg,transparent 35%,#eefaff0f 45%,transparent 55%) 125% 0/250% 100%;animation:glass22 15s ease-in-out infinite}
 @keyframes glass22{0%,55%{background-position:125% 0}90%,100%{background-position:-25% 0}}
 body[data-view=home] .home-footer{margin-top:24px}
-#lab .appearance22{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0 4px}
+#lab .appearance22{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0 4px}
 #lab .palette22{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #lab .palette22 button{margin:0;display:grid;gap:10px;padding:14px;background:#132238;color:#f5fbff;border:1px solid #344964;border-radius:15px}
 #lab .palette22 button[aria-pressed=true]{border-color:#dbeeff;background:#20354b;box-shadow:0 0 0 2px #cceeff22}
@@ -215,7 +215,6 @@ body[data-view=home] .home-footer{margin-top:24px}
 [data-light=night] .sky:before{background:linear-gradient(#081339ab,#1a234e69 55%,#0d244538)}
 [data-light=dawn] .sky:before{background:linear-gradient(#ffa2bc40,#ffd69916)}
 [data-light=dusk] .sky:before{background:linear-gradient(#54236560,#f98a422f 50%,#30254840)}
-body[data-scene=plain] .landscape{background:linear-gradient(115deg,#18283c,#245065)}
 .sky .sailing22{transform-origin:center;transform-box:fill-box;animation:sail22 5s ease-in-out infinite}
 .sky .haze22{animation:drift22 19s ease-in-out infinite alternate}
 .sky .far22{opacity:.76;animation:drift22 21s ease-in-out -10s infinite alternate}
@@ -223,20 +222,17 @@ body[data-scene=plain] .landscape{background:linear-gradient(115deg,#18283c,#245
 .sky .birds22{animation:flight22 23s ease-in-out -7s infinite alternate}
 .wave22 path{opacity:.57;transform-box:fill-box;transform-origin:center;animation:ripple22 3.5s ease-in-out infinite}
 .stars22 circle{animation:shine22 4s infinite ease-in-out;opacity:.5}
-.flies22 circle{animation:float22 7s ease-in-out infinite alternate}
 @keyframes sail22{0%,100%{transform:translate(0,0) rotate(-2deg)}35%{transform:translate(3px,-2px) rotate(3deg)}70%{transform:translate(1px,1.4px) rotate(-1deg)}}
 @keyframes drift22{from{transform:translateX(-86px)}to{transform:translateX(89px)}}
 @keyframes flight22{0%{transform:translate(-145px,15px)}50%{transform:translate(0,-16px)}100%{transform:translate(203px,23px)}}
 @keyframes ripple22{0%{transform:translate(-11px,-2px) scaleX(.24);opacity:0}40%{opacity:.87}60%{transform:translate(3px,1px) scaleX(1.22);opacity:.69}100%{opacity:0;transform:translate(13px,3px) scaleX(.44)}}
 @keyframes shine22{0%,100%{opacity:.1}50%{opacity:.95}}
-@keyframes float22{0%{transform:translate(-8px,6px);opacity:.08}55%{opacity:1}100%{transform:translate(16px,-23px);opacity:.14}}
 @media(max-width:850px){
 body[data-view=home] main{padding-top:16px}
 body[data-view=home] .landscape{display:block;padding:0;min-height:0;border-radius:21px}
 .landscape .sky{height:clamp(172px,43vw,245px);mask-image:linear-gradient(#000 84%,transparent)}
 .sky:after{background:linear-gradient(0deg,#172e4a77,transparent 33%)}
 body[data-view=home] .landscape .overview{width:auto;margin:calc(clamp(172px,43vw,245px) - 25px) 10px 10px;padding:16px 18px;border-radius:16px;background:linear-gradient(125deg,#294560a6,#0b172bba)}
-body[data-scene=plain] .landscape .overview{margin-top:52px}
 body[data-view=home] .landscape{background:linear-gradient(#1b4364,#193b58 55%,#132235)}
 body[data-view=home] .overview h1{font-size:27px;margin:0 0 10px}
 .overview .kicker{display:none}
@@ -274,4 +270,20 @@ body[data-view=home] .landscape .overview{padding:14px}
 body[data-view=home] .overview h1{font-size:23px}
 #lab .palette22 button{gap:5px 8px}
 }
-@media print{#studioNav,.sky,.style22{display:none!important}}
+@media print{#studioNav,.sky,.style22{display:none!important}}/* Interaktives Alpenpanorama */
+.landscape .sky{pointer-events:auto;cursor:pointer;touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent}
+.landscape .sky:focus-visible{outline:2px solid white;outline-offset:-4px}
+.sky>svg{transform:scale(1.021);transform-origin:75% 55%}
+.sky :is(.stars22,.clouds22,.sun23,.peaks23,.trees23,.house23){transition:transform .85s cubic-bezier(.16,.76,.26,1)}
+.sky .trees23{transform-origin:bottom center;scale:1.027}
+.sky .effect23{pointer-events:none}
+.landscape .overview:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .55s;background:radial-gradient(ellipse at var(--beam-x,50%) var(--beam-y,50%),#d3fbff24,transparent 70%)}
+.landscape:hover .overview:before{opacity:1}
+body:is(.low,[data-motion=off]) .sky{cursor:default}
+body:is(.low,[data-motion=off]) .sky :is(.stars22,.clouds22,.sun23,.peaks23,.trees23,.house23){transform:none!important}
+body:is(.low,[data-motion=off]) .overview:before{display:none}
+@media(prefers-reduced-motion:reduce){
+.landscape .sky{cursor:default}
+.landscape .overview:before{display:none}
+.sky :is(.stars22,.clouds22,.sun23,.peaks23,.trees23,.house23){transform:none!important}
+}
