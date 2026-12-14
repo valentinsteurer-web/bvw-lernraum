@@ -151,7 +151,7 @@ function dashboard(){
 
     <nav id=studioNav aria-label="Lernwerkzeuge"></nav>
     <section id="homeRead" class="homePane">
-    <div class="section-title row"><h2>Deine Lernteile</h2><div class="section-links"><button class="highlight" onclick="openDirectory()">${icon('grid',16)} Alle Kapitel</button><button class=highlight onclick="recaps()">${icon('list',18)} Kurzfassungen</button></div></div>
+    <div class="section-title row"><h2>Deine Lernteile</h2><div class="section-links"><button class="highlight" onclick="openDirectory()">${icon('grid',16)} Alle Kapitel</button></div></div>
     <div class=modules>${modules}</div>
     </section>
     <section id="homePractice" class="homePane" hidden>
@@ -166,9 +166,21 @@ function dashboard(){
     <div class="quick-actions">
       <button onclick="startSprint()">${icon('timer',18)} ${sprintEnd?'Kurzrunde fortsetzen':'10 Minuten üben'}</button>
       <button onclick="openWordReview()">${icon('file',18)} 40 Fragen aus BVW SA</button>
-      <button onclick="showCards()">${icon('book',18)} Karteikarten</button>
-      <button onclick="showGlossary()">${icon('list',18)} Abkürzungen</button>
     </div>
+    </section>
+    <section id="homeTerms" class="homePane" hidden>
+      <div class="section-title row"><h2>Begriffe & Kurzfassungen</h2></div>
+      <div class="paneLinks">
+        <button onclick="showCards()">${icon('book',21)}<b>Karteikarten</b>${icon('arrow',17)}</button>
+        <button data-do="cover">${icon('quiz',21)}<b>Definitionen abdecken</b>${icon('arrow',17)}</button>
+        <button data-do="pair">${icon('grid',21)}<b>Begriffe vergleichen</b>${icon('arrow',17)}</button>
+        <button data-do="briefs">${icon('file',21)}<b>Kurzfassungen</b>${icon('arrow',17)}</button>
+      </div>
+      <div class="quick-actions">
+        <button onclick="showGlossary('',false)">${icon('search',18)} Begriffe nachschlagen</button>
+        <button onclick="showGlossary()">${icon('list',18)} Abkürzungen</button>
+        <button onclick="savedSearches()">${icon('star',18)} Meine Begriffe</button>
+      </div>
     </section>
     <section id="homePersonal" class="homePane" hidden>
       <div class="section-title row"><h2>Mein Bereich</h2><button class="highlight" onclick="showInsights()">Lernstand</button></div>
@@ -1219,9 +1231,9 @@ function initCards(){
   };
 }
 const abbrevs='FM-GwG EVI GISA ABGB UGB KSchG FAGG VGG ECG PHG VKrG AGB B2B B2C C2C OG KG GmbH AG GesbR FlexKapG e.U. KöSt KESt ESt USt BWG FMA EZB EBA EURIBOR ETF KGV SRI BIB ppa. i.V.'.split(' ');
-function showGlossary(id=''){
+function showGlossary(id='',onlyAbbreviations=!id){
   const filter=$('dictionary-search'),abbr=$('dictionary-short');
-  abbr.checked=!id;filter.value='';
+  abbr.checked=onlyAbbreviations;filter.value='';
   $('dictionary-title').textContent=id?'Begriffe im Kapitel':'Begriffe und Abkürzungen';
   function draw(){
     const k=lexKey(filter.value);
@@ -1896,14 +1908,7 @@ function homeExtras(){
     link.onclick=()=>resumeStudy(pos);
     if(continueAt()===last)resume.onclick=link.onclick;
   }
-  const cards=main.querySelector('.quick-actions button[onclick="showCards()"]');
-  if(cards){
-    const btn=document.createElement('button');
-    btn.className='tone1';btn.onclick=showCards;
-    btn.innerHTML='<span class=tile>'+icon('book',23)+'</span><span>Karteikarten<small>Begriffe festigen</small></span>'+icon('more',18);
-    main.querySelector('.practice').append(btn);
-    cards.innerHTML=icon('star',18)+' Meine Begriffe';cards.setAttribute('onclick','savedSearches()');
-  }
+
 }
 function resumeStudy(pos){
   go(last.n,pos.chapter);
