@@ -284,10 +284,10 @@ function statsPlan(){
 }
 actions.plan=statsPlan;
 actions.topic=id=>{box.close();practiceChapter(id)};
-function batch(entries){
+function batch(entries,scope='all'){
   if(!entries.length){notifyStudy('Keine passenden Fragen.');return}
   if(sprintEnd){notifyStudy('Beende zuerst die Kurzrunde.');return}
-  box.close();quizTopic.value='all';currentTopic='all';roundTopics.clear();
+  box.close();quizTopic.value=scope;currentTopic=scope;roundTopics.clear();
   quizHistory=[];quizPosition=-1;pendingQuiz=new Set();quizQueue=shuffle(entries);
   nextQuizQuestion();quiz.showModal();
 }
@@ -703,7 +703,7 @@ actions.design=()=>{
   ${tickBox('eco20','Leistungsmodus · weniger Effekte und Bewegung',data.low)}
   ${tickBox('animations20','Animationen zulassen',preferences.motionPref!=='off')}
   <details><summary>Startseite anpassen</summary>${[['modules','Lernteile'],['practice','Üben und wiederholen'],['quick-actions','Schnellzugriffe']].map(([name,label])=>tickBox('show-'+name,label,!data.hide.includes(name))).join('')}</details>
-  <div class="labRow">${btn('tour:0','Funktionen')}${btn('keys','Tastenkürzel')}${btn('updates','Was ist neu?')}</div>
+  <div class="labRow">${btn('help27','Funktionen')}${btn('keys','Tastenkürzel')}${btn('updates','Was ist neu?')}</div>
   <details><summary>App, Offline-Modus und Datensicherung</summary>${pane('App & Offline-Modus','<p id="offline20">'+h(offlineState)+'</p>'+btn('install','Installation')+'<p id="installHelp"></p>')}
   ${pane('Fortschritt übertragen','<p>Speichere Lernstand, Notizen, Markierungen, eigene Fragen und Ergebnisse als Datei. Die Datei enthält deine Antworten im Klartext. Eigene hochgeladene Dokumente und laufende Prüfungen bleiben auf diesem Gerät.</p>'+btn('export','Datei speichern')+btn('import','Datei einlesen')+'<input type="file" id="import20" accept=".json" hidden><div id="importMessage" role="status"></div>')}</details>`);
   bindPalettes();
@@ -805,11 +805,16 @@ quiz.addEventListener('cancel',saveRound);
 quiz.querySelector('form').addEventListener('submit',saveRound);
 window.addEventListener('pagehide',saveRound);
 document.addEventListener('visibilitychange',saveRound);
+
 const failed=()=>quizEntries.filter(x=>statFor(x)?.run===0);
 function prepareHome(){
  const scene=main.querySelector('.landscape');
  scene.dataset.pane=currentPane;
  if(!scene.querySelector('.mini25')){
+  const nav=$('studioNav'),bar=document.createElement('div');
+  bar.id='bar27';nav.before(bar);
+  bar.innerHTML=btn('help27','<span aria-hidden="true">?</span> Funktionen','help27');
+  bar.append(nav);
   scene.insertAdjacentHTML('beforeend','<div class="mini25"></div>');
   allQ('.subject',main).forEach((el,i)=>{
    const list=topics(i+1);
@@ -852,24 +857,45 @@ function slideTab(){
  const nav=$('studioNav'),selected=nav?.querySelector('[aria-pressed=true]');
  if(!selected)return;
  nav.style.setProperty('--pos',selected.offsetLeft+'px');nav.style.setProperty('--size',selected.offsetWidth+'px');
- nav.style.top=document.querySelector('header').getBoundingClientRect().height+5+'px';
+ nav.parentElement.style.top=document.querySelector('header').getBoundingClientRect().height+5+'px';
 }
 window.addEventListener('resize',slideTab);
 document.fonts.ready.then(slideTab);
 actions.transfer=()=>{actions.design();$('import20').closest('details').open=true;$('import20').scrollIntoView({block:'center'})};
 actions.round25=()=>{
  if(sprintEnd){$('quiz-launch').click();return}
- screen('round','Abfragen','<div class="pair20"><label>Thema<select id="pickChapter">'+options([['','Alle Lernteile'],...parts.map(n=>[n,'Lernteil '+n]),...chapters.map(c=>[c.id,c.title])],'')+'</select></label><label>Format<select id="pickFormat"><option value="">Gemischt</option><option value="free">Freitext</option><option value="pick">Auswahl</option><option value="match">Zuordnen</option></select></label><label>Schwierigkeit<select id="pickLevel">'+$('level').innerHTML+'</select></label><label>Anzahl<select id="pickCount">'+roundSize.innerHTML+'</select></label></div><p id="pool25"></p><div class="labRow">'+btn('begin25','Runde starten','primary')+btn('normal25','Normale Abfrage')+'</div>');
+ screen('round','Abfragen','<div class="parts27" role="group" aria-label="Lernteil">'+[0,...parts].map(n=>btn('part27:'+n,'<small>'+(n?'Lernteil '+n:'Gemischt')+'</small><b>'+(n?h(shortTitles[n]):'Alle Lernteile')+'</b>', 'tone'+n)).join('')+'</div><label>Kapitel<select id="pickChapter"></select></label><div class="filters27"><label>Format<select id="pickFormat"><option value="">Gemischt</option><option value="free">Freitext</option><option value="pick">Auswahl</option><option value="match">Zuordnen</option></select></label><label>Schwierigkeit<select id="pickLevel">'+$('level').innerHTML+'</select></label><label>Anzahl<select id="pickCount">'+roundSize.innerHTML+'</select></label></div><p id="pool25"></p><div class="labRow">'+btn('begin25','Runde starten','primary')+btn('normal25','Normale Abfrage')+'</div>');
  let pool;
  const refresh=()=>{
- const scope=$('pickChapter').value,fmt=$('pickFormat').value,l=$('pickLevel').value;
+ const scope=$('pickChapter').value||selectedPart,fmt=$('pickFormat').value,l=$('pickLevel').value;
  pool=quizEntries.filter(e=>(!scope||scope==e.section.n||scope===e.section.id)&&(!fmt||fmt===(e.type||'free'))&&(l==='all'||levelOf(e)===l));
  $('pool25').textContent=pool.length?'Du übst '+Math.min(pool.length,+$('pickCount').value||pool.length)+' von '+pool.length+' passenden Fragen.':'Keine passenden Fragen. Ändere einen Filter.';
  body.querySelector('[data-do=begin25]').disabled=!pool.length;
  };
- allQ('select',body).forEach(x=>x.onchange=refresh);refresh();
+ allQ('select',body).forEach(x=>x.onchange=refresh);
+ let selectedPart=0;
+ actions.part27=value=>{
+  selectedPart=Number(value);
+  for(const b of allQ('.parts27 button',body))b.setAttribute('aria-pressed',String(b.dataset.do==='part27:'+value));
+  const select=$('pickChapter');
+  select.replaceChildren(new Option(selectedPart?'Ganzer Lernteil '+value:'Alle Kapitel',''));
+  for(const n of parts.filter(n=>!selectedPart||n===selectedPart)){
+   const group=document.createElement('optgroup');
+   group.label='Teil '+n+' · '+shortTitles[n];
+   topics(n).forEach((c,i)=>{
+    const count=quizEntries.filter(x=>x.section.id===c.id).length;
+    if(count)group.append(new Option(n+'.'+(i+1)+'  '+c.title,c.id));
+   });
+   select.append(group);
+  }
+  refresh();
+ };
+ actions.part27('0');
  actions.normal25=()=>{box.close();$('quiz-launch').click()};
- actions.begin25=()=>{const n=+$('pickCount').value;batch(shuffle(pool).sort((a,b)=>priority(b)-priority(a)).slice(0,n||pool.length))};
+ actions.begin25=()=>{const n=+$('pickCount').value;
+ if(!sprintEnd){roundSize.value=String(n);$('level').value=$('pickLevel').value}
+ const scope=$('pickChapter').value||(selectedPart?'part-'+selectedPart:'all');
+ batch(shuffle(pool).sort((a,b)=>priority(b)-priority(a)).slice(0,n||pool.length),scope)};
 };
 $('quiz-question').insertAdjacentHTML('afterend','<details id="tip25"><summary>Hinweis</summary><span></span></details>');
 new MutationObserver(()=>{
@@ -954,6 +980,28 @@ actions.split=()=>{
 };
 actions.end25=()=>$('side25')?.remove();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))actions.end25()});
+
+for(const n of parts){
+ const group=quizTopic.querySelector('[value="part-'+n+'"]')?.parentElement;
+ if(group?.tagName!=='OPTGROUP')continue;
+ group.label='Teil '+n+' · '+shortTitles[n];
+ [...group.children].forEach((o,i)=>{
+   const c=chapter(o.value);
+   o.textContent=i&&c?n+'.'+(topics(n).indexOf(c)+1)+'  '+c.title:'Ganzer Lernteil '+n+' · '+shortTitles[n];
+ });
+}
+actions.help27=()=>{
+ const items=[
+ ['Markieren und erklären','Wähle ein Wort im Lerntext aus. Am Handy hältst du es kurz gedrückt. „Erklären“ zeigt die Bedeutung, „Markieren“ hebt die Stelle hervor. Tippe auf die Markierung für Notizen und Lernkarten.'],
+ ['Lernteile und Lesewerkzeuge','Öffne unter einer Lernkarte „Kapitel“ für den direkten Einstieg. Im Kapitel findest du unter „Lesewerkzeuge“ die geteilte Ansicht zum Nachschlagen und die Druckansicht.'],
+ ['Üben und Fehlertraining','Wähle unter „Üben“ → „Abfragen“ zuerst den Lernteil und dann bei Bedarf ein Kapitel. Lege Format, Schwierigkeit und Anzahl fest. „Fehlertraining“ wiederholt zuletzt falsch beantwortete Fragen.'],
+ ['Probe-Schularbeit und Prüfungsstudio','Die Probe enthält drei Praxisfälle. Im Prüfungsstudio stellst du deine eigene Variante mit Zeitlimit zusammen. Freitext vergleichst du nach der Abgabe mit der Lösung.'],
+ ['Begriffe und Kurzfassungen','Suche nach einem Wort oder einer Erklärung. Speichere Favoriten mit dem Stern, vergleiche zwei Begriffe oder übe mit Karteikarten. Unter „Kurzfassungen“ findest du die Kapitel im Überblick.'],
+ ['Mein Bereich und Sicherung','Stelle im Lernplan deinen Prüfungstermin ein. Der Lernstand bleibt in diesem Browser. Mit „Lernstand sichern“ und „Lernstand übertragen“ nimmst du ihn auf ein anderes Gerät mit.'],
+ ['Alpen und Einstellungen','Tippe auf den See, das Boot, die Hütte oder den Himmel. Über den Regler oben rechts erreichst du die Einstellungen für Farben, Leseseite und Animationen.']
+ ];
+ screen('help27','Funktionen',items.map(([t,desc],i)=>'<details '+(!i?'open':'')+'><summary>'+h(t)+'</summary><p>'+h(desc)+'</p></details>').join('')+'<div class="labRow">'+btn('keys','Tastenkürzel')+btn('design','Darstellung')+'</div>');
+};
 
 document.body.insertAdjacentHTML('beforeend','<section id="print20"></section><div id="tools20"><button id="undo20" data-do="undo" hidden>Markierung zurückholen</button></div>');
 const toolButton=btn('design','Darstellung, App & Sicherung');
