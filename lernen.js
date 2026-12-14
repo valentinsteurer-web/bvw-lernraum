@@ -630,6 +630,7 @@ let askChapter;
 let priorQuestion;
 function openAsk(chapter,selection=''){
   askChapter=chapter;
+  askDialog.dataset.part=chapter?.n||document.body.dataset.part||'1';
   $('lex-list').open=false;
   askDialog.classList.toggle('explaining',!!selection);
   $('edit-selection').hidden=!selection;

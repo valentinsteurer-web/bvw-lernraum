@@ -451,6 +451,7 @@ function positionSelection(){
     (!clip||r.right>clip.left&&r.left<clip.right&&r.bottom>clip.top&&r.top<clip.bottom));
   if(!visible.length)return dismissSelection();
   markedTerm={term,section:chapter(paper.dataset.chapter||paper.id)};
+  explainButton.dataset.part=paper.dataset.part;
   const passage=selectedPassage(range,start,end);
   markedTerm.passage=passage;
   $('mark-selection').hidden=!passage;
