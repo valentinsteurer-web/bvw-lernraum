@@ -149,12 +149,15 @@ function dashboard(){
       </div>
     </section>
 
-    <div id=studyPlan></div>
     <nav id=studioNav aria-label="Lernwerkzeuge"></nav>
-    ${recommendation()}
+    <section id="homeRead" class="homePane">
     <div class="section-title row"><h2>Deine Lernteile</h2><div class="section-links"><button class="highlight" onclick="openDirectory()">${icon('grid',16)} Alle Kapitel</button><button class=highlight onclick="recaps()">${icon('list',18)} Kurzfassungen</button></div></div>
     <div class=modules>${modules}</div>
+    </section>
+    <section id="homePractice" class="homePane" hidden>
     <div class="section-title row"><h2>Üben und wiederholen</h2><button class="highlight open-insights" onclick="showInsights()">${icon('chart',18)} Lernstand</button></div>
+    <div id="playLinks" class="paneLinks"></div>
+    ${recommendation()}
     <div class=practice>
       <button onclick="$('quiz-launch').click()" class=tone2><span class=tile>${icon('quiz',23)}</span><span>Abfragen<small>${quizEntries.length} Fragen · 3 Formate</small></span>${icon('more',18)}</button>
       <button onclick="$('exam-launch').click()" class="tone3 featured"><span class=tile>${icon('exam',23)}</span><span>Probe-Schularbeit<small>${examCases.length} Praxisfälle · ${examCases.flatMap(e=>e.tasks).length} Aufgaben</small></span>${icon('more',18)}</button>
@@ -166,6 +169,11 @@ function dashboard(){
       <button onclick="showCards()">${icon('book',18)} Karteikarten</button>
       <button onclick="showGlossary()">${icon('list',18)} Abkürzungen</button>
     </div>
+    </section>
+    <section id="homePersonal" class="homePane" hidden>
+      <div class="section-title row"><h2>Mein Bereich</h2><button class="highlight" onclick="showInsights()">Lernstand</button></div>
+      <div id="studyPlan"></div><div id="personalLinks" class="paneLinks"></div>
+    </section>
     <footer class="row home-footer"><small>${memoryOnly?'Fortschritt nur in dieser Sitzung verfügbar.':'Dein Fortschritt bleibt in diesem Browser.'}</small><button class=add-btn onclick="add.showModal()">${icon('plus',17)} Stoff hinzufügen${extra.length?' ('+extra.length+')':''}</button></footer>`;
 }
 function refreshDashboard(){
