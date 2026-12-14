@@ -7,7 +7,7 @@
 <meta name=theme-color content="#0c121c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2372e1cd'/%3E%3Cpath d='M5 8L16 11L27 8V22L16 25L5 22ZM16 11V25' stroke='%23132332' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <link rel=stylesheet href="basis.css">
-<link rel=stylesheet href="lernraum.css?v=14">
+<link rel=stylesheet href="lernraum.css?v=15">
 </head>
 <body>
 <header><div class=bar>
@@ -125,7 +125,7 @@
   </div>
   <div class="row quiz-actions"><button id=quiz-repeat>Nochmal üben (0)</button><button id=exam-launch class=primary>Probe-Schularbeit und Praxisfälle</button></div>
   <div class=round-line><span id=quiz-step></span><button id=view-round type=button aria-controls=round-summary aria-expanded=false>Auswertung</button></div>
-  <progress id=quiz-progress max=1 value=0></progress>
+  <div id="quiz-steps" aria-hidden="true" hidden></div><progress id=quiz-progress max=1 value=0></progress>
   <section id=round-summary aria-live=polite hidden></section>
   <section class="quiz-paper challenge" aria-live=polite aria-atomic=true>
     <div class="challenge-top"><small id=quiz-chapter></small><span id="format-tag"></span></div>
@@ -147,5 +147,5 @@
 <script src="stoff.js?v=13"></script>
 <script src="begriffe.js?v=13"></script>
 <script src="lernen.js?v=13"></script>
-<script src="lernraum.js?v=13"></script>
+<script src="lernraum.js?v=15"></script>
 </body></html>

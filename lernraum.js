@@ -123,25 +123,27 @@ function dashboard(){
   const modules=parts.map(n=>{
     const list=topics(n),num=countDone(list);
     return `<section class="subject tone${n}">
-    <button class="module" onclick="go(${n})">
-      ${moduleArt(n)}<span class=module-head><span class=tile>${icon(icons[n],22)}</span><span class=tag>Lernteil 0${n}</span>${icon('up',19)}</span>
+    <div class="module">
+      ${moduleArt(n)}<span class=module-head><span class=tile>${icon(icons[n],26)}</span><span class=tag>Lernteil 0${n}</span></span>
       <span class=module-title>${shortTitles[n]}</span>
       <span class=module-meta>${num} von ${list.length} Kapiteln gelernt</span><span class="meter chapter-strip" aria-hidden="true">${list.map(s=>`<i class="${completed.has(s.id)?'filled':''}"></i>`).join('')}</span>
-    </button>
-    <div class="subject-buttons"><button onclick="go(${n})">${icon('book',16)} Lesen</button>
-    <button onclick="practiceChapter('part-${n}')" title="${esc(quizStats(n))}">${icon('quiz',16)} Üben · ${quizCount(n)}</button></div></section>`;
+    </div>
+    <div class="subject-buttons"><button aria-label="${shortTitles[n]} lesen" onclick="go(${n})">${icon('book',16)} Lesen</button>
+    <button aria-label="${shortTitles[n]} üben" onclick="practiceChapter('part-${n}')" title="${esc(quizStats(n))}">${icon('quiz',16)} Üben · ${quizCount(n)}</button></div></section>`;
   }).join('');
   main.innerHTML=`
     <section class=landscape>
       <div class=overview>
         <div class=kicker>${icon('cap',19)} Prüfungsvorbereitung</div>
         <h1>${learned?'Alle Kapitel gelernt!':'BVW-Schularbeit'}</h1>
-        <div class="hero-progress">${meter(amount,total)}<span>${amount} von ${total} Kapiteln gelernt</span></div>
+        <div class="journey-status">${progressRing(amount,total,'Kapitel gelernt')}<div><b>${amount} von ${total} Kapiteln gelernt</b>
+          ${last?`<button onclick="go(${last.n},'${last.id}')">Zuletzt · ${esc(last.title)}</button>`:`<span>3 Lernteile · ${quizEntries.length} Übungsfragen</span>`}
+        </div></div>
         <div class=hero-actions>
           <div class=resume><button class=primary onclick="go(${target.n},'${target.id}')">${learned?'Wiederholen':last?'Weiterlernen':'Lernen starten'} ${icon('arrow',18)}</button></div>
           <button class="quick-five" onclick="quickFive()">${icon('quiz',18)} ${sprintEnd?'Kurzrunde':'5 Fragen üben'}</button>
         </div>
-        ${last?'<p class=resume-title>'+esc(target.title)+'</p>':''}
+
       </div>
     </section>
 
@@ -228,16 +230,29 @@ function openDirectory(){
   list.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});
 }
 
+const sectionState=new Map();
+function chapterRow(s,active){
+  const sections=lessonItems(s).filter(x=>x.label);
+  const expanded=sectionState.get(s.id)??active;
+  const pos=topics(s.n).indexOf(s);
+  const num=completed.has(s.id)?'✓':pos<0?'+':String(pos+1).padStart(2,'0');
+  const glossary=lexRows.some(row=>row.section===s);
+  const children=sections.length||glossary;
+  return `<div class="nav-unit${active?' current':''}">
+    <button class="sub chapter-link ${active?'chosen':''}" data-key="${s.id}" ${active?'aria-current="location"':''}><span class="chapter-index">${num}</span><span>${esc(s.title)}</span></button>
+    ${children?`<button class="disclose" aria-label="Unterkapitel von ${esc(s.title)}" aria-controls="outline-${s.id}" aria-expanded="${expanded}" data-disclose="${s.id}">${icon('more',16)}</button>`:''}
+    </div>
+    <div class="outline" id="outline-${s.id}" ${expanded?'':'hidden'}>
+    ${glossary?`<button class="sub subdetail navterms" onclick="closeMenu();showGlossary('${s.id}')">Begriffe nachschlagen</button>`:''}
+    ${sections.map(entry=>`<button class="sub subdetail" data-key="${entry.id}">${esc(entry.label)}</button>`).join('')}</div>`;
+}
 function navigation(id){
   setJourney(id);
   const pos=nav.scrollTop;
   nav.dataset.part=part;
   nav.innerHTML='<div class="rail-top">'+headerLink()+'<button onclick="openDirectory()" aria-label="Alle Kapitel" title="Alle Kapitel">'+icon('grid',18)+'</button></div><div class=eyebrow>Lernteile</div>'+parts.map(n=>
     `<button class="group tone${n} ${part===n?'active':''}" onclick="go(${n})">${icon(icons[n],20)}<span>${shortTitles[n]}</span>${icon('more',15)}</button>`+
-    (part!==n?'':all(n).filter(s=>s.blocks.length&&s.kind!=='Title').map(s=>
-      `<button class="sub chapter-link ${s.id===id?'chosen':''}" data-key="${s.id}" ${s.id===id?'aria-current="location"':''}>${chapterIcon(s)}<span>${esc(s.title)}</span></button>`+
-      (s.id===id?(lexRows.some(r=>r.section===s)?'<button class="sub subdetail navterms" onclick="closeMenu();showGlossary(\''+s.id+'\')">Begriffe nachschlagen</button>':'')+lessonItems(s).map(({id,label})=>label?'<button class="sub subdetail" data-key="'+id+'">'+esc(label)+'</button>':'').join(''):'')
-    ).join(''))
+    (part!==n?'':all(n).filter(s=>s.blocks.length&&s.kind!=='Title').map(s=>chapterRow(s,s.id===id)).join(''))
   ).join('')+`<footer><button onclick="recaps()">${icon('list',18)} Kurzfassungen</button>
     <button onclick="closeMenu();openWordReview(part)">${icon('file',17)} Fragen aus BVW SA</button>
     <button class=gold onclick="$('exam-launch').click()">${icon('exam',18)} Probe-Schularbeit</button>
@@ -249,7 +264,16 @@ function navigation(id){
       nav.scrollTop=selected.offsetTop-100;
   }
 }
-nav.onclick=e=>{const key=e.target.closest('[data-key]')?.dataset.key;if(key)go(part,key)};
+nav.onclick=e=>{
+  const toggle=e.target.closest('[data-disclose]');
+  if(toggle){
+    const id=toggle.dataset.disclose,open=toggle.getAttribute('aria-expanded')!=='true';
+    sectionState.set(id,open);
+    toggle.setAttribute('aria-expanded',String(open));
+    $('outline-'+id).hidden=!open;
+    return;
+  }
+  const key=e.target.closest('[data-key]')?.dataset.key;if(key)go(part,key)};
 function learnedButton(s){
   const done=completed.has(s.id);
   return `<button class=done data-complete="${s.id}" aria-pressed="${done}">${icon('check',16)} ${done?'Gelernt':'Als gelernt markieren'}</button>`;
@@ -284,6 +308,15 @@ function go(n,id,term='',type=''){
     <h1 id="${h.id}">${esc(title(n))}</h1><div class=row><button onclick="practiceChapter('part-${n}')">${icon('quiz',17)} ${quizCount(n)} Fragen üben</button><button onclick="recaps();$('kurz${n}').scrollIntoView()">${icon('list',17)} Kurzfassungen</button></div></section>`+
     list.filter(s=>s.blocks.length).map(article).join('')+
     '<footer class=row>'+headerLink()+parts.map(i=>'<button class="'+(n===i?'chosen':'')+'" onclick="go('+i+')">Lernteil '+i+'</button>').join('')+'</footer>';
+  main.querySelectorAll('article.paper > p.target, article.paper > .study-note > p:not(.source-note)').forEach(p=>{
+    if(p.childElementCount)return;
+    const match=p.textContent.match(/^(?:Der |Die |Das |Ein |Eine )?(Kaufvertrag|Firmenbuch|Prokura|Handlungsvollmacht|Gewährleistung|Eigentumsvorbehalt|Anleihe|Aktie|Verkäufer|Käufer|Firma|Verpackung|Vollmacht|Rechtsform|Bank|Fonds|GmbH|AG|AGB|Angebot|Skonto|Rabatt)(?= )/);
+    if(!match)return;
+    const start=match[0].length-match[1].length;
+    const range=document.createRange();
+    range.setStart(p.firstChild,start);range.setEnd(p.firstChild,match[0].length);
+    range.surroundContents(document.createElement('strong'));
+  });
   paintMarks();
   const el=id&&main.contains($(id))&&$(id);
   if(!el)return scrollTo(0,0);
@@ -1508,6 +1541,15 @@ function updateQuizProgress(){
   const ratio=sprintEnd?1-timeLeft/600000:number/Math.max(1,total);
   const count=sprintEnd?sprintResults.length:checked.length;
   $('quiz-step').textContent=(sprintEnd?'Kurzrunde':(page.retry?'Wiederholung ':'Frage ')+number+' von '+total)+' · '+count+' geprüft';
+  const tracker=$('quiz-steps');
+  const brief=!sprintEnd&&total<=20;
+  tracker.hidden=!brief;
+  $('quiz-progress').hidden=brief;
+  tracker.innerHTML=brief?Array.from({length:total},(_,i)=>{
+    const step=quizHistory[first+i];
+    const state=step?.graded?(step.ok?'pass':'miss'):'';
+    return `<i class="${state}${i+1===number?' here':''}"></i>`;
+  }).join(''):'';
   $('quiz-progress').value=Math.min(1,ratio);
   $('quiz-progress').setAttribute('aria-label',sprintEnd?'Verstrichene Zeit':'Position in der Fragerunde');
   $('quiz').dataset.part=page.entry.section.n;

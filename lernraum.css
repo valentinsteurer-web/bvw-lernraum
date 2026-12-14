@@ -1176,3 +1176,114 @@ body[data-view=read] .bar .quiz-launch{background:var(--tone);border-color:var(-
 #quiz .quiz-actions button#exam-launch:hover{background:#203149}
 #quiz #quiz-reveal{background:var(--tone);color:#101c29}
 .paper .chapter-tools button:not(.done[aria-pressed=true]){border-color:color-mix(in srgb,var(--ink) 24%,white)}
+
+/* Übersicht */
+body{background:radial-gradient(ellipse at 32% 0,#142338 0,transparent 58%) fixed,#0a111e}
+.landscape{border-radius:24px;box-shadow:0 12px 32px #0002,inset 0 0 0 1px #accce02b}
+body[data-view=home] .overview{padding:30px 38px}
+.overview h1{margin:8px 0 14px}
+.journey-status{display:flex;gap:14px;align-items:center;margin-bottom:21px}
+.journey-status .progress-ring{width:55px}
+.journey-status>div{display:grid;min-width:0;gap:4px}
+.journey-status>div b{font-size:16px;letter-spacing:-.02em;color:white}
+.journey-status>div span,.journey-status button{color:#c3d6e5;font-size:13px;font-weight:470}
+.journey-status button{display:block;text-align:left;background:none;border:0;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.journey-status button:hover{color:#93f4e3;text-decoration:underline}
+.hero-actions button{min-height:46px}
+.subject{isolation:isolate;position:relative;background:radial-gradient(ellipse at 100% -40%,var(--dim),transparent 80%),linear-gradient(130deg,#1b2b40,#111e30);border-color:#314359;box-shadow:0 10px 24px #02091633}
+.subject .module,.subject .module:hover{padding:19px 21px 16px}
+.subject .module-head .tile{width:46px;height:46px;border-radius:14px}
+.subject .module-art{right:4%;top:7px;opacity:.28;width:30%}
+.subject-buttons{padding:0 20px 19px}
+.subject-buttons button{border-radius:12px;min-height:44px}
+.subject-buttons button:first-child{position:static;transform:none}
+.subject-buttons button:first-child:after{content:"";position:absolute;inset:0;z-index:1}
+.subject-buttons button:last-child{position:relative;z-index:2}
+.subject-buttons button:first-child:active{filter:none}
+.subject .module-head .tag{font-size:11px}
+.subject .module-title{font-size:clamp(17px,1.42vw,20px)}
+.subject .module-meta{font-size:13px}
+body[data-view=home] .section-title{margin:24px 0 13px}
+.section-title .section-links button,.section-title .highlight.open-insights{background:none;border-color:transparent;color:#cedcec}
+.section-title .section-links button:hover,.section-title .highlight.open-insights:hover{background:#1b2a40}
+.quick-actions{background:#111c2c;border:0}
+.quick-actions button:hover{background:#203149}
+/* Inhaltsverzeichnis */
+#nav .nav-unit{display:flex;align-items:center;border-radius:11px;margin:3px 0}
+#nav .nav-unit.current{background:var(--dim);box-shadow:inset 3px 0 var(--tone)}
+#nav .nav-unit .chapter-link{align-items:center;flex:1;min-width:0;gap:9px;padding:11px 6px 11px 10px;line-height:1.4;margin:0;font-size:13.5px}
+#nav .nav-unit .chosen{background:none;box-shadow:none}
+#nav .nav-unit:hover{background:#1c3045}
+#nav .chapter-index{font-variant-numeric:tabular-nums;font-size:11px;font-weight:660;flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:7px;color:#a8bed4;background:#ffffff0b}
+#nav .current .chapter-index{background:var(--tone);color:#132332}
+#nav .disclose{display:grid;place-items:center;width:34px;height:38px;flex:none;background:none;border:0;color:#b1c8df;padding:0}
+#nav .disclose:hover{background:#ffffff10}
+#nav .disclose[aria-expanded=true] svg{transform:rotate(90deg)}
+#nav .outline .subdetail{padding:8px 12px;line-height:1.45;margin-left:21px;width:calc(100% - 21px)}
+#nav .outline:not([hidden]){margin:6px 0 10px}
+#nav .group{line-height:1.4}
+#nav .group span{flex:1}
+body[data-view=read] .paper>h2{letter-spacing:-.035em;text-wrap:pretty}
+.paper h3.subheading,.paper .study-note h3{margin-top:1.38em;margin-bottom:.5em;letter-spacing:-.018em}
+.paper .study-note p strong,.paper .learning-list strong{font-weight:670;color:var(--ink)}
+.paper .chapter-recap{border:0;border-left:3px solid var(--ink);background:color-mix(in srgb,var(--tint) 62%,white);margin:22px 0;padding:17px 20px}
+.paper .chapter-recap h3{font-size:1em}
+.paper .chapter-recap p{line-height:1.6}
+/* Übungsrunde */
+#quiz-steps{display:flex;gap:5px;height:6px;margin:7px 0 16px}
+#quiz-steps i{flex:1;border-radius:9px;background:#364a63}
+#quiz-steps .here{outline:2px solid var(--tone);outline-offset:1px}
+#quiz-steps .pass{background:#78dfbd}
+#quiz-steps .miss{background:#ffa792}
+#quiz #answer-options .pick-option{border-radius:15px;min-height:72px;background:linear-gradient(140deg,#1b2e44,#142236);border-color:#374e66;box-shadow:0 4px 10px #0001}
+#quiz #answer-options .pick-option:has(:checked){background:var(--dim);border-color:var(--tone)}
+#quiz #answer-options .pick-option[data-result=right]{background:#143b36;border-color:#45dba7}
+#quiz #answer-options .pick-option[data-result=wrong]{background:#412c35;border-color:#fb9a89}
+#quiz .letter{border-radius:10px;width:34px;height:34px}
+#quiz .match-option{background:#15253a;border-radius:12px;padding:10px 14px}
+#quiz select[data-result=right]{border-color:#45dba7}
+#quiz select[data-result=wrong]{border-color:#fb9a89}
+@media(min-width:851px) and (max-width:1060px){#nav .nav-unit .chapter-link{font-size:12.5px;gap:5px}}
+@media(max-width:850px){
+ #nav .disclose{width:42px;height:44px}
+ .subject .module,.subject .module:hover{padding:15px 13px}
+ .subject-buttons{padding:0 12px 14px}
+ .subject .module-art{width:24%;top:15px}
+ body[data-view=home] .overview{padding:24px}
+}
+@media(max-width:700px){
+ body[data-view=home] .overview{padding:88px 16px 18px}
+ .overview h1{margin:5px 0 10px}
+ .journey-status{margin-bottom:14px;gap:10px}
+ .journey-status .progress-ring{width:44px}
+ .journey-status .progress-ring b{font-size:13px}
+ .journey-status>div b{font-size:14px}
+ .journey-status>div span,.journey-status button{font-size:12px}
+ body[data-view=home] .section-title{margin:16px 0 8px}
+ .subject .module,.subject .module:hover{padding:13px 15px 11px}
+ .subject .module-title{font-size:16px}
+ .subject .module-meta{font-size:12px}
+ .subject .module-head .tile{width:41px;height:41px}
+ .subject .module-head .tag{font-size:10px}
+ .subject .module-title,.subject .module-meta{grid-column:2/4}
+ .subject-buttons button{min-height:41px}
+ .subject-buttons{padding:0 12px 12px}
+ #quiz #answer-options .pick-option{min-height:48px}
+ #quiz .letter{height:28px;width:28px}
+ #quiz .match-option{padding:7px 10px}
+ .paper .chapter-recap{padding:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .subject,.subject-buttons button,#nav .disclose svg,#quiz-steps i,.subject .module-art{transition:transform .19s ease,background-color .19s ease,border-color .19s ease,opacity .19s ease}
+ .subject:hover .module-art{transform:translateY(-2px);opacity:.43}
+ body[data-view=read] main{animation:reader-fade .2s ease-out}
+ body[data-view=read] .paper{animation:reader-fade .19s ease-out}
+ #quiz .pick-option[data-result=right] .letter,.feedback.right{animation:answer-in .23s ease-out}
+ #quiz .pick-option[data-result=wrong] .letter,.feedback.wrong{animation:answer-in .23s ease-out}
+ @keyframes reader-fade{from{opacity:.68}to{opacity:1}}
+ @keyframes answer-in{from{opacity:.6;transform:translateY(3px)}to{opacity:1;transform:none}}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .subject:hover{transform:translateY(-3px)}
+ #quiz #answer-options .pick-option:hover{transform:translateY(-1px)}
+}
