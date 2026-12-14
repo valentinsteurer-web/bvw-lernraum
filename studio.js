@@ -553,7 +553,7 @@ actions.pick20=i=>{
 actions.advance=runQuestion;
 
 
-const testPool=examCases.flatMap((c,i)=>c.tasks.map(t=>({n:i+1,q:t.question,a:t.solution,context:c.scenario,kind:'Fall'}))).concat(quizEntries.map(e=>({
+const testPool=examCases.flatMap((c,i)=>c.tasks.map(t=>({n:i+1,q:t.question,a:t.solution,context:c.scenario,kind:'Fall'}))).concat(quizEntries.filter(e=>!e.auto32).map(e=>({
   q:e.question+(e.type==='match'?' · '+e.pairs.map(x=>x[0]).join(' / '):''),n:e.section.n,
   a:e.type==='pick'?e.options[0]+' · '+e.hint:e.type==='match'?e.pairs.map(x=>x.join(' → ')).join(' · '):e.criteria.map(x=>x[1]).join(' '),
   kind:e.type==='pick'?'Auswahl':e.type==='match'?'Zuordnung':'Wissen',options:e.type==='pick'?e.options:e.type==='match'?e.pairs.map(x=>x[1]):null
@@ -858,11 +858,11 @@ document.fonts.ready.then(slideTab);
 actions.transfer=()=>{actions.design();$('import20').closest('details').open=true;$('import20').scrollIntoView({block:'center'})};
 actions.round25=()=>{
  if(sprintEnd){$('quiz-launch').click();return}
- screen('round','Abfragen','<div class="parts27" role="group" aria-label="Lernteil">'+[0,...parts].map(n=>btn('part27:'+n,'<small>'+(n?'Lernteil '+n:'Gemischt')+'</small><b>'+(n?h(shortTitles[n]):'Alle Lernteile')+'</b>', 'tone'+n)).join('')+'</div><label>Kapitel<select id="pickChapter"></select></label><div class="filters27"><label>Format<select id="pickFormat"><option value="">Gemischt</option><option value="free">Freitext</option><option value="pick">Auswahl</option><option value="match">Zuordnen</option></select></label><label>Schwierigkeit<select id="pickLevel">'+$('level').innerHTML+'</select></label><label>Anzahl<select id="pickCount">'+roundSize.innerHTML+'</select></label></div><p id="pool25"></p><div class="labRow">'+btn('begin25','Runde starten','primary')+btn('normal25','Normale Abfrage')+'</div>');
+ screen('round','Abfragen','<div class="parts27" role="group" aria-label="Lernteil">'+[0,...parts].map(n=>btn('part27:'+n,'<small>'+(n?'Lernteil '+n:'Gemischt')+'</small><b>'+(n?h(shortTitles[n]):'Alle Lernteile')+'</b>', 'tone'+n)).join('')+'</div><label>Kapitel<select id="pickChapter"></select></label><div class="filters27"><label>Format<select id="pickFormat"><option value="">Gemischt</option><option value="free">Freitext</option><option value="open32">60 neue offene Fragen</option><option value="pick">Auswahl</option><option value="match">Zuordnen</option></select></label><label>Schwierigkeit<select id="pickLevel">'+$('level').innerHTML+'</select></label><label>Anzahl<select id="pickCount">'+roundSize.innerHTML+'</select></label></div><p id="pool25"></p><div class="labRow">'+btn('begin25','Runde starten','primary')+btn('normal25','Normale Abfrage')+'</div>');
  let pool;
  const refresh=()=>{
  const scope=$('pickChapter').value||selectedPart,fmt=$('pickFormat').value,l=$('pickLevel').value;
- pool=quizEntries.filter(e=>(!scope||scope==e.section.n||scope===e.section.id)&&(!fmt||fmt===(e.type||'free'))&&(l==='all'||levelOf(e)===l));
+ pool=quizEntries.filter(e=>(!scope||scope==e.section.n||scope===e.section.id)&&(!fmt||fmt==='open32'&&e.auto32||fmt===(e.type||'free'))&&(l==='all'||levelOf(e)===l));
  $('pool25').textContent=pool.length?'Du übst '+Math.min(pool.length,+$('pickCount').value||pool.length)+' von '+pool.length+' passenden Fragen.':'Keine passenden Fragen. Ändere einen Filter.';
  body.querySelector('[data-do=begin25]').disabled=!pool.length;
  };
@@ -960,7 +960,7 @@ actions.split=()=>{
  $('side25')?.remove();
  main.insertAdjacentHTML('beforeend','<section id="side25"><div class="row"><b>Nachschlagen</b>'+btn('end25','Schließen ×')+'</div><input type="search" aria-label="Begriff suchen" placeholder="Begriff suchen …"><div id="results25"></div></section>');
  const field=$('side25').querySelector('input');
- const qs=shuffle(quizEntries.filter(x=>x.section===c&&!x.type));
+ const qs=shuffle(quizEntries.filter(x=>x.section===c&&!x.type&&!x.auto32));
  if(qs.length){
    const b=document.createElement('button');b.textContent='Übungsfrage';
    field.before(b);
@@ -1332,14 +1332,14 @@ window.studio.rounds=(()=>{
    if(current()&&!currentQuestion?.type)queueMicrotask(enableRating);
  }
  function enableRating(){
-   if(currentQuestion&&!currentQuestion.type){
+   if(currentQuestion&&!currentQuestion.type&&!currentQuestion.auto32){
      known.disabled=false;
      known.title='Als richtig bewerten';
      mark.title='Als falsch bewerten und merken';
    }
  }
  function remember(p){
-   if(p.entry.type)return;
+   if(p.entry.type||p.entry.auto32)return;
    const before=statFor(p.entry);
    p.base31={run:before?.run||0,tries:before?.tries||0,day:todayKey(),index:sprintEnd?sprintResults.length:-1};
  }
@@ -1398,11 +1398,13 @@ window.studio.rounds=(()=>{
    showRoundSummary();
  }
  known.onclick=()=>{
+   if(currentQuestion.auto32)return;
    if(!currentQuestion.type)return rate(true);
    if(last()&&!sprintEnd&&!current().graded&&!current().skipped31)return finalSkip();
    oldKnown();
  };
  mark.onclick=()=>{
+   if(currentQuestion.auto32)return;
    if(!currentQuestion.type)return rate(false);
    if(last()&&!sprintEnd&&!current().graded&&!current().skipped31){
      scheduleReview(currentQuestion,true);return finalSkip();

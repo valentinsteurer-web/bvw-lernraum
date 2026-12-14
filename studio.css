@@ -557,3 +557,13 @@ body:not([data-view=home]) #panorama28.modal30[data-weather=e]:not(.still30) :is
 #quiz[data-glow31="3"]::backdrop{background-image:radial-gradient(ellipse at 68% 17%,rgb(255 191 108 / 0.21),transparent 51%)}
 #quiz[data-glow31="4"]::backdrop{background-image:radial-gradient(ellipse at 68% 17%,rgb(255 191 108 / 0.28),transparent 60%)}
 #quiz[data-glow31="5"]::backdrop{background-image:radial-gradient(ellipse at 68% 17%,rgb(255 191 108 / 0.35),transparent 69%)}
+
+/* Etappe 3 – automatische Prüfung */
+#quiz.auto32 .quiz-actions:has(#quiz-known){display:none!important}
+#quiz .model32 ul{padding:0;margin:13px 0;list-style:none}
+#quiz .model32 li{display:grid;grid-template-columns:94px minmax(0,1fr);align-items:baseline;gap:8px;padding:9px 0;border-bottom:1px solid #1633421a}
+#quiz .model32 li span{font-size:13px;font-weight:700}
+#quiz .model32 .good32 span{color:#086650}
+#quiz .model32 .miss32 span{color:#93450a}
+#quiz .model32 small{display:block;color:#465c71;line-height:1.55;margin-top:8px}
+@media(max-width:540px){#quiz .model32 li{display:block}#quiz .model32 li span{display:block}}
