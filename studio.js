@@ -1474,20 +1474,38 @@ window.studio.rounds=(()=>{
    if(quiz.open&&!summary.hidden&&summary.classList.contains('report31'))light(Number(summary.dataset.ratio));
  }).observe(quiz,{attributes:true,attributeFilter:['open']});
  function startTimed(){timed.clear();timedEnd=null}
+ const rating=document.createElement('div');
+ rating.id='rating38';
+ rating.innerHTML='<b></b><button type="button">Richtig</button><button type="button">Falsch</button>';
+ $('quiz-answer').before(rating);
+ const choices38=[...rating.querySelectorAll('button')];
+ function paint38(){
+   const p=current();
+   if(!p||!p.graded)return;
+   rating.firstElementChild.textContent=(p.self31?'Deine Wertung':'Automatische Wertung')+' · '+(p.ok?'richtig':'falsch');
+   choices38.forEach((b,i)=>b.setAttribute('aria-pressed',String((i===0)===p.ok)));
+ }
+ choices38.forEach((b,i)=>b.onclick=()=>{
+   if(!current()?.graded)return;
+   rate(i===0,true);
+   $('quiz-status').textContent=i===0?'Als richtig gewertet.':'Als falsch gewertet und gemerkt.';
+   paint38();
+ });
  function observe(){
+   paint38();
    if(sprintEnd&&current())timed.add(current());
    if(timedEnd&&timedEnd.anchor!==current())timedEnd=null;
    if(current()&&!currentQuestion?.type)queueMicrotask(enableRating);
  }
  function enableRating(){
-   if(currentQuestion&&!currentQuestion.type&&!currentQuestion.auto32){
+   if(currentQuestion&&!currentQuestion.type){
      known.disabled=false;
      known.title='Als richtig bewerten';
      mark.title='Als falsch bewerten und merken';
    }
  }
  function remember(p){
-   if(p.entry.type||p.entry.auto32)return;
+
    const before=statFor(p.entry);
    p.base31={run:before?.run||0,tries:before?.tries||0,day:todayKey(),index:sprintEnd?sprintResults.length:-1};
  }
@@ -1498,11 +1516,11 @@ window.studio.rounds=(()=>{
  function reviewNote(p){
    const e=p.entry;
    data.errors=data.errors.filter(x=>x.q!==e.question);
-   if(!p.ok)data.errors.unshift({q:e.question,a:p.response,tip:e.criteria.map(x=>x[1]).join(' · '),id:e.section.id,time:todayKey()});
+   if(!p.ok)data.errors.unshift({q:e.question,a:p.response,tip:(e.criteria?.map(x=>x[1])||e.pairs?.map(x=>x.join(" → "))||[e.options[0]]).join(' · '),id:e.section.id,time:todayKey()});
    data.errors=data.errors.slice(0,200);save();
  }
  // Manuelle Korrekturen ersetzen nur den aktuellen Versuch. Keine zweite Tageswertung.
- function rate(ok){
+ function rate(ok,manual=false){
    const p=current(),e=p.entry,previous=p.graded?p.ok:null;
    saveQuizAnswer();
    const newer=quizHistory.slice(quizPosition+1).some(q=>q.entry===e&&q.graded);
@@ -1535,7 +1553,7 @@ window.studio.rounds=(()=>{
      $('quiz-next').textContent=p.ended?'Neue Runde':'Nächste Frage →';
      $('quiz-status').textContent=ok?'Als richtig gewertet.':'Als falsch gewertet und gemerkt.';
      showRoundSummary();
-   }else{nextQuizQuestion();focusAnswer()}
+   }else if(!manual){nextQuizQuestion();focusAnswer()}else saveRound();
  }
  const oldKnown=known.onclick,oldMark=mark.onclick,oldNext=$('quiz-next').onclick;
  function finalSkip(){
@@ -1546,13 +1564,11 @@ window.studio.rounds=(()=>{
    showRoundSummary();
  }
  known.onclick=()=>{
-   if(currentQuestion.auto32)return;
    if(!currentQuestion.type)return rate(true);
    if(last()&&!sprintEnd&&!current().graded&&!current().skipped31)return finalSkip();
    oldKnown();
  };
  mark.onclick=()=>{
-   if(currentQuestion.auto32)return;
    if(!currentQuestion.type)return rate(false);
    if(last()&&!sprintEnd&&!current().graded&&!current().skipped31){
      scheduleReview(currentQuestion,true);return finalSkip();

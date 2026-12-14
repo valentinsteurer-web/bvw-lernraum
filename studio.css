@@ -559,7 +559,14 @@ body:not([data-view=home]) #panorama28.modal30[data-weather=e]:not(.still30) :is
 #quiz[data-glow31="5"]::backdrop{background-image:radial-gradient(ellipse at 68% 17%,rgb(255 191 108 / 0.35),transparent 69%)}
 
 /* Etappe 3 – automatische Prüfung */
-#quiz.auto32 .quiz-actions:has(#quiz-known){display:none!important}
+#quiz:has(#quiz-solution:not([hidden])) .quiz-actions:has(#quiz-known){display:none!important}
+#rating38{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
+#rating38 b{margin-right:auto;font-size:14px}
+#quiz #rating38 button{border:1px solid #bacbd8;background:#eef4f7;color:#19354b;padding:8px 12px;font-size:14px;border-radius:10px}
+#quiz #rating38 button[aria-pressed=true]{background:#086650;color:white}
+#quiz #rating38 button:last-child[aria-pressed=true]{background:#994723}
+#quiz .model32 .extra38 span{color:#60748a}
+@media(max-width:570px){#rating38 b{width:100%}}
 #quiz .model32 ul{padding:0;margin:13px 0;list-style:none}
 #quiz .model32 li{display:grid;grid-template-columns:94px minmax(0,1fr);align-items:baseline;gap:8px;padding:9px 0;border-bottom:1px solid #1633421a}
 #quiz .model32 li span{font-size:13px;font-weight:700}
@@ -768,27 +775,6 @@ body[data-view=home] #personalLinks button{justify-content:flex-start;gap:12px}
 #report25 progress::-webkit-progress-bar{background:#30465d}
 #report25 progress::-webkit-progress-value{background:var(--tone,#76dbd1);border-radius:12px}
 #report25 progress::-moz-progress-bar{background:var(--tone,#76dbd1);border-radius:12px}
-:root{
- --bankA:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%2012%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22/%3E%3Cstop%20offset%3D%22.54%22%20stop-color%3D%22%23f6fbff%22/%3E%3Cstop%20offset%3D%22.7%22%20stop-color%3D%22%23dfedf7%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b2ccdf%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M1%208Q1%205%207%205C12%205%2012%201%2022%201S36%206%2046%204S61%202%2069%204S78%203%2085%204Q98%204%2099%208Q98%2010%2092%209Q85%208%2081%2010Q76%2012%2073%209Q70%208%2061%209T41%208Q31%207%2025%209Q20%2013%2016%2010T5%209Q1%2010%201%208Z%22%20fill%3D%22url%28%23s%29%22/%3E%3C/svg%3E");
- --bankB:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%2012%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22/%3E%3Cstop%20offset%3D%22.54%22%20stop-color%3D%22%23f6fbff%22/%3E%3Cstop%20offset%3D%22.7%22%20stop-color%3D%22%23dfedf7%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b2ccdf%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M1%208Q4%204%2012%205T28%204Q36%201%2047%203Q53%205%2064%202T84%203Q87%205%2094%205Q100%206%2099%209Q97%2010%2092%209Q84%207%2078%2010Q73%2013%2068%2010T54%209Q44%2010%2033%208Q24%207%2017%2010Q14%2011%209%209Q2%2010%201%208Z%22%20fill%3D%22url%28%23s%29%22/%3E%3C/svg%3E");
- --bankC:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%2012%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22s%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff%22/%3E%3Cstop%20offset%3D%22.54%22%20stop-color%3D%22%23f6fbff%22/%3E%3Cstop%20offset%3D%22.7%22%20stop-color%3D%22%23dfedf7%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23b2ccdf%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%22M0%208Q3%204%2012%204Q20%201%2027%203T43%203Q54%200%2059%202Q68%205%2078%204T93%205Q98%205%20100%208Q98%209%2092%209Q87%208%2084%2010Q81%2012%2078%2010Q70%208%2064%209Q58%2012%2053%209T37%208Q23%2010%2018%209Q13%208%2010%2010Q6%2012%204%209Q1%2010%200%208Z%22%20fill%3D%22url%28%23s%29%22/%3E%3C/svg%3E");
-}
-/* Winter: Schnee liegt nur auf gefüllten Flächen. */
-body[data-view=home]:has(#panorama28[data-season=winter]) :is(#quiz-launch,#ask-launch,main .hero-actions .primary,main .help27,main #help27,main .subject-buttons button:first-child):not([hidden],:disabled,[aria-hidden=true]){
- position:relative;
- --cap:var(--bankA);--offset:7%;--length:76%;
-}
-body[data-view=home]:has(#panorama28[data-season=winter]) :is(#quiz-launch,#ask-launch,main .hero-actions .primary,main .help27,main #help27,main .subject-buttons button:first-child):not([hidden],:disabled,[aria-hidden=true])::after{
- content:"";position:absolute;pointer-events:none;left:var(--offset);top:-8px;width:var(--length);height:12px;max-width:146px;
- background:var(--cap) no-repeat center/100% 100%;filter:drop-shadow(0 1px 1px #0e294039);
-}
-body[data-view=home] #ask-launch,body[data-view=home] main .subject:nth-child(2) .subject-buttons button:first-child{--cap:var(--bankB)!important;--offset:28%!important;--length:63%!important}
-body[data-view=home] main .hero-actions .primary,body[data-view=home] main :is(#help27,.help27),body[data-view=home] main .subject:nth-child(3) .subject-buttons button:first-child{--cap:var(--bankC)!important;--offset:9%!important;--length:86%!important}
-@media(max-width:850px){
- body[data-view=home] .header-actions :is(#ask-launch,#quiz-launch)::after{top:-4px!important;height:7px!important}
- body[data-view=home] .header-actions{gap:8px}
-}
-@media print{body[data-view=home] button::after{display:none!important}}
 /* Licht, Wasserspiegel und ruhige Strömung */
 #panorama28[data-season=winter] .snow35{animation-name:fall37}
 #panorama28 .snow35:nth-child(even){animation-name:fallB37}
