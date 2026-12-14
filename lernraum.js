@@ -150,6 +150,7 @@ function dashboard(){
     </section>
 
     <div id=studyPlan></div>
+    <nav id=studioNav aria-label="Lernwerkzeuge"></nav>
     ${recommendation()}
     <div class="section-title row"><h2>Deine Lernteile</h2><div class="section-links"><button class="highlight" onclick="openDirectory()">${icon('grid',16)} Alle Kapitel</button><button class=highlight onclick="recaps()">${icon('list',18)} Kurzfassungen</button></div></div>
     <div class=modules>${modules}</div>
@@ -345,6 +346,7 @@ main.addEventListener('click',e=>{
   if(!btn)return;
   const id=btn.dataset.complete;
   if(completed.has(id))completed.delete(id);else completed.add(id);
+  if(completed.has(id))window.studio?.celebrate(btn,'Kapitel geschafft');
   last=chapter(id);
   saveProgress();
   btn.outerHTML=learnedButton(last);
@@ -901,6 +903,7 @@ function displayResult(response,record){
     $('quiz-status').textContent=ok?'Jetzt richtig.':'Die Frage kommt am Ende der Runde noch einmal.';
   }
   if(record&&!page.graded){
+    window.studio?.result(e,response,yes,no);
     page.graded=true;
     page.ok=ok;
     if(sprintEnd)sprintResults.push(ok);
@@ -1177,7 +1180,7 @@ const savedCards=new Set(readLocal('bvw-cards',[]));
 let deck=[],cardPos=0;
 function resetCards(){
   const pick=$('card-topic').value;
-  deck=shuffle(lexRows.filter(r=>pick==='all'||pick==='saved'&&savedCards.has(r.heading)||Number(pick)===r.section.n));
+  deck=pick==='mine'?window.studio.cards():shuffle(lexRows.filter(r=>pick==='all'||pick==='saved'&&savedCards.has(r.heading)||Number(pick)===r.section.n));
   cardPos=0;showCard();
 }
 function showCard(){
@@ -1193,6 +1196,7 @@ function showCard(){
   $('card-prev').disabled=!cardPos;
   $('card-next').disabled=cardPos+1>=total;
   $('card-save').disabled=$('card-flip').disabled=!card;
+  $('card-save').hidden=$('card-topic').value==='mine';
 }
 function showCards(){
   if(!deck.length)resetCards();
@@ -1375,7 +1379,7 @@ function showNotes(id){
       });
     };
     remove.onclick=()=>{
-      reader.highlights.splice(i,1);persist(readerKey,reader);paintMarks();
+      window.studio?.undoable(reader.highlights[i]);reader.highlights.splice(i,1);persist(readerKey,reader);paintMarks();
       saveNote();showNotes(id);
     };
     line.append(jump,remove);marks.append(line);
@@ -1417,7 +1421,7 @@ function paintMarks(){
     }
     for(const [node,from,to] of runs){
       const r=new Range();r.setStart(node,from);r.setEnd(node,to);
-      const stripe=document.createElement('span');stripe.dataset.stripe=i;r.surroundContents(stripe);
+      const stripe=document.createElement('span');stripe.dataset.stripe=i;stripe.dataset.ink=reader.highlights[i].ink||'chapter';r.surroundContents(stripe);
     }
   });
 }
@@ -1433,7 +1437,8 @@ function initReader(){
     const m=markedTerm?.passage;
     if(!m)return;
     const match=reader.highlights.findIndex(x=>x.id===m.id&&x.offset===m.offset&&x.text===m.text);
-    if(match>=0)reader.highlights.splice(match,1);else reader.highlights.push(m);
+    if(match>=0){window.studio?.undoable(reader.highlights[match]);reader.highlights.splice(match,1)}
+    else reader.highlights.push({...m,ink:window.studio?.ink()||'chapter'});
     persist(readerKey,reader);notifyStudy(match>=0?"Markierung entfernt":"Text markiert");dismissSelection();getSelection().removeAllRanges();paintMarks();
   };
 }
@@ -1878,6 +1883,7 @@ function recordDaily(){
 let locationTimer;
 function homeExtras(){
   const plan=$('studyPlan');if(!plan)return;
+  window.studio?.home();
   const goal=Math.min(200,Math.max(0,Math.floor(+preferences.goalPref))),d=readLocal('bvw-day',{});
   const count=d.day===todayKey()?d.count:0;
   const days=(Date.parse(preferences.datePref)-Date.parse(todayKey()))/86400000;
@@ -1931,6 +1937,7 @@ function updateLocation(portion){
   locationTimer=setTimeout(()=>persist('bvw-place',pos),130);
 }
 function enhanceReading(){
+  window.studio?.read();
   main.querySelectorAll('.scroll').forEach(box=>{
     const btn=document.createElement('button');btn.className='compareBtn';
     btn.innerHTML=icon('grid',16)+' Vollbild & Vergleich';
