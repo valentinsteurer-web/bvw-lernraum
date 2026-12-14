@@ -691,7 +691,7 @@ document.addEventListener('touchend',e=>{
   const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;
   if(Math.abs(dx)>95&&Math.abs(dy)<40&&Date.now()-touch.t<500&&!getSelection().toString()){
     if($('cards').open)$(dx<0?'card-next':'card-prev').click();
-    else if(view==='read'&&!document.querySelector('dialog[open]')&&!nav.classList.contains('open'))$(dx<0?'step-next':'step-back').click();
+    else if(view==='read'&&!document.querySelector('dialog[open]')&&!nav.classList.contains('open'))moveChapter(dx<0?1:-1);
   }
   touch=null;
 },{passive:true});

@@ -1058,22 +1058,6 @@ aside footer button{gap:9px}
 .paper .chapter-tools .done[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
 /* Sticky table cells stay inside the paper, below the chapter controls. */
 .paper .scroll{isolation:isolate}
-.chapter-dock{display:none;position:fixed;inset:auto 0 0;z-index:4;background:#101e31;border-top:1px solid #39526d;padding-bottom:env(safe-area-inset-bottom);justify-content:center}
-body[data-view=read]:not(.reading-focus):not(:has(aside.open)):not(:has(#selection-tools:not([hidden]))) .chapter-dock{display:flex}
-#journey{display:flex;align-items:center;gap:6px;width:min(516px,96vw);padding:8px}
-body[data-view=read]:not(.reading-focus) aside{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
-body[data-view=read]:not(.reading-focus) main{padding-bottom:115px}
-html:has(body[data-view=read]){scroll-padding-bottom:100px}
-#journey button{border:0;display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:13px;background:#24364e;color:#eef6ff;padding:0}
-#journey button:disabled{opacity:.38}
-#journey #step-list{width:auto;flex:1;min-width:0;text-align:left;background:none;gap:10px;justify-content:flex-start;padding:0 9px;color:var(--tone)}
-#step-list svg{flex:none}
-#step-list span{min-width:0}
-#step-list small,#step-list b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
-#step-list small{font-size:11.5px;color:var(--tone);font-weight:550}
-#step-list b{font-size:14px;color:white}
-#journey #step-next{background:var(--tone);color:#0a1a2a}
-#journey button:not(:disabled):hover,#journey #step-list:hover{background:#344a65;color:white}
 #directory{width:min(640px,95vw);padding:22px}
 #dir-filter{box-sizing:border-box;width:100%;margin:12px 0 0;padding:12px 15px;border-radius:11px;background:#0b1524;color:#edf6ff;border:1px solid #415673;font-size:16px}
 #dir-filter::placeholder{color:#a6bad2}
@@ -1085,7 +1069,6 @@ html:has(body[data-view=read]){scroll-padding-bottom:100px}
 #dir-list button span{width:50px;color:var(--tone);font-size:12px}
 #dir-list button span:last-child{text-align:right;width:auto}
 #dir-list button:hover,#dir-list button[aria-current]{background:var(--dim);color:var(--tone)}
-@media(min-width:851px){body:not(.rail-hidden) .chapter-dock{padding-left:288px}}
 @media(max-width:700px){
  .section-links{gap:4px}
  .section-title button.highlight{padding:7px 8px;font-size:12px;min-height:37px}
@@ -1096,10 +1079,6 @@ html:has(body[data-view=read]){scroll-padding-bottom:100px}
  .paper .chapter-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .paper .chapter-tools button{margin:0;width:100%;padding:8px;white-space:normal;font-size:13px;justify-content:center}
  .paper .chapter-tools button:last-child{grid-column:1/-1}
- #journey{padding:6px 5px;gap:4px}
- #journey #step-list{padding:0 5px}
- #step-list svg{display:none}
- #step-list b{font-size:13px}
  #directory{padding:14px}
  #dir-list button{padding:10px 6px;gap:6px}
  #dir-list button b{font-size:14px}
@@ -1340,7 +1319,6 @@ button:disabled{cursor:not-allowed}
 #prefs :is(select,input){display:block;width:100%;margin:7px 0 0;min-width:0;height:44px;background:#0b1321;color:white;border:1px solid #334964;border-radius:10px;padding:8px;color-scheme:dark}
 #toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#172942;border:1px solid #455b75;padding:10px 18px;border-radius:14px;color:white;z-index:10;font-size:14px}
 #nav .outline .current-sub{color:var(--tone);background:var(--dim);box-shadow:inset 3px 0 var(--tone);font-weight:650}
-#step-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body[data-width=slim] main:has(article.paper){max-width:730px;margin-inline:auto}
 body[data-width=wide][data-view=read]{--wrap:1510px;--gutter:3vw}
 body[data-width=wide].rail-hidden[data-view=read] main{max-width:1190px}
@@ -1350,7 +1328,6 @@ body[data-rail=mini] #nav :is(.outline,.disclose,.chapter-link span:nth-child(2)
 body[data-rail=mini] #nav .chapter-link{width:48px;height:46px;padding:8px;display:grid;place-items:center}
 body[data-rail=mini] #nav .nav-unit{display:block}
 body[data-rail=mini] #nav>:not(:has(.chapter-link),.nav-unit){display:none}
-body[data-rail=mini] .chapter-dock{padding-left:68px}
 }
 article.paper{background:#fcfcfa;color:#192b40;border-radius:18px;box-shadow:0 8px 26px #03091126}
 .paper p{max-width:80ch}
@@ -1404,7 +1381,6 @@ article.paper{background:#fcfcfa;color:#192b40;border-radius:18px;box-shadow:0 8
 #prefs{grid-template-columns:1fr}
 #nav .outline .subdetail{min-height:42px}
 #quiz-steps button{min-height:38px;min-width:38px}
-#step-number{font-size:10px}
 #matrix>.row{gap:5px}
 }
 @media screen{
@@ -1421,7 +1397,7 @@ details[open]>:not(summary){animation:reader-fade .15s ease-out}
 }
 body[data-motion=off] *,body[data-motion=off] *::before,body[data-motion=off] *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 @media print{
-header,aside,.chapter-dock,.read-tools,.chapter-tools,.compareBtn,.reader-title button,footer,dialog,#toast,#selection-tools{display:none!important}
+header,aside,.read-tools,.chapter-tools,.compareBtn,.reader-title button,footer,dialog,#toast,#selection-tools{display:none!important}
 body,body .layout,body main,body .paper{display:block!important;background:white!important;color:black!important;box-shadow:none!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
 .paper tr,.paper figure,.paper h2,.paper h3{break-inside:avoid}
 .paper .scroll{overflow:visible}

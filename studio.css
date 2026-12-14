@@ -12,7 +12,6 @@ body.warm[data-paper=night] .paper{background:#24232a;color:#faecd8}
 body.warm[data-paper=night] .paper :is(p,li,b,small,td){color:#ffeeda!important}
 }
 body:not(.low)>header{backdrop-filter:blur(18px);background:#101b2cee}
-body:not(.low) .chapter-dock{backdrop-filter:blur(15px);background:#101e31f7}
 body:not(.low) .subject:hover{transform:translateY(-3px);box-shadow:0 12px 24px #03081640}
 .subject .module-art{width:33%;opacity:.4}
 #studioNav{display:flex;align-items:center;gap:6px;padding:7px;background:#131f31;border:1px solid #293d54;border-radius:17px;margin-top:18px}
