@@ -912,7 +912,7 @@ function logResult(e,ok){
 }
 function priority(e){
   const s=statFor(e);
-  return !s?2:!s.run?4:s.next<=Date.now()?3:1;
+  return !s?2:!s.run?4+Math.min(10,s.tries-s.hits)/20:s.next<=Date.now()?3:1;
 }
 function quizStats(n){
   const seen=quizEntries.filter(e=>e.section.n===n&&statFor(e));
@@ -1208,6 +1208,12 @@ const language33=(()=>{
 })();
 function gradeQuestion(response,page){
   if(!page.entry.type){
+    if(window.studio?.learned39?.(page.entry,response))return {...gradeQuestion39(response,page),ok:true};
+  }
+  return gradeQuestion39(response,page);
+}
+function gradeQuestion39(response,page){
+  if(!page.entry.type){
     const checked=language33(response,page.entry);
     if(checked)return checked;
   }
@@ -1226,7 +1232,9 @@ function gradeQuestion(response,page){
 }
 function displayResult(response,record){
   const page=quizHistory[quizPosition],e=page.entry;
+  const learned=window.studio?.learned39?.(e,response);
   const {yes,no,ok}=gradeQuestion(response,page);
+  if(!page.graded)page.partial39=yes.length;
   $('reviseAnswer').hidden=ok||!!e.type;
   if(e.type==='pick'){
     document.querySelectorAll('#answer-options .pick-option').forEach((row,i)=>{
@@ -1246,6 +1254,7 @@ function displayResult(response,record){
     box(e.type?'So stimmt es':'Noch ergänzen oder prüfen',e.type?'wrong':'missing',no)+
     (!e.type?'<small>Kleine Tippfehler sind okay. Die Stichwortprüfung kann freie Formulierungen und Verneinungen übersehen.</small>':'')+
     (record&&page.graded?'<small>Für den Lernstand zählt dein erster Versuch.</small>':'');
+  if(learned)$('quiz-answer').insertAdjacentHTML('afterbegin','<p class="confirmed39">Deine gespeicherte Formulierung zählt als richtig. Unten siehst du den automatischen Vergleich.</p>');
   if(record&&page.graded&&!page.self31&&!quizHistory.slice(quizPosition+1).some(q=>q.entry===e)){
     scheduleReview(e,!ok);
     page.ended=ok&&quizPosition===quizHistory.length-1&&!quizQueue.length&&!retryList().length&&!sprintEnd;
@@ -1500,6 +1509,7 @@ function finishExam(focus=true){
     const grade=ratio>=.9?1:ratio>=.8?2:ratio>=.65?3:ratio>=.5?4:5;
     const pending=scores.filter(n=>n===null).length;
     const caption=pending?'Noch '+pending+(pending===1?' Antwort':' Antworten')+' selbst bewerten':earned+' / '+total+' Punkte · Übungsnote '+grade;
+    if(!pending&&total)window.studio?.exam39?.(examClock?.end||(result.key39??=Date.now()),'Probe-Schularbeit',earned,total,'Note '+grade);
     result.className='exam-breakdown';
     result.innerHTML=(pending?'':progressRing(earned,total,'Erreichte Punkte'))+'<div><b>'+esc(caption)+'</b><small>Eigener Übungsschlüssel ab 90 / 80 / 65 / 50 % für 1 / 2 / 3 / 4.</small></div>';
 

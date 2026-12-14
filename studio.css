@@ -799,3 +799,90 @@ body[data-view=home] main .subject-buttons{padding-top:6px}
  body[data-view=home]:not(.low,[data-motion=off]) :is(.hero-actions,.subject-buttons,.header-actions) button:not(:disabled){transition:translate .24s ease,background-color .24s,box-shadow .24s}
  body[data-view=home]:not(.low,[data-motion=off]) :is(.hero-actions,.subject-buttons,.header-actions) button:not(:disabled):hover{translate:0 -1px;box-shadow:0 5px 16px #04142233}
 }
+
+@media screen{
+ .kicker:has(.deadline39){flex-wrap:wrap}
+ .deadline39{font-size:12px;letter-spacing:normal;font-weight:550;text-transform:none;color:#bcdbef;padding-left:9px;border-left:1px solid #ffffff47}
+ body[data-view=read]:not([data-paper=night]) article.paper{background:#fffdf9;box-shadow:0 12px 32px #00000029}
+ #nav .outline .current-sub{box-shadow:inset 2px 0 var(--tone);font-weight:650}
+ #zoom{background:#101f31;border-radius:18px}
+ #zoom img{border-radius:8px;cursor:zoom-in}
+ #zoom img.big{cursor:zoom-out}
+ #zoom small{justify-content:center;margin-top:12px}
+ #hits25 .labRow button{overflow-wrap:anywhere;white-space:normal}
+ .paper .scroll,.matrixScroll,#zoom>div{overscroll-behavior-inline:contain;scrollbar-color:#879bb1 transparent}
+ #quiz .legend31 span:first-child i{background:#62d6a0}
+ #quiz .legend31 span:nth-child(2) i{background:#f18c88}
+ body[data-view=home] .overview .kicker{gap:7px}
+}
+@media(max-width:600px){.paper .scroll{overflow-x:auto;max-width:100%}}
+/* Alpen · ruhige Flächen und klare Hierarchie */
+@media screen{
+ body[data-view=home]{background-color:#091321;color:#f2f5fa}
+ body[data-palette=standard] :is(.tone1,[data-part="1"]){--tone:#65dcc5}
+ body[data-palette=standard] :is(.tone2,[data-part="2"]){--tone:#b49af5}
+ body[data-palette=standard] :is(.tone3,[data-part="3"]){--tone:#82c8f5}
+ body[data-view=home] #bar27 #studioNav,body[data-view=home] #bar27 .help27{background:#142338e8;box-shadow:0 10px 24px #020a1840,inset 0 1px #ffffff12;border-color:#98bde638}
+ body[data-view=home] #studioNav button[aria-selected=true]{background:#1c3047;box-shadow:inset 0 -2px var(--tone)}
+ body[data-view=home] main .landscape .overview{background:linear-gradient(135deg,#182f46ed,#0d1d30da);box-shadow:inset 0 1px #ffffff16,0 16px 40px #02091633;border-color:#bbdbf842}
+ body[data-view=home] .homePane .subject,.groups25 section{background:linear-gradient(135deg,color-mix(in srgb,var(--tone) 6%,#142338),#101e31 93%);box-shadow:inset 0 1px #ffffff10,0 9px 22px #0000001f;border-color:#91b3da3d;border-left:3px solid var(--tone)}
+ .homePane .subject .module-art{opacity:.62}
+ .homePane .subject .module-title{letter-spacing:-.025em;text-wrap:balance}
+ .homePane .subject .module-meta{color:#c1d1e4}
+ .homePane :is(.summary25,.groups25),#report25,.suggest25{margin-block:18px}
+ .homePane .subject-buttons,.groups25,.hero-actions{gap:12px}
+ body :is(.subject,.groups25 section,.overview,dialog) button{border-radius:11px}
+ dialog{scrollbar-color:#506985 #132236;scrollbar-width:thin}
+ button:focus-visible,summary:focus-visible{outline:3px solid var(--tone,#82c8f5);outline-offset:3px}
+ article :is(h2,h3,h4){text-wrap:balance;scroll-margin-top:110px}
+ article p{line-height:1.72}
+ article ::selection{background:color-mix(in srgb,var(--tone) 50%,white);color:#091321}
+ article img{cursor:zoom-in}
+ #cards .quiz-paper{border-top:4px solid var(--edge39);box-shadow:0 6px 0 -2px #bdcee1,0 13px 0 -5px #66809c;margin-bottom:26px;background-image:linear-gradient(90deg,var(--edge39) var(--done39),#e2e8ee var(--done39));background-size:100% 4px;background-repeat:no-repeat;background-position:bottom}
+ #cards .row{gap:10px;flex-wrap:wrap}
+ #quiz .challenge{background:linear-gradient(115deg,#fffdfa,#f3f8fc);border-left:4px solid var(--tone)}
+ #quiz .challenge-top{flex-wrap:wrap;gap:8px}
+ #quiz #level39{font-size:12px;color:#425870;font-weight:600}
+ #quiz #quiz-question{margin-top:5px;text-wrap:pretty}
+ #quiz #rating38{flex-wrap:wrap;gap:10px}
+ #quiz #remember39:not([hidden]){flex-basis:100%;font-size:13px;background:#1c3047;color:#e3efff;padding:9px}
+ .confirmed39{color:#08634b}
+ .insight39,.tools39{border:1px solid #a6c2dd40;padding:14px 18px;border-radius:15px;margin-top:16px;background:#142338;color:#f2f5fa;min-width:0}
+ .tools39{grid-column:1/-1}
+ .tools39 label{margin:14px 0 0}
+ .tools39 input[type=checkbox]{width:auto}
+ .insight39 summary,.tools39 summary{color:#d3e6fb;font-weight:600;cursor:pointer}
+ .insight39 h3{margin:24px 0 12px;font-size:16px}
+ .insight39 details{padding:10px 0}
+ .insight39 p,.row39{font-size:14px;line-height:1.55;color:#c5d5e6}
+ .row39{display:grid;grid-template-columns:1fr minmax(65px,auto) minmax(110px,auto);gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #ffffff17}
+ .row39 b{color:var(--tone,#82c8f5)}
+ .week39{display:flex;align-items:end;gap:8px;text-align:center;color:#cad9ea;font-size:12px}
+ .week39 div{flex:1}
+ .week39 i{margin:6px auto;display:block;width:85%;max-width:60px;background:linear-gradient(#65dcc5,#569acc);border-radius:5px}
+ @media(max-width:600px){
+  .row39{grid-template-columns:1fr auto}.row39 span:first-child{grid-column:1/-1}
+  #quiz .challenge{padding:15px}
+  #cards .row button{flex:auto;font-size:13px;padding:8px}
+  .insight39{padding:14px}
+ }
+}
+.ribbon39,.pier39{opacity:0;transition:opacity 2s;pointer-events:none}
+#panorama28[data-tab=Personal]:not(.timed35) .ribbon39{opacity:.85}
+#panorama28.arrived35 .pier39{opacity:1}
+.meteor39{opacity:0}
+@keyframes meteor39{0%,91%{opacity:0;transform:translate(60px,-26px)}93%{opacity:.9}97%,100%{opacity:0;transform:translate(-72px,31px)}}
+@keyframes breeze39{to{transform:translate(-33px,7px)}}
+@keyframes glint39{to{opacity:.12;transform:translateX(4px)}}
+@keyframes appear39{from{opacity:0;translate:0 5px}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.low,[data-motion=off],[data-intensity=off]) #panorama28:not(.still30,.calm30) .ribbon39{animation:breeze39 21s infinite alternate ease-in-out}
+ body:not(.low,[data-motion=off],[data-intensity=off]) #panorama28[data-tab=Personal]:not(.still30,.calm30) .meteor39{animation:meteor39 26s infinite linear}
+ body:not(.low,[data-motion=off],[data-intensity=off]) #panorama28:not(.still30,.calm30,[data-weather=e]) .gleam39{animation:glint39 4s infinite alternate ease-in-out}
+ body:not(.low,[data-motion=off],[data-intensity=off]) :is(.homePane:not([hidden]),.insight39[open]>:not(summary),#quiz-answer:not([hidden]),#card-back:not([hidden]),.report31 .legend31){animation:appear39 .22s ease-out}
+ body:not(.low,[data-motion=off],[data-intensity=off]) button:active:not(:disabled){scale:.98}
+}
+body[data-intensity=soft] #panorama28 :is(.snow35,.birds22,.mist35,.ribbon39){animation-duration:55s!important}
+body[data-intensity=soft] #panorama28 .flakes35{opacity:.35}
+body.hidden39 *,body[data-intensity=off] *{animation-play-state:paused!important}
+body[data-intensity=off] *{animation:none!important;transition:none!important}
