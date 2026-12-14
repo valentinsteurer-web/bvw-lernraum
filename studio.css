@@ -567,3 +567,80 @@ body:not([data-view=home]) #panorama28.modal30[data-weather=e]:not(.still30) :is
 #quiz .model32 .miss32 span{color:#93450a}
 #quiz .model32 small{display:block;color:#465c71;line-height:1.55;margin-top:8px}
 @media(max-width:540px){#quiz .model32 li{display:block}#quiz .model32 li span{display:block}}
+
+/* Alpenpanorama und ruhige Fragerunde */
+body[data-view=home]>#panorama28{position:fixed;mask-image:linear-gradient(#000 0 69%,#000e 78%,#0007 88%,transparent 100%)}
+body>#panorama28 .tone30{transition:fill 1.6s,opacity 1.6s}
+#panorama28[data-tab=Practice] .tone30{opacity:.28;fill:#ff994f}
+#panorama28[data-tab=Terms] .tone30{opacity:.31;fill:#9576fc}
+#panorama28[data-tab=Personal] .tone30{opacity:.28;fill:#408fe8}
+#panorama28 .ray30.visible30{opacity:.66}
+#panorama28 .saved30 circle{filter:drop-shadow(0 0 3px #ffd26b)}
+#panorama28 .house23 .lit30{filter:drop-shadow(0 0 3px #ffb350)}
+#panorama28 .birds22 path{filter:drop-shadow(0 1px 1px #fff3)}
+#panorama28[data-weather=h] .wind30{animation:wind34 6s ease-in-out infinite alternate}
+@keyframes wind34{from{transform:translateX(-22px)}to{transform:translateX(26px)}}
+#panorama28.still30 *,#panorama28.still30{animation-play-state:paused!important;transition:none!important}
+dialog[open]>.framed34:first-child,#quiz[open]>.row.framed34:first-child{position:sticky;isolation:isolate;overflow:hidden;min-height:110px;box-sizing:border-box;align-items:center;background:#14253a;padding-block:10px;margin-bottom:12px}
+.framed34>h2,.framed34>form,.framed34>button{position:relative;z-index:2;max-width:100%}
+.framed34>form button,.framed34>button{background:#102038d9!important;border:1px solid #ffffff24!important;padding:7px 10px!important;color:white!important}
+body .framed34>#panorama28.modal30{position:absolute;inset:0 16% 0 auto;z-index:0;height:100%;width:min(265px,49%);opacity:1;filter:none;mask-image:linear-gradient(90deg,transparent,#000 25% 88%,transparent),linear-gradient(transparent,#000 9% 85%,transparent);mask-composite:intersect;pointer-events:auto;background:transparent;cursor:pointer}
+.framed34>#panorama28:after{background:none}
+#quiz .round-line{display:flex;gap:14px;align-items:center;justify-content:flex-start;margin:0 0 7px;flex-wrap:wrap}
+#quiz #quiz-step{margin-right:auto}
+#quiz #toggle34,#quiz #view-round{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:#bfd0e4;font-size:13px;font-weight:600;min-height:32px;padding:2px 0}
+#quiz :is(#toggle34,#view-round):is(:hover,[aria-expanded=true]){color:var(--tone)}
+#quiz #quiz-progress{display:block!important;height:4px;margin:0 0 18px}
+#quiz #controls34{padding:12px 0 4px;border-top:1px solid #ffffff1a}
+#quiz #controls34[hidden]{display:none}
+#quiz #controls34 select{width:100%;min-width:0}
+#quiz .challenge{border:0;border-radius:15px;padding:22px 24px;background:#f7fafc}
+#quiz #quiz-question{line-height:1.42;margin-top:12px}
+#quiz #quiz-response{border-radius:13px;min-height:102px}
+#quiz #quiz-response:focus{outline:none;border-color:var(--tone);box-shadow:0 0 0 2px var(--dim)}
+#quiz .action-bar{border:0;padding:0;gap:10px}
+#quiz .action-bar button:not(.primary),#quiz #quiz-known,#quiz #quiz-mark{border:0;background:none;color:#c5d6e8}
+#quiz .action-bar button:not(.primary):hover,#quiz #quiz-known:hover,#quiz #quiz-mark:hover{background:#ffffff0b}
+#quiz .quiz-actions:has(#quiz-known){margin:6px 0 0;justify-content:flex-end;gap:12px}
+#quiz .quiz-actions :is(#quiz-known,#quiz-mark){font-weight:500;min-height:32px;font-size:13px;padding:4px 8px}
+@media(max-width:680px){
+ dialog[open]>.framed34:first-child,#quiz[open]>.row.framed34:first-child{min-height:116px;align-items:flex-start;padding:10px 0 0}
+ body .framed34>#panorama28.modal30{inset:auto 0 0;margin-inline:auto;height:78px;width:192px;mask-image:linear-gradient(90deg,transparent,#000 23% 90%,transparent),linear-gradient(transparent,#000 20% 85%,transparent)}
+ #quiz .round-line{gap:4px 12px;justify-content:space-between}
+ #quiz #quiz-step{font-size:12px}
+ #quiz #toggle34,#quiz #view-round{font-size:12px}
+ #quiz .challenge{padding:16px}
+ #quiz #quiz-progress{margin-bottom:13px}
+ #quiz .action-bar{gap:4px}
+ #quiz .action-bar button{font-size:13px;padding:7px 9px}
+ #quiz #key-tip{display:none}
+ .framed34>form button,.framed34>button{font-size:12px!important;padding:4px 6px!important}
+}
+@media print{#panorama28,#toggle34,#controls34{display:none!important}}
+@media(max-width:680px){
+ #quiz .round-line{display:grid;grid-template-columns:1fr auto;gap:0 10px}
+ #quiz #quiz-step{grid-column:1;grid-row:1}
+ #quiz #view-round{grid-column:2;grid-row:1;justify-self:end}
+ #quiz #toggle34{grid-column:1/-1;justify-self:start}
+}
+@media(min-width:681px){.framed34 h2{max-width:45%;text-shadow:0 1px 5px #0e2136}}
+
+dialog[open]>.framed34:first-child,#quiz[open]>.row.framed34:first-child{min-height:136px;align-items:flex-start;padding:12px 12px 0;border:0;background:#14253a}
+.framed34>h2{align-self:center;text-shadow:0 2px 6px #091a2c;pointer-events:none}
+body .framed34>#panorama28.modal30{inset:0;width:100%;height:100%;mask-image:none;overflow:hidden}
+body .framed34>#panorama28.modal30:after{background:linear-gradient(90deg,#14253a 0%,#14253aba 29%,transparent 60%),linear-gradient(0deg,#14253a,transparent 23%)}
+.framed34>form button,.framed34>button{backdrop-filter:blur(8px)}
+@media(max-width:680px){
+ dialog[open]>.framed34:first-child,#quiz[open]>.row.framed34:first-child{padding:7px;min-height:138px}
+ .framed34>h2{align-self:flex-start;font-size:17px}
+ body .framed34>#panorama28.modal30:after{background:linear-gradient(180deg,#0b1c31c9,transparent 41%,transparent 80%,#14253a)}
+}
+@media(max-height:600px){dialog[open]>.framed34:first-child,#quiz[open]>.row.framed34:first-child{position:relative;min-height:110px;top:0;margin-top:0}}#quiz[open]>.framed34:first-child{margin-inline:-26px;padding-inline:26px}
+@media(max-width:680px){
+ #quiz[open]>.framed34:first-child{margin-inline:-14px;padding-inline:14px}
+ body .framed34>#panorama28.modal30{inset:30px 0 0;height:calc(100% - 30px)}
+ body .framed34>#panorama28.modal30:after{background:linear-gradient(180deg,#14253a,transparent 17%,transparent 80%,#14253a)}
+ .framed34>h2{max-width:calc(100% - 94px)}
+}
+@media(max-width:370px){#quiz #quiz-title{font-size:16px}}
+@media(min-width:681px){#quiz[open]>.framed34:first-child{padding-inline:26px 15px}}

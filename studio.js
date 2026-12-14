@@ -1014,7 +1014,7 @@ function frameVista(){
  const span=width<=760?Math.min(610,Math.max(425,width*1.06)):Math.min(1200,Math.max(690,width*.57));
  const start=width<=760?1180-span:1200-span;
  const h=286*width/span;
- scenery.setAttribute('viewBox',start+' 0 '+span+' 286');
+ if(vista.parentElement===document.body)scenery.setAttribute('viewBox',start+' 0 '+span+' 286');
  vista.style.setProperty('--top28',topBar.offsetHeight+'px');
  vista.style.setProperty('--height28',h+'px');
  document.body.style.setProperty('--lake28',Math.round(222*width/span)+'px');
@@ -1023,7 +1023,7 @@ new ResizeObserver(frameVista).observe(topBar);
 frameVista();
 window.addEventListener('resize',frameVista,{passive:true});
 function syncVista(){
- vista.inert=document.body.dataset.view!=='home';
+ vista.inert=vista.parentElement===document.body&&document.body.dataset.view!=='home';
 }
 new MutationObserver(syncVista).observe(document.body,{attributes:true,attributeFilter:['data-view']});
 syncVista();
@@ -1087,7 +1087,7 @@ const ambient=(()=>{
  };
  const birds=wrap(find('birds22'),'flock30'),sun=wrap(find('sun23'),'sun30');
  const boat=wrap(find('boat23'),'boat30'),cloud=wrap(find('clouds22'),'wind30');
- const ridge=wrap(find('peaks23'),'ridge30');
+ wrap(find('peaks23'),'ridge30');
  const skyTone=draw(scene,'rect',{class:'tone30',fill:'#63ddcd',opacity:'.055',width:1200,height:200});
  scene.insertBefore(skyTone,sun);
  const dusk=draw(scene,'rect',{class:'dusk30',width:1200,height:200,fill:'#b35268'});
@@ -1115,13 +1115,13 @@ const ambient=(()=>{
  function wave(x=867,y=213){
    if(still()||pool.childElementCount>15)return;
    for(let i=0;i<3;i++){
-     const e=draw(pool,'ellipse',{cx:x,cy:y,rx:54,ry:9,stroke:'#b9eeff','stroke-width':1,fill:'none',opacity:0});
-     motion(e,[{scale:'.1',opacity:0},{opacity:.83,offset:.21},{scale:'1.55',opacity:0}],{duration:1850,delay:i*195,easing:'ease-out'},true);
+     const e=draw(pool,'ellipse',{cx:x,cy:y,rx:54,ry:9,stroke:'#d7f6ff','stroke-width':2.3,fill:'none',opacity:0});
+     motion(e,[{scale:'.1',opacity:0},{opacity:.83,offset:.21},{scale:'2.25',opacity:0}],{duration:1850,delay:i*195,easing:'ease-out'},true);
    }
  }
  function rise(){
    if(still())return;
-   motion(birds,[{transform:'translate(0,0)'},{transform:'translate(23px,-26px)',offset:.33},{transform:'translate(36px,-20px)',offset:.6},{transform:'translate(0,0)'}],{duration:3450,easing:'ease-in-out'});
+   motion(birds,[{transform:'translate(0,0)'},{transform:'translate(34px,-20px)',offset:.33},{transform:'translate(60px,-14px)',offset:.6},{transform:'translate(0,0)'}],{duration:3450,easing:'ease-in-out'});
  }
  function hitBird(x,y){
    const m=svg.getScreenCTM();if(!m)return false;
@@ -1133,20 +1133,20 @@ const ambient=(()=>{
  }
  function feedback(ok){
    if(still())return;
-   if(!ok){wave();return}
+   if(!ok){wave(863,214);return}
    rise();
    for(let i=0;i<16;i++){
-     const x=801+(i*43%152),y=191+(i*13%43);
+     const x=792+(i*43%172),y=191+(i*13%43);
      const sparkle=draw(pool,'path',{d:'M'+x+' '+y+'m0 -4 1 3 5 1 -5 1 -1 4 -1 -4 -5 -1 5 -1Z',fill:'#fff7be',opacity:0});
-     motion(sparkle,[{opacity:0,scale:'.2'},{opacity:1,scale:'1.4',offset:.42},{opacity:0,scale:'.15'}],{duration:1000,delay:i*67},true);
+     motion(sparkle,[{opacity:0,scale:'.2'},{opacity:1,scale:'2.1',offset:.42},{opacity:0,scale:'.15'}],{duration:1420,delay:i*78},true);
    }
  }
  function smoke(){
    if(still())return;
    motion(attic,[{fill:'#ffd885'},{fill:'#fffad9',offset:.3},{fill:'#ffd885'},{fill:'#fffad9'},{}],1700);
    for(let i=0;i<4;i++){
-     const e=draw(find('smoke28'),'ellipse',{cx:1108,cy:106,rx:3,ry:2,fill:'white',opacity:0});
-     motion(e,[{transform:'translate(0,0)',opacity:0},{opacity:.54,offset:.22},{transform:'translate(24px,-47px) scale(3)',opacity:0}],{duration:2600,delay:i*240},true);
+     const e=draw(find('smoke28'),'ellipse',{cx:1108,cy:106,rx:5,ry:3,fill:'white',opacity:0});
+     motion(e,[{transform:'translate(0,0)',opacity:0},{opacity:.82,offset:.22},{transform:'translate(24px,-47px) scale(3)',opacity:0}],{duration:2600,delay:i*240},true);
    }
  }
  function updateStars(){
@@ -1154,36 +1154,35 @@ const ambient=(()=>{
    while(stars.childElementCount>size)stars.lastChild.remove();
    while(stars.childElementCount<size){
      const n=stars.childElementCount;
-     const e=draw(stars,'circle',{cx:811+(n*137%253),cy:23+(n*31%38),r:n<50?1.55:.78});
-     if(size===stars.childElementCount&&$('cards').open)motion(e,[{opacity:0,scale:'.3'},{opacity:1,scale:'4',offset:.45},{scale:'1'}],1600);
+     const e=draw(stars,'circle',{cx:811+(n*137%253),cy:23+(n*31%38),r:n<50?2.45:1.2});
+     if(size===stars.childElementCount&&$('cards').open)motion(e,[{opacity:0,scale:'.3'},{opacity:1,scale:'4.6',offset:.45},{scale:'1'}],1600);
    }
  }
- // Dieselben SVG-Ebenen im freien Raum der Dialogkopfzeile zeigen.
- const mirror=document.createElementNS(ns,'svg');
- mirror.setAttribute('class','mirror30');mirror.setAttribute('aria-hidden','true');
- mirror.setAttribute('viewBox','750 0 439 260');
- mirror.setAttribute('preserveAspectRatio','none');
- draw(mirror,'use',{href:'#land30'});
+
+ // Eine gemeinsame, interaktive SVG-Szene für Startseite und Dialoge.
  let activeHead=null;
- function placeMirror(){
-   if(!activeHead||!activeHead.isConnected)return;
-   const left=activeHead.querySelector('h2'),right=activeHead.querySelector('form,button[data-do="close"]');
-   if(!left||!right)return;
-   const range=document.createRange();range.selectNodeContents(left);
-   const a=range.getBoundingClientRect(),b=right.getBoundingClientRect(),r=activeHead.getBoundingClientRect();
-   const w=Math.min(108,b.left-a.right-16);
-   const compact=w<70;
-   const width=compact?99:w;
-   const x=compact?Math.max(0,b.left-r.left-65):a.right+(b.left-a.right-w)/2-r.left;
-   mirror.style.cssText='left:'+x+'px;width:'+width+'px;height:'+Math.min(58,width*.58,r.height-2)+'px;opacity:'+(compact ? .29 : .85);
- }
- const sizeWatch=new ResizeObserver(placeMirror);
+ const fitScene=()=>{
+   if(!activeHead)return;
+   const width=Math.max(580,Math.min(1200,286*activeHead.clientWidth/Math.max(1,activeHead.clientHeight)));
+   scenery.setAttribute('viewBox',(1200-width)+' 0 '+width+' 286');
+ };
+ const headSize=new ResizeObserver(fitScene);
  function project(dialog){
-   const head=dialog?.firstElementChild;
-   if(activeHead===head)return;
-   sizeWatch.disconnect();mirror.remove();activeHead=head;
-   if(!head)return;
-   if(getComputedStyle(head).position==='static')head.classList.add('anchor30');head.classList.add('framed30');head.append(mirror);sizeWatch.observe(head);sizeWatch.observe(head.querySelector('h2'));placeMirror();
+   const head=dialog?.firstElementChild||null;
+   if(activeHead===head&&(!head||vista.parentElement===head))return;
+   activeHead?.classList.remove('framed34');
+   headSize.disconnect();activeHead=head;
+   if(head){
+     head.classList.add('framed34');
+     head.append(vista);
+     headSize.observe(head);fitScene();
+     scenery.setAttribute('preserveAspectRatio','none');
+     vista.inert=false;
+   }else{
+     document.body.prepend(vista);
+     scenery.removeAttribute('preserveAspectRatio');
+     frameVista();syncVista();
+   }
  }
  let previousAsk=false,retryMode=false,prevCards,clock=0;
  function timeLight(){
@@ -1200,7 +1199,7 @@ const ambient=(()=>{
    if(!document.hidden)clock=setTimeout(timeLight,minutes?3000:60000);
  }
  function sync(){
-   const modal=quiz.open?quiz:$('cards').open?$('cards'):askDialog.open?askDialog:examDialog.open?examDialog:box.open&&page==='taking'?box:null;
+   const modal=quiz.open?quiz:$('cards').open?$('cards'):askDialog.open?askDialog:examDialog.open?examDialog:box.open&&['taking','round'].includes(page)?box:null;
    if(vista.dataset.tab!==currentPane)vista.dataset.tab=currentPane;
    vista.dataset.weather=quiz.open?$('level').value:box.open&&page==='round'?$('pickLevel')?.value||'all':'all';
    vista.classList.toggle('calm30',quiz.open);
@@ -1222,7 +1221,7 @@ const ambient=(()=>{
    if(!previousAsk&&askDialog.open)smoke();
    previousAsk=askDialog.open;
    const card=$('cards').open?cardPos:null;
-   if(prevCards!=null&&card!=null&&card!==prevCards)wave();
+   if(prevCards!=null&&card!=null&&card!==prevCards){wave(824,209);wave(934,219)}
    prevCards=card;
    updateStars();
    if(!quiz.open)retryMode=false;
@@ -1250,12 +1249,11 @@ const ambient=(()=>{
  prefers.addEventListener('change',schedule);
  let lastWave=0;
  function resetDepth(){
-   ridge.style.translate=cloud.style.translate='';
+   cloud.style.translate='';
  }
  vista.addEventListener('pointermove',ev=>{
-   if(still()||ev.pointerType!=='mouse'||view!=='home')return;
+   if(still()||ev.pointerType!=='mouse'||(!activeHead&&view!=='home'))return;
    const r=vista.getBoundingClientRect(),dx=(ev.clientX-r.left)/r.width-.5,dy=(ev.clientY-r.top)/r.height-.5;
-   ridge.style.translate=(dx*3)+'px '+(dy*1.5)+'px';
    cloud.style.translate=(dx*11)+'px '+(dy*4)+'px';
    const now=performance.now();
    if(now-lastWave<550)return;
@@ -1514,4 +1512,30 @@ window.studio.rounds=(()=>{
  return {observe,startTimed,remember,draw,hide,pool,allScored};
 })();
 
+// Kompakte Rundensteuerung. Alle vorhandenen Bedienelemente behalten ihre Ereignisse.
+{
+ const toggle=document.createElement('button'),panel=document.createElement('section');
+ panel.id='controls34';panel.hidden=true;
+ toggle.type='button';toggle.id='toggle34';toggle.setAttribute('aria-controls',panel.id);
+ toggle.innerHTML='<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 6h4m5 0h9M1 14h10m5 0h3"/><circle cx="7.5" cy="6" r="2.4"/><circle cx="13.5" cy="14" r="2.4"/></svg> Runde einstellen';
+ const row=quiz.querySelector('.round-line'),settings=quiz.querySelector('.round-settings');
+ const tools=$('expandQuiz').parentElement;
+ row.insertBefore(toggle,$('view-round'));row.after(panel);
+ panel.append(settings,tools,$('quiz-steps'));
+ const set=open=>{panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open))};
+ set(false);
+ toggle.onclick=()=>set(panel.hidden);
+ quiz.addEventListener('close',()=>set(false));
+ quiz.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();set(false);toggle.focus()}});
+ quiz.addEventListener('click',e=>{
+   if(e.composedPath().includes($('quiz-steps'))||e.target.closest('#quiz-repeat,#quiz-next,#quiz-prev,#quiz-reveal,#view-round,.challenge,#answer-options,#quiz-response'))set(false);
+ });
+ const refresh=()=>{
+   $('quiz-progress').hidden=false;
+   const label=$('quiz-topic').selectedOptions[0]?.textContent||'';
+   toggle.title=label+' · '+$('level').selectedOptions[0].textContent;
+ };
+ new MutationObserver(refresh).observe($('quiz-step'),{childList:true});
+ refresh();
+}
 })();
