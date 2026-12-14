@@ -1456,3 +1456,27 @@ body[data-paper=night] .paper ::selection{background:var(--tone);color:#101829}
 #quiz #reviseAnswer{background:var(--ink);color:white;margin:6px 6px 6px 0}
 @media(max-width:650px){#quiz .quiz-actions button#exam-launch{grid-column:1/-1;width:100%}}
 #quiz-steps button{scroll-margin:5px}
+
+/* Interaktiver Lerntipp */
+#selectionIntro{width:min(480px,94vw);max-height:92dvh;padding:clamp(18px,4vw,28px);background:#131f31;color:#f1f6fc;border:1px solid #334760;text-align:left}
+#selectionIntro .introTop,#selectionIntro .introTools{display:flex;align-items:center}
+#selectionIntro .introTop{justify-content:space-between;font-size:12px;letter-spacing:.1em;color:#83e9d4;text-transform:uppercase;font-weight:700}
+#introClose{font-size:24px;width:40px;height:40px;padding:0;line-height:1;background:transparent;color:#dae6f3;border:0;border-radius:10px}
+#introClose:hover{background:#263950}
+#selectionIntro h2{font-size:clamp(22px,5vw,28px);letter-spacing:-.04em;margin:8px 0}
+#selectionIntro p{font-size:15px;line-height:1.55;color:#d0dfed;margin:10px 0 18px}
+#selectionIntro b{color:#fff}
+#selectionIntro .introDemo{padding:18px;border-radius:15px;background:#fcfcfa;color:#192b40}
+#selectionIntro .introDemo small{color:#416174;font-weight:600;font-size:13px}
+#selectionIntro .introDemo p{color:#192b40;font-size:17px}
+#introWord{background:#156757;color:white;padding:2px 4px;border-radius:3px}
+#introWord.highlighted{background:#a6f1df;color:#092922;box-shadow:0 2px #087865}
+#selectionIntro .introTools{width:fit-content;max-width:100%;border-radius:11px;background:#78e6cf;border:1px solid #268873}
+#selectionIntro .introTools button{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 clamp(7px,2.4vw,13px);border:none;min-height:44px;background:transparent;color:#0b2833;border-radius:10px;font-size:14px;font-weight:650}
+#selectionIntro .introTools button+button{border-left:1px solid #408e80}
+#selectionIntro .introTools button:is(:hover,[aria-expanded=true],[aria-pressed=true]){background:#b4faeb}
+#selectionIntro #introAnswer,#introStatus:not(:empty){display:block;font-size:14px;line-height:1.5;margin:12px 0 0}
+#selectionIntro #introAnswer[hidden]{display:none}
+#introDone{display:block;width:100%;height:46px;color:#0c2836;background:#79e5ce;border-radius:11px;font-weight:700}
+#introDone:hover{background:#a8f3e5}
+#introAgain{margin:12px 0;color:var(--tone);background:var(--dim)}

@@ -7,7 +7,7 @@
 <meta name=theme-color content="#0c121c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2372e1cd'/%3E%3Cpath d='M5 8L16 11L27 8V22L16 25L5 22ZM16 11V25' stroke='%23132332' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <link rel=stylesheet href="basis.css">
-<link rel=stylesheet href="lernraum.css?v=18">
+<link rel=stylesheet href="lernraum.css?v=19">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2032%2032%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22%2375e3cc%22/%3E%3Cpath%20d%3D%22M5%2022V10l11%204%2011-4v12l-11%204zM16%2014v12M8%207l8%203%208-3%22%20stroke%3D%22%23101e31%22%20fill%3D%22none%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E"></head>
 <body>
 <header><div class=bar>
@@ -57,8 +57,26 @@
  <input id=dictionary-search type=search class=field placeholder="Begriff suchen …" aria-label="Begriff suchen">
  <label class=inline-check><input id=dictionary-short type=checkbox> Nur Abkürzungen</label><div id=dictionary-list></div>
 </dialog>
+<dialog id="selectionIntro" aria-labelledby="selectionTitle" aria-describedby="selectionHint">
+  <div class="introTop"><span>BVW · Lerntipp</span><button aria-label="Schließen" id="introClose">×</button></div>
+  <h2 id="selectionTitle">Ein Wort ist unklar?</h2>
+  <p id="selectionHint">Wähle im Lerntext ein Wort mit der Maus aus. Am Handy hältst du das Wort kurz gedrückt.</p>
+  <div class="introDemo">
+    <small>Hier ausprobieren</small>
+    <p>Was regelt das <mark id="introWord">ABGB</mark>?</p>
+    <div class="introTools">
+      <button id="introExplain" aria-expanded="false" aria-controls="introAnswer">Erklären</button>
+      <button id="introMark" aria-pressed="false">Markieren</button>
+    </div>
+    <p id="introAnswer" hidden>ABGB steht für Allgemeines Bürgerliches Gesetzbuch. Es regelt zum Beispiel, wie ein Kaufvertrag entsteht.</p>
+    <span id="introStatus" role="status"></span>
+  </div>
+  <p><b>Erklären</b> zeigt dir die Bedeutung. Mit <b>Markieren</b> hebst du eine Textstelle farbig hervor. Sie bleibt in diesem Browser gespeichert.</p>
+  <button class="primary" id="introDone" autofocus>Verstanden</button>
+</dialog>
 <dialog id=read-settings aria-label="Einstellungen">
  <div class=row><h2>Einstellungen</h2><form method=dialog><button>Fertig</button></form></div>
+ <button id="introAgain">Lerntipp · Erklären und Markieren</button>
  <p>Schriftgröße</p><div class=row><button id=font-down aria-label=Verkleinern>A−</button><b id=font-value></b><button id=font-up aria-label=Vergrößern>A+</button></div>
  <label for=line-height>Zeilenabstand</label><select id=line-height><option value=1.5>Kompakt</option><option value=1.75>Normal</option><option value=2>Weit</option></select>
 <div id=prefs>
@@ -160,5 +178,5 @@
 <script src="stoff.js?v=13"></script>
 <script src="begriffe.js?v=13"></script>
 <script src="lernen.js?v=18"></script>
-<script src="lernraum.js?v=18"></script>
+<script src="lernraum.js?v=19"></script>
 </body></html>

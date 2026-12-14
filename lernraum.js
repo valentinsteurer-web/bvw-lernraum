@@ -2194,6 +2194,35 @@ history.scrollRestoration='manual';
 const initialHash=location.hash;
 if(!/^#e\d+/.test(initialHash))restoreRoute();
 else{setView('home');dashboard()}
+function initSelectionIntro(){
+  const intro=$('selectionIntro'),key='bvw-selection-intro-v1';
+  const explain=$('introExplain'),markButton=$('introMark');
+  explain.prepend($('explain-selection').querySelector('svg').cloneNode(true));
+  function previewMark(on){
+    $('introWord').classList.toggle('highlighted',on);
+    markButton.setAttribute('aria-pressed',String(on));
+    markButton.textContent=on?'Entfernen':'Markieren';
+    $('introStatus').textContent=on?'Im Beispiel markiert. Wähle im Lerntext dieselbe Stelle erneut aus, um die Markierung zu entfernen.':'';
+  }
+  function showTip(){
+    previewMark(false);
+    $('introAnswer').hidden=true;
+    explain.setAttribute('aria-expanded','false');
+    intro.showModal();
+    intro.scrollTop=0;
+  }
+  explain.onclick=()=>{
+    const answer=$('introAnswer');
+    answer.hidden=!answer.hidden;
+    explain.setAttribute('aria-expanded',String(!answer.hidden));
+  };
+  markButton.onclick=()=>previewMark(markButton.getAttribute('aria-pressed')!=='true');
+  $('introDone').onclick=$('introClose').onclick=()=>intro.close();
+  intro.onclose=()=>persist(key,true);
+  $('introAgain').onclick=showTip;
+  if(!initialHash&&view==='home'&&!readLocal(key,false)&&!document.querySelector('dialog[open]'))showTip();
+}
+initSelectionIntro();
 function storageFailure(){
   $('statusbar').textContent='Der Browser blockiert das Speichern von Ergänzungen.';
   if(/^#e\d+/.test(location.hash))home();
