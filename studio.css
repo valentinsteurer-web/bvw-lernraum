@@ -746,3 +746,34 @@ body[data-view=home] main .landscape .overview,body[data-view=home] #bar27,.grou
 #panorama28 .winter35{pointer-events:none}
 #panorama28 .ray30{pointer-events:none}
 #panorama28 .hearth35{pointer-events:none}
+
+/* Ruhiger Gleitflug */
+#panorama28 .birds22{animation:glide36 46s ease-in-out -16s infinite alternate}
+#panorama28 .birds22 path{transform-box:view-box;transform-origin:0 0;animation:wing36 7s ease-in-out infinite}
+@keyframes glide36{from{transform:translate(-107px,3px)}50%{transform:translate(15px,-5px)}to{transform:translate(165px,4px)}}
+@keyframes wing36{0%,62%,100%{scale:1 1}74%{scale:1 .59}84%{scale:1 .96}92%{scale:1 .78}}
+#panorama28 .house23 .pane30.lit30{filter:drop-shadow(0 0 2px #ffc664)}
+#read-settings .shortcuts36{display:flex;align-items:stretch;flex-wrap:wrap;gap:12px;margin:18px 0 22px}
+#read-settings .shortcuts36 button{flex:1 1 190px;margin:0;padding:12px 14px;text-align:center;border-radius:12px;font-size:14px;line-height:1.4}
+#studyPlan:not(:empty){margin-bottom:20px}
+#report25:not(:empty){margin-bottom:18px}
+#personalLinks,.groups25{row-gap:16px}
+body[data-view=home] .focus-box{margin-bottom:18px}
+body[data-view=home] :is(#bar27,.hero-actions,.paneLinks){row-gap:14px}
+body[data-view=home] :is(main,header) button:focus-visible{outline:2px solid #bcf2ff;outline-offset:3px}
+:where(body[data-view=home]:has(#panorama28[data-season=winter]) :is(main,header)) button{position:relative}
+body[data-view=home]:has(#panorama28[data-season=winter]) :is(main,header) button:not([hidden]):not(:disabled)::after{
+ content:"";position:absolute;inset:-1px 5% auto 5%;height:6px;pointer-events:none;z-index:2;
+ background:linear-gradient(#fff 0%,#e0f6ff 50%,#96c4df);opacity:.93;
+ clip-path:polygon(0 52%,4% 19%,12% 3%,24% 13%,35% 0,48% 26%,56% 17%,72% 5%,83% 18%,92% 9%,98% 28%,100% 51%,92% 45%,89% 78%,84% 54%,76% 57%,68% 42%,51% 66%,44% 42%,37% 56%,30% 46%,20% 67%,17% 96%,14% 64%,8% 53%);
+}
+body[data-view=home]:has(#panorama28[data-season=winter]) :is(main,header) button:nth-child(even)::after{transform:scaleX(-1);height:5px}
+@media(max-width:600px){#read-settings .shortcuts36 button{flex-basis:100%}#studyPlan:not(:empty){margin-bottom:16px}}
+@media print{body[data-view=home] button::after{display:none!important}}
+body[data-view=home]:has(#panorama28[data-season=winter]) main button:nth-child(3n)::after{inset-inline:11% 3%;opacity:.78}
+body[data-view=home]:has(#panorama28[data-season=winter]) header button.brand::after{max-width:28px;left:3px}
+body[data-view=home] #personalLinks button{justify-content:flex-start;gap:12px}
+#report25 progress{appearance:none;overflow:hidden;border:0;border-radius:12px;background:#30465d}
+#report25 progress::-webkit-progress-bar{background:#30465d}
+#report25 progress::-webkit-progress-value{background:var(--tone,#76dbd1);border-radius:12px}
+#report25 progress::-moz-progress-bar{background:var(--tone,#76dbd1);border-radius:12px}
