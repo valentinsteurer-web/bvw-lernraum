@@ -122,17 +122,21 @@ function dashboard(){
   const learned=amount===total;
   const modules=parts.map(n=>{
     const list=topics(n),num=countDone(list);
-    return `<button class="module tone${n}" onclick="go(${n})">
-      ${moduleArt(n)}<span class=module-head><span class=tile>${icon(icons[n],25)}</span><span class=tag>Lernteil 0${n}</span>${icon('up',19)}</span>
+    return `<section class="subject tone${n}">
+    <button class="module" onclick="go(${n})">
+      ${moduleArt(n)}<span class=module-head><span class=tile>${icon(icons[n],22)}</span><span class=tag>Lernteil 0${n}</span>${icon('up',19)}</span>
       <span class=module-title>${shortTitles[n]}</span>
-      <span class=module-meta>${num} von ${list.length} Kapiteln gelernt</span><span class="meter chapter-strip" aria-hidden="true">${list.map(s=>`<i class="${completed.has(s.id)?'filled':''}"></i>`).join('')}</span><span class=quiz-stat>${icon('quiz',14)} ${quizStats(n)}</span>
-    </button>`;
+      <span class=module-meta>${num} von ${list.length} Kapiteln gelernt</span><span class="meter chapter-strip" aria-hidden="true">${list.map(s=>`<i class="${completed.has(s.id)?'filled':''}"></i>`).join('')}</span>
+    </button>
+    <div class="subject-buttons"><button onclick="go(${n})">${icon('book',16)} Lesen</button>
+    <button onclick="practiceChapter('part-${n}')" title="${esc(quizStats(n))}">${icon('quiz',16)} Üben · ${quizCount(n)}</button></div></section>`;
   }).join('');
   main.innerHTML=`
     <section class=landscape>
       <div class=overview>
-        <div class=kicker>${icon('cap',19)} Prüfungsvorbereitung <span class=hero-count>${amount} / ${total} Kapitel gelernt</span></div>
+        <div class=kicker>${icon('cap',19)} Prüfungsvorbereitung</div>
         <h1>${learned?'Alle Kapitel gelernt!':'BVW-Schularbeit'}</h1>
+        <div class="hero-progress">${meter(amount,total)}<span>${amount} von ${total} Kapiteln gelernt</span></div>
         <div class=hero-actions>
           <div class=resume><button class=primary onclick="go(${target.n},'${target.id}')">${learned?'Wiederholen':last?'Weiterlernen':'Lernen starten'} ${icon('arrow',18)}</button></div>
           <button class="quick-five" onclick="quickFive()">${icon('quiz',18)} ${sprintEnd?'Kurzrunde':'5 Fragen üben'}</button>
@@ -175,7 +179,7 @@ function recaps(){
   route('#kurz');
   main.innerHTML=headerLink()+'<h1>Kurzfassungen</h1>'+parts.map(n=>
     '<h2 class=recap-heading id="kurz'+n+'">'+esc(title(n))+'</h2>'+topics(n).map(s=>
-      `<article class=paper data-part="${n}" data-chapter="${s.id}"><h3>${esc(s.title)}</h3><p>${esc(s.recap)}</p><button class=chapter-ask onclick="go(${s.n},'${s.id}')">Zum Kapitel ${icon('arrow',16)}</button></article>`
+      `<article class=paper data-part="${n}" data-chapter="${s.id}"><h3>${esc(s.title)}</h3><p>${esc(s.recap)}</p><button class=recap-link onclick="go(${s.n},'${s.id}')">Zum Kapitel ${icon('arrow',16)}</button></article>`
     ).join('')
   ).join('');
   scrollTo(0,0);
@@ -252,11 +256,10 @@ function learnedButton(s){
 }
 function article(s){
   if(s.kind==='Title')return '<details id="'+s.id+'"><summary>'+esc(s.title)+'</summary>'+block(s.blocks[0],s.id+'b0')+sectionReferences(s)+'</details>';
-  const following=chapters[chapters.indexOf(s)+1];
   const actions=s.src?`<button onclick="removeEntry('${s.id}')">Ergänzung entfernen</button>`:
     `<div class="chapter-tools row">${learnedButton(s)}
     ${quizBank[s.id]?`<button onclick="practiceChapter('${s.id}')">${icon('quiz',17)} Kapitel üben</button>`:''}
-    ${following?`<button class=continue-btn onclick="go(${following.n},'${following.id}')">Nächstes Kapitel ${icon('arrow',16)}</button>`:'<button onclick="home()">Zur Übersicht</button>'}</div>`;
+    </div>`;
   return `<article class=paper data-part="${s.n}" id="${s.id}">${s.src?'':`<div class="chapter-number">${chapterIcon(s)} BVW SA · Abschnitt ${sourceSections[s.id]}</div>`}<h2>${esc(s.title)}</h2>${readerMenu(s)}${s.src?'<small>'+esc(s.src)+'</small>':''}
     ${lessonItems(s).map(x=>x.render()).join('')}${sectionExtras(s)}${actions}</article>`;
 }
@@ -1307,8 +1310,7 @@ function readerMenu(s){
   if(s.src)return '';
   return '<div class="read-tools"><button onclick="showNotes(\''+s.id+'\')">'+icon('file',16)+' <span id="notelabel-'+s.id+'">'+(reader.notes[s.id]?'Meine Notiz':'Notiz')+'</span></button>'+
     (lexRows.some(r=>r.section===s)?'<button onclick="showGlossary(\''+s.id+'\')">'+icon('book',16)+' Begriffe</button>':'')+
-    '<button onclick="$(\'read-settings\').showModal()" title="Schriftgröße und Zeilenabstand" aria-label="Lesemodus">Aa</button>'+
-    '<button class="chapter-ask" data-ask-section="'+s.id+'">'+icon('ask',16)+' Zu diesem Kapitel fragen</button></div>';
+    '<button onclick="$(\'read-settings\').showModal()" title="Schriftgröße und Zeilenabstand" aria-label="Lesemodus">Aa</button></div>';
 }
 let editingNote;
 function showNotes(id){
