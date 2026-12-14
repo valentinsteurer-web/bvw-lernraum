@@ -912,6 +912,7 @@ function displayResult(response,record){
     $('quiz-status').textContent=ok?'Jetzt richtig.':'Die Frage kommt am Ende der Runde noch einmal.';
   }
   if(record&&!page.graded){
+    window.studio?.rounds?.remember(page);
     window.studio?.result(e,response,yes,no);
     page.graded=true;
     page.ok=ok;
@@ -930,17 +931,18 @@ function displayResult(response,record){
   quizSolution.hidden=false;
   updateQuizProgress();
   if(record){
-    if((!sprintEnd&&quizPosition===quizHistory.length-1&&!quizQueue.length)||!$('round-summary').hidden)showRoundSummary();
+    if((!sprintEnd&&((quizPosition===quizHistory.length-1&&!quizQueue.length)||window.studio?.rounds?.allScored()))||!$('round-summary').hidden)showRoundSummary();
   }
 }
 const fmtTime=ms=>Math.floor(Math.ceil(ms/1000)/60)+':'+String(Math.ceil(ms/1000)%60).padStart(2,'0');
 let sprintEnd=0;
 const sprintResults=[];
-function startSprint(){
+function startSprint(scope='all'){
   if(!sprintEnd){
+    window.studio?.rounds?.startTimed();
     sprintEnd=Date.now()+600000;
     roundTopics.clear();sprintResults.length=0;
-    quizTopic.value='all';switchTopic(true);
+    quizTopic.value=scope;switchTopic(true);
     $('sprint-bar').hidden=false;
     syncQuizReview();
     tickClocks();
@@ -1004,7 +1006,7 @@ roundSize.onchange=()=>{
   const size=+roundSize.value;
   if(size&&size<seen.size){switchTopic(true);return}
   const choice=quizTopic.value;
-  const pool=createQueue(choice,0).filter(e=>!seen.has(e));
+  const pool=(window.studio?.rounds?.pool(page)||createQueue(choice,0)).filter(e=>!seen.has(e));
   const left=size?size-seen.size:pool.length;
   quizQueue=pool.slice(Math.max(0,pool.length-left));
   hideRoundSummary();
@@ -1543,6 +1545,7 @@ function initLayout(){
   };
 }
 function hideRoundSummary(){
+  window.studio?.rounds?.hide();
   $('round-summary').hidden=true;
   $('view-round').textContent='Auswertung';
   $('view-round').setAttribute('aria-expanded','false');
@@ -1556,6 +1559,7 @@ function roundData(){
   return {first,checked,total:attempts.length+remaining,seen:attempts.length};
 }
 function updateQuizProgress(){
+  window.studio?.rounds?.observe();
   const page=quizHistory[quizPosition];
   if(!page)return;
   const {first,total,checked}=roundData();
@@ -1602,6 +1606,7 @@ function showRoundSummary(finished=false){
   box.hidden=false;
   $('view-round').textContent='Ausblenden';
   $('view-round').setAttribute('aria-expanded','true');
+  window.studio?.rounds?.draw(box,finished);
   if(quiz.open)box.scrollIntoView({block:'nearest'});
 }
 function animateQuestion(){

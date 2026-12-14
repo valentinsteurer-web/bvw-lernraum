@@ -515,3 +515,45 @@ body.reading-focus .mirror30{display:none!important}
 #land30 .ray30{filter:blur(3px)}
 #panorama28 .smoke28 circle{opacity:0}
 body:not([data-view=home]) #panorama28.modal30[data-weather=e]:not(.still30) :is(.wave22 path,.sailing22){animation-play-state:paused!important}
+
+/* Etappe 2 – Ergebnis im bestehenden Auswertungsfeld */
+#quiz #round-summary.report31:not([hidden]){display:flex;align-items:flex-start;gap:22px;border-radius:17px;padding:20px;background:linear-gradient(130deg,#1c3348,#101f32);border:1px solid #ffffff24}
+#quiz #round-summary.report31 .progress-ring{width:128px;float:none;margin:4px 0}
+#quiz #round-summary.report31 .progress-ring b{font-size:26px;letter-spacing:-.04em}
+#quiz #round-summary.report31 .progress-ring b small{font-size:.64em}
+#quiz .report31>div>b{font-size:20px;letter-spacing:-.03em;color:#f5faff}
+#quiz .report31 .legend31{display:grid;grid-template-columns:repeat(3,max-content);gap:10px 20px;margin:12px 0}
+#quiz .report31 .legend31 span{display:flex;gap:6px;align-items:center;color:#e3efff;font-size:13px}
+#quiz .legend31 i{display:block;width:9px;height:9px;border-radius:50%;background:#62e0b0}
+#quiz .legend31 span:nth-child(2) i{background:#ff838b}
+#quiz .legend31 span:nth-child(3) i{background:#95a7be}
+#quiz .legend31 b{font-size:16px;color:#fff}
+#quiz .repeat31{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0 12px}
+#quiz .repeat31 button{padding:10px 14px;min-height:43px;font-size:14px}
+#quiz .repeat31 button.primary{background:#78e1d0;color:#092636;border-color:transparent}
+#quiz #round-summary.report31 p{font-size:13px}
+#quiz .report31 .round-links{max-height:132px;overflow:auto}
+.resultSky31{transform-origin:872px 106px;transition:opacity 1.15s,scale 1.25s cubic-bezier(.15,.64,.24,1)}
+#quiz[open]::backdrop{background-image:radial-gradient(ellipse at 68% 17%,rgb(255 191 108 / var(--glow31,0)),transparent 63%)}
+@media(max-width:750px){
+ #quiz #round-summary.report31:not([hidden]){display:block;padding:15px}
+ #quiz #round-summary.report31 .progress-ring{float:right;width:clamp(74px,22vw,108px);margin:18px 0 0 5px}
+ #quiz #round-summary.report31 .progress-ring b{font-size:18px}
+ #quiz .report31 .legend31{display:grid;grid-template-columns:1fr;gap:4px;margin:9px 0}
+ #quiz .report31 .legend31 span{font-size:12px}
+ #quiz .report31 .legend31 b{font-size:14px}
+ #quiz .repeat31{clear:both}
+ #quiz .repeat31 button{flex:1 1 158px}
+ #quiz .report31>div>b{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){.resultSky31{transition:none!important}}
+#quiz .breakdown31,#quiz .breakdown31[open]{margin:12px 0 0;padding:0;border:0;border-top:1px solid #fff2;background:none}
+#quiz .breakdown31 summary,#quiz .breakdown31[open] summary{font-size:14px;padding:12px 0 0;color:#d4e6f8;background:none}
+#quiz .breakdown31[open] summary{padding-bottom:10px}
+#quiz .repeat31 button:not(.primary){border:1px solid #ffffff36;background:#16283f;color:#f2f7ff}
+#quiz .repeat31 button:hover{filter:brightness(1.13)}
+#quiz[data-glow31="1"]::backdrop{background-image:radial-gradient(ellipse at 68% 17%,rgb(255 191 108 / 0.07),transparent 33%)}
+#quiz[data-glow31="2"]::backdrop{background-image:radial-gradient(ellipse at 68% 17%,rgb(255 191 108 / 0.14),transparent 42%)}
+#quiz[data-glow31="3"]::backdrop{background-image:radial-gradient(ellipse at 68% 17%,rgb(255 191 108 / 0.21),transparent 51%)}
+#quiz[data-glow31="4"]::backdrop{background-image:radial-gradient(ellipse at 68% 17%,rgb(255 191 108 / 0.28),transparent 60%)}
+#quiz[data-glow31="5"]::backdrop{background-image:radial-gradient(ellipse at 68% 17%,rgb(255 191 108 / 0.35),transparent 69%)}
