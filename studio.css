@@ -867,8 +867,12 @@ body[data-view=home] main .subject-buttons{padding-top:6px}
   .insight39{padding:14px}
  }
 }
-.ribbon39,.pier39{opacity:0;transition:opacity 2s;pointer-events:none}
-#panorama28[data-tab=Personal]:not(.timed35) .ribbon39{opacity:.85}
+.pier39{opacity:0;transition:opacity 2s;pointer-events:none}
+#panorama28 .ribbon39{opacity:.89;transition:opacity 1.8s}
+#panorama28[data-tab=Personal] .ribbon39{opacity:1}
+#panorama28 .night35{opacity:max(.36,var(--night35,0),var(--end35,0))}
+#panorama28.calm30 .ribbon39{opacity:.57}
+#panorama28.timed35 .ribbon39{opacity:.42}
 #panorama28.arrived35 .pier39{opacity:1}
 .meteor39{opacity:0}
 @keyframes meteor39{0%,91%{opacity:0;transform:translate(60px,-26px)}93%{opacity:.9}97%,100%{opacity:0;transform:translate(-72px,31px)}}

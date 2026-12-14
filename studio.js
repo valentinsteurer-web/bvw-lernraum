@@ -1131,8 +1131,8 @@ const ambient=(()=>{
  panes.forEach((pane,i)=>{
    const j=i%8,k=Math.floor(i/8),bar=pane.nextElementSibling;
    if(j>=6){pane.setAttribute('display','none');bar.setAttribute('display','none');return}
-   const side=j>=4,x=side?1088+(j-4)*11:1039+j*11,y=side?147+k*12-(j-4)*k:145+k*15;
-   const w=side?4.8:6,h=side?7:9;
+   const side=j>=4,x=side?1088+(j-4)*11:(k===2?[1038.5,1047.5,1064,1073][j]:1039+j*11),y=side?147+k*12-(j-4)*k:145+k*15;
+   const w=side?4.8:6,h=side?7:k===2?6:9;
    const frame=draw(siding,'rect',{x:x-1,y:y-1,width:w+2,height:h+2,rx:.5,fill:'#131e2d',stroke:side?'#46506a':'#ae7656','stroke-width':.6});
    pane.setAttribute('d','M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'Z');
    bar.setAttribute('d','M'+(x+w/2-.35)+' '+y+'h.7v'+h+'h-.7Z');
@@ -1158,8 +1158,8 @@ const ambient=(()=>{
  function wave(x=867,y=213){
    if(still()||pool.querySelectorAll('ellipse').length>12)return;
    for(let i=0;i<3;i++){
-     const e=draw(pool,'ellipse',{cx:x,cy:y,rx:54,ry:9,stroke:'#d7f6ff','stroke-width':2.3,fill:'none',opacity:0});
-     motion(e,[{scale:'.1',opacity:0},{opacity:.83,offset:.21},{scale:'2.25',opacity:0}],{duration:1850,delay:i*195,easing:'ease-out'},true);
+     const e=draw(pool,'ellipse',{cx:x,cy:y,rx:31,ry:5.2,stroke:'#d7f6ff','stroke-width':.9,fill:'none',opacity:0});
+     motion(e,[{scale:'.1',opacity:0},{opacity:.51,offset:.21},{scale:'1.85',opacity:0}],{duration:1850,delay:i*195,easing:'ease-out'},true);
    }
  }
  function rise(){
@@ -1333,11 +1333,33 @@ const ambient=(()=>{
  });
 
  // Abendlicht, Ufer und Berghütte
- gradient35('boreal39',[['#7fffd5',0],['#70ffdc',.36],['#9b93ff',0]]);
- const ribbon=draw(scene,'g',{class:'ribbon39',fill:'url(#boreal39)'});
+ // Polarlicht über dem Horizont. Beide Bänder liegen hinter der Bergsilhouette.
+ const ribbon=draw(scene,'g',{class:'ribbon39','pointer-events':'none'});
+ const blur40=draw(defs,'filter',{id:'softSky40',x:'-5%',y:'-10%',width:'110%',height:'120%','color-interpolation-filters':'sRGB'});
+ draw(blur40,'feGaussianBlur',{stdDeviation:'1.45'});
+ ribbon.setAttribute('filter','url(#softSky40)');
  scene.insertBefore(ribbon,skyStars);
- draw(ribbon,'path',{d:'M490 -18Q738 19 805 1T1160 10V65Q965 23 854 66T490 44Z'});
- draw(ribbon,'path',{d:'M560 -25Q810 60 897 12T1175 5V29Q1020 15 912 58T560 4Z',opacity:.65});
+ gradient35('polar40',[['#766aff',0],['#ab78ff',.26],['#28d3db',.48],['#64ffc9',.94],['#aaffdd',0]]);
+ gradient35('polarFar40',[['#616af9',0],['#9482ff',.32],['#889aff',.52],['#7eeaff',.74],['#64baff',0]]);
+ function curtain40(far){
+   const g=draw(ribbon,'g',{opacity:far?.77:.95});
+   const points=[];
+   for(let i=0;i<320;i++){
+     const x=465+i*2.5;
+     const y=far?50+21*Math.sin(x*.019+1.6)+8*Math.sin(x*.033):59+19*Math.sin(x*.016+.8)+9*Math.sin(x*.032+1.7)+4*Math.sin(x*.056);
+     const length=49+15*Math.sin(x*.025)+13*Math.cos(x*.074)+9*Math.sin(i*3.1);
+     const fade=Math.min(1,i/62,(319-i)/55);
+     const base=y+length*.23;
+     draw(g,'path',{d:'M'+x+' '+base+'l'+(far?13:7)+' '+(-length)+'h3.5l'+(far?-13:-7)+' '+length+'Z',fill:far?'url(#polarFar40)':'url(#polar40)',opacity:fade*(.6+.15*Math.sin(i*.44)+.12*Math.cos(i*1.72))});
+     points.push(x+' '+y);
+   }
+   draw(g,'path',{d:'M'+points.join('L'),fill:'none',stroke:far?'#acbdff':'#83ffdd','stroke-width':1.3,opacity:.26});
+ }
+ curtain40(true);curtain40(false);
+ // Ufermaske für Maus, Klicks, Karten und Quiz.
+ const lakeClip=draw(defs,'clipPath',{id:'waterline40',clipPathUnits:'userSpaceOnUse'});
+ draw(lakeClip,'path',{d:'M767 184H957L979 197 1083 202 1112 239 1050 260 969 280H835L756 251 735 235 786 218 758 205Z'});
+ for(const layer of [pool,find('lake23')])layer.setAttribute('clip-path','url(#waterline40)');
  draw(skyStars,'path',{class:'meteor39',d:'M890 21l-55 23 3 -3Z',fill:'#fffbd7'});
  const shore=draw(scene,'g',{'pointer-events':'none'});
  scene.insertBefore(shore,boat);
@@ -1353,16 +1375,15 @@ const ambient=(()=>{
  line39(pier,'M1050 184Q1040 191 1055 193L1036 202','#eed29e',3,.52);
  for(let i=0;i<8;i++)line39(pier,'M'+(1032-i*1.35)+' '+(197+i*1.3)+'h13','#b99470',1.06);
  for(let i=0;i<4;i++)line39(pier,'M'+(1031+i%2*13-Math.floor(i/2)*9)+' '+(193+Math.floor(i/2)*8)+'v8','#493b39',1.8);
- const hut=draw(scene,'g',{'pointer-events':'none'});
+ const hut=draw(house,'g',{'pointer-events':'none',class:'porch40'});
  line39(hut,'M1036 156H1083L1124 154M1036 171H1083L1124 168','#452f30',1.5);
  line39(hut,'M1036 153H1083L1124 151','#936655',.85);
  for(let i=0;i<22;i++)line39(hut,'M'+(1037+i*4)+' '+(153-Math.max(0,i-11)*.18)+'v3','#5b4242',.7);
- draw(hut,'rect',{x:1056,y:174,width:7,height:11,fill:'#513331',stroke:'#c89b68','stroke-width':.75});
- draw(hut,'circle',{cx:1061,cy:180,r:.65,fill:'#ffcf73'});
- for(const x of [1054,1065]){
-   draw(hut,'circle',{cx:x,cy:176,r:6,fill:'url(#warm35)'});
-   line39(hut,'M'+x+' 175v2','#fff9bd',1.2);
- }
+ draw(hut,'path',{d:'M1055.6 182V173H1062.4V182Z',fill:'#291c28',stroke:'#c49163','stroke-width':.55});
+ draw(hut,'path',{d:'M1056.6 181.8V174H1061.4V181.8Z',fill:'#673e35'});
+ draw(hut,'path',{d:'M1057.2 174.5h3.6v2h-3.6Z',fill:'#ffcd83'});
+ draw(hut,'circle',{cx:1060.5,cy:179,r:.43,fill:'#ffe9a8'});
+ line39(hut,'M1054.5 172.5h9','#2e1f29',1);
  const cold=draw(hut,'g',{class:'winter35'});
  for(let i=0;i<9;i++)draw(cold,'path',{d:'M'+(1085+i*4)+' 146l1 '+(2+i%3)+' 1 -2Z',fill:'#def4ff',opacity:.74});
  for(let i=0;i<7;i++)line39(cold,'M'+(1059-i*2)+' '+(186+i*.78+i%2*1.5)+'l-.8 .33','#486283',.85,.85);
@@ -1456,10 +1477,10 @@ const ambient=(()=>{
    const r=vista.getBoundingClientRect(),dx=(ev.clientX-r.left)/r.width-.5,dy=(ev.clientY-r.top)/r.height-.5;
    cloud.style.translate=(dx*11)+'px '+(dy*4)+'px';
    const now=performance.now();
-   if(now-lastWave<550)return;
+   if(now-lastWave<1500)return;
    const m=svg.getScreenCTM();if(!m)return;
    const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m.inverse());
-   if(p.y>188&&p.y<237&&p.x>820-(p.y-188)&&p.x<940+1.3*(p.y-188)){lastWave=now;wave(p.x,p.y)}
+   if(p.y>194&&p.y<237&&p.x>820-(p.y-188)&&p.x<940+1.3*(p.y-188)){lastWave=now;wave(p.x,p.y)}
  },{passive:true});
  vista.addEventListener('pointerleave',resetDepth);
  let swarm;
