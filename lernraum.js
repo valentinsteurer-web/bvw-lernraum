@@ -790,7 +790,7 @@ function logResult(e,ok){
   s.tries++; if(ok)s.hits++;
   s.run=ok?s.run+1:0;
   s.next=Date.now()+(ok?Math.min(14,2**(s.run-1))*86400000:0);
-  skill[k]=s;recordDaily();
+  skill[k]=s;window.studio?.track(ok);recordDaily();
   persist(skillKey,skill);
   refreshDashboard();
 }
@@ -1606,7 +1606,7 @@ function showRoundSummary(finished=false){
 }
 function animateQuestion(){
   const card=$('quiz-question').parentElement;
-  if(quiz.open&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  if(quiz.open&&preferences.motionPref!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
     card.animate([{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:165,easing:'ease-out'});
 }
 

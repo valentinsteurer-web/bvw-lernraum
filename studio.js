@@ -5,17 +5,13 @@ const alpineArt="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 1200 28
 let currentPane='Read';
 const homePanes=[['Read','Lernteile','book'],['Practice','Üben','quiz'],['Terms','Begriffe','list'],['Personal','Mein Bereich','chart']];
 const palettes=[
- ['standard','Klassisch',['#75e3cc','#c6afff','#ffbf88'],['Mint','Violett','Aprikose']],
+ ['standard','Klassisch',['#75e3cc','#c6afff','#93d2ff'],['Mint','Violett','Hellblau']],
  ['ocean','Küste',['#8ddcfe','#aab8ff','#81e7c7'],['Himmelblau','Lavendelblau','Seegrün']],
  ['berry','Beeren',['#fac2e2','#c6a9ff','#ffb4a1'],['Rosa','Flieder','Koralle']]
 ];
 function renderTabs(n){
   if(!n.children.length){
     n.innerHTML=homePanes.map(([id,label,art])=>btn('section:'+id,icon(art,18)+label)).join('');
-    const button=document.createElement('button');
-    button.className='style22';button.dataset.do='design';button.title='Farben und Landschaft';button.setAttribute('aria-label',button.title);
-    button.innerHTML='<span aria-hidden="true"><i></i><i></i><i></i></span> <b>Design</b>';
-    main.querySelector('.landscape').append(button);
     const links=(start,end)=>navItems.slice(start,end).map(([id,label,art])=>btn(id,icon(art,21)+'<b>'+label+'</b>'+icon('arrow',17))).join('');
     $('playLinks').innerHTML=links(2,4);
     $('personalLinks').innerHTML=links(0,2)+btn('wrong',icon('star',21)+'<b>Fehlerheft</b>'+icon('arrow',17))+btn('history',icon('chart',21)+'<b>Notenverlauf</b>'+icon('arrow',17));
@@ -24,6 +20,7 @@ function renderTabs(n){
 function choosePane(name,animate=true){
   const showRead=!data.hide.includes('modules');
   currentPane=name==='Read'&&!showRead?'Practice':name;
+  prepareHome();
   homePanes.forEach(([id],i)=>{
     const el=$('home'+id),active=currentPane===id;
     const b=$('studioNav').children[i];
@@ -31,6 +28,7 @@ function choosePane(name,animate=true){
     el.hidden=!active;
     if(active&&animate&&!quiet())el.animate([{opacity:.3,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:240,easing:'ease-out'});
   });
+  slideTab();
 }
 function palettePicker(){
   return `<h3>Farben der Lernteile</h3><div class="palette22">${palettes.map(([key,title,colors,names])=>`<button type="button" data-palette-choice="${key}" aria-pressed="${key===data.theme}"><b>${title}</b><span>${colors.map((c,i)=>`<i style="background:${c}" title="Lernteil ${i+1} · ${names[i]}">${i+1}</i>`).join('')}</span><small>${names.join(' · ')}</small></button>`).join('')}</div>`;
@@ -255,7 +253,7 @@ function measure(){
   const now=Date.now(),dt=Math.min(now-tick,5500);tick=now;
   if(!document.hidden&&document.hasFocus()&&now-lastInput<65000){
     const id=quiz.open?currentQuestion?.section.id:view==='read'&&!document.querySelector('dialog[open]')?activeId:null;
-    if(chapter(id)){data.times[id]=(data.times[id]||0)+dt;dirty=true}
+    if(chapter(id)){data.times[id]=(data.times[id]||0)+dt;dayLog().ms+=dt;dirty=true}
   }
   if(dirty){save();dirty=false}
 }
@@ -289,7 +287,7 @@ function statsPlan(){
 actions.plan=statsPlan;
 actions.topic=id=>{box.close();practiceChapter(id)};
 function batch(entries){
-  if(!entries.length)return;
+  if(!entries.length){notifyStudy('Keine passenden Fragen.');return}
   if(sprintEnd){notifyStudy('Beende zuerst die Kurzrunde.');return}
   box.close();quizTopic.value='all';currentTopic='all';roundTopics.clear();
   quizHistory=[];quizPosition=-1;pendingQuiz=new Set();quizQueue=shuffle(entries);
@@ -341,7 +339,7 @@ actions.readTools=id=>{
   const sub=lessonItems(studyChapter).filter(x=>x.label);
   const marks=reader.highlights.map((m,i)=>owner(m)===studyChapter?btn('editMark:'+i,h(m.text.slice(0,40))):'').join('');
   screen('readTools','Lesewerkzeuge',
-    '<p>'+h(studyChapter.title)+'</p><div class="labRow">'+btn('mine','Mein Lernheft')+'</div>'+
+    '<p>'+h(studyChapter.title)+'</p><div class="labRow">'+btn('split','Geteilte Ansicht')+btn('paper','Kapitel drucken')+btn('focus25','Lesemodus')+btn('mine','Mein Lernheft')+'</div>'+
     pane('Textmarker','<label>Farbe beim Markieren<select id="chooseInk">'+options(inks,data.ink)+'</select></label><p>Tippe auf farbigen Text, um eine Notiz oder Lernkarte anzulegen.</p>'+marks)+
     pane('Lesezeichen setzen',[{id:studyChapter.id,label:'Kapitelanfang'},...sub].map(x=>btn('pin:'+x.id,(data.bookmarks.includes(x.id)?'★ ':'☆ ')+h(x.label))).join('')));
   $('chooseInk').onchange=e=>{data.ink=e.target.value;save()};
@@ -396,6 +394,7 @@ function termBrowser(briefs){
     toggle.textContent='Alle aufdecken';
     box.scrollTop=0;
   }
+  if(briefs)toggle.after(Object.assign(document.createElement('button'),{textContent:'Drucken',onclick:()=>printSheet('Kurzfassungen',allQ('details',results).map(x=>'<h2>'+h(x.querySelector('summary').textContent)+'</h2>'+x.querySelector('p').outerHTML).join(''))}));
   function toggleLabel(){toggle.textContent=results.querySelector('details:not([open])')?'Alle aufdecken':'Alle abdecken'}
   toggle.onclick=()=>{
     const open=!!results.querySelector('details:not([open])');
@@ -737,6 +736,8 @@ function validateFile(bundle){
   if(s){
     assert(arr(s.custom,x=>txt(x.q)&&txt(x.a))&&arr(s.errors,x=>txt(x.q)&&txt(x.a))&&arr(s.hide,txt)&&arr(s.bookmarks,x=>/^s\d+[\w-]*$/.test(x)));
     assert(arr(s.tests,x=>num(x.pct)&&num(x.grade)&&num(x.total)&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&arr(x.wrong,t=>txt(t.q)&&txt(t.a)&&num(t.n)&&(!t.options||arr(t.options,txt))&&(!t.m||['price','count','qty','unit','code','day'].every(k=>num(t.m[k]))))));
+    if(s.recent25)assert(arr(s.recent25,txt));
+    if(s.calendar25)assert(typeof s.calendar25==='object'&&Object.entries(s.calendar25).every(([d,v])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&num(v.ms)&&num(v.ok)&&num(v.total)));
     assert(s.times&&Object.values(s.times).every(num)&&(!s.scale||arr(s.scale,num)));
   }
   return c;
@@ -755,7 +756,7 @@ async function importFile(e){
 actions.keys=()=>screen('keys','Tastenkürzel',[
   ['/','Lernstoff suchen'],['← / →','Kapitel oder Frage wechseln'],['Alt + Enter','Ausgewählten Begriff erklären'],['1 bis 4','Antwort auswählen'],['Strg + Enter','Antwort prüfen oder weiter'],['Esc','Fenster schließen oder Fokus beenden'],['Wischen','Kapitel oder Karte wechseln']
 ].map(([k,t])=>'<p><kbd>'+k+'</kbd> '+t+'</p>').join(''),'design');
-actions.updates=()=>screen('updates','Neu im Lernraum',pane('Version 20 · Lernen und Üben','Lernplan und Fehlerheft, eigene Lernkarten, Textmarker mit Notizen, zehn Übungsformen und ein Prüfungsstudio mit Varianten und Notenverlauf.')+pane('Version 19 · Einstieg','Interaktiver Lerntipp zum Erklären und Markieren.')+pane('Version 18 · Leser','Lesemodi, Tabellenvergleich, Fragerunden und Tagesziel.'),'design');
+actions.updates=()=>screen('updates','Neu im Lernraum',pane('Version 25 · Lernen im Überblick','Wörterbuch mit Favoriten, eigene Fragerunden, Fehlertraining und der 28-Tage-Verlauf. Die geteilte Ansicht findest du bei den Lesewerkzeugen.')+pane('Version 20 · Lernen und Üben','Lernplan und Fehlerheft, eigene Lernkarten, Textmarker mit Notizen, zehn Übungsformen und ein Prüfungsstudio mit Varianten und Notenverlauf.')+pane('Version 19 · Einstieg','Interaktiver Lerntipp zum Erklären und Markieren.')+pane('Version 18 · Leser','Lesemodi, Tabellenvergleich, Fragerunden und Tagesziel.'),'design');
 const tour=[['plan','Lernplan','Stelle den Prüfungstermin ein. Die offenen Kapitel werden auf die Lerntage verteilt.'],['mine','Mein Lernheft','Markiere im Lerntext eine Stelle und tippe sie danach an. Ergänze eine Notiz oder erstelle eine Lernkarte.'],['games','Spielerisch üben','Ordne Begriffe zu, prüfe einen Beleg oder spiele zu zweit ein Duell.'],['tests','Prüfungsstudio','Wähle die Länge und das Zeitlimit. Nach der Abgabe vergleichst du deine Antworten und speicherst die Note.'],['design','Alpenpanorama','Bewege die Maus über die Landschaft oder tippe auf den See, das Boot, die Hütte oder den Himmel. Die Landschaft reagiert auf deine Berührung.'],['design','Darstellung','Hier änderst du Farben und Bewegung, sicherst deinen Stand und prüfst den Offline-Status.']];
 actions.tour=n=>{
   n=+n;const [action,title,desc]=tour[n];
@@ -806,6 +807,156 @@ quiz.addEventListener('cancel',saveRound);
 quiz.querySelector('form').addEventListener('submit',saveRound);
 window.addEventListener('pagehide',saveRound);
 document.addEventListener('visibilitychange',saveRound);
+const failed=()=>quizEntries.filter(x=>statFor(x)?.run===0);
+function prepareHome(){
+ const scene=main.querySelector('.landscape');
+ scene.dataset.pane=currentPane;
+ if(!scene.querySelector('.mini25')){
+  scene.insertAdjacentHTML('beforeend','<div class="mini25"></div>');
+  allQ('.subject',main).forEach((el,i)=>{
+   const list=topics(i+1);
+   const mins=list.filter(c=>!completed.has(c.id)).reduce((a,c)=>a+Math.max(1,Math.ceil(c.blocks.map(b=>JSON.stringify(b)).join(' ').split(/\s+/).length/210)),0);
+   el.insertAdjacentHTML('beforeend','<details class="contents25"><summary>Kapitel'+(mins?' · ca. '+mins+' Min. offen':' · fertig')+'</summary>'+list.map(c=>btn('chapter:'+c.id,(completed.has(c.id)?'✓ ':'')+h(c.title))).join('')+'</details>');
+  });
+  const practice=$('homePractice'),old=allQ('.practice button,.quick-actions button',practice);
+  const group=(title,list)=>'<section><h3>'+title+'</h3>'+list.map(([id,art,label,sub])=>btn('train:'+id,icon(art,20)+'<span>'+label+'<small>'+sub+'</small></span>')).join('')+'</section>';
+  $('playLinks').className='groups25';
+  $('playLinks').innerHTML=group('Schnell üben',[[0,'quiz','Abfragen','Alle Fragen oder eigene Runde'],[3,'timer','10 Minuten üben','Kurzrunde mit Zeitlimit'],['games','grid','Spielerisch üben','Spiel auswählen']])+group('Prüfung vorbereiten',[[1,'exam','Probe-Schularbeit','3 Praxisfälle · 12 Aufgaben'],['tests','file','Prüfungsstudio','Eigene Prüfung erstellen'],[4,'book','40 Fragen aus BVW SA','Mit der Zusammenfassung üben']])+group('Wiederholen',[[2,'star','Merkliste',quizReview.size+' gemerkte Fragen'],['due','timer','Noch unsicher',due().length+' offen oder gemerkt'],['mistakes','quiz','Fehlertraining',failed().length+' zuletzt falsch']]);
+  for(const name of ['practice','quick-actions'])practice.querySelector('.'+name).classList.add('proxy25');
+  actions.train=id=>{
+   if(id==='0')actions.round25();
+   else if(old[id])old[id].click();
+   else if(id==='mistakes')failed().length?batch(failed()):screen('clear','Fehlertraining','<p>Keine offenen Fehler. Hier landen Fragen, die du beim letzten Versuch falsch beantwortet hast.</p>'+btn('round25','Abfragen starten'));
+   else if(id==='due'&&!due().length)screen('due','Noch unsicher','<p>Hier erscheinen gemerkte, fällige und zuletzt falsch beantwortete Fragen.</p>'+btn('round25','Abfragen starten'));
+   else actions[id]();
+  };
+  if(practice.querySelector('.focus-box'))practice.insertBefore(practice.querySelector('.focus-box'),$('playLinks'));
+  $('homeTerms').querySelector('.section-title').insertAdjacentHTML('afterend','<form id="lookup25"><input type="search" aria-label="Wörterbuch" placeholder="Begriff oder Erklärung …" autocomplete="off"><button class="primary">Suchen</button><div></div></form>');
+  const form=$('lookup25'),input=form.querySelector('input');
+  form.onsubmit=e=>{e.preventDefault();dictionary25(input.value)};
+  input.oninput=()=>form.lastElementChild.innerHTML=input.value.trim()?matches25(input.value).slice(0,5).map(r=>btn('word25:'+lexRows.indexOf(r),h(r.heading))).join(''):'';
+  $('homeTerms').querySelector('.quick-actions button').onclick=()=>dictionary25(input.value);
+  $('personalLinks').insertAdjacentHTML('beforebegin','<div id="report25"></div>');
+  $('personalLinks').insertAdjacentHTML('beforeend',btn('export',icon('file',20)+'Lernstand sichern')+btn('transfer',icon('arrow',20)+'Lernstand übertragen'));
+ }
+ const mini=scene.querySelector('.mini25');
+ mini.innerHTML=currentPane==='Read'?'':'<small>BVW · '+completed.size+' von '+chapters.length+' Kapiteln</small><strong>'+({Practice:'Üben',Terms:'Wörterbuch',Personal:'Mein Bereich'}[currentPane])+'</strong>';
+ if(currentPane==='Personal')report25();
+ for(const id of ['0','1','2','3','4']){
+  const b=main.querySelector('[data-do="train:'+id+'"]');
+  b.hidden=data.hide.includes(+id<3?'practice':'quick-actions');
+ }
+ const top=scene.getBoundingClientRect().top;
+ if(top<0&&scene.dataset.previous!==currentPane)window.scrollTo({top:0,behavior:'instant'});
+ scene.dataset.previous=currentPane;
+}
+function slideTab(){
+ const nav=$('studioNav'),selected=nav?.querySelector('[aria-pressed=true]');
+ if(!selected)return;
+ nav.style.setProperty('--pos',selected.offsetLeft+'px');nav.style.setProperty('--size',selected.offsetWidth+'px');
+ nav.style.top=document.querySelector('header').getBoundingClientRect().height+5+'px';
+}
+window.addEventListener('resize',slideTab);
+document.fonts.ready.then(slideTab);
+actions.transfer=()=>{actions.design();$('import20').closest('details').open=true;$('import20').scrollIntoView({block:'center'})};
+actions.round25=()=>{
+ if(sprintEnd){$('quiz-launch').click();return}
+ screen('round','Abfragen','<div class="pair20"><label>Thema<select id="pickChapter">'+options([['','Alle Lernteile'],...parts.map(n=>[n,'Lernteil '+n]),...chapters.map(c=>[c.id,c.title])],'')+'</select></label><label>Format<select id="pickFormat"><option value="">Gemischt</option><option value="free">Freitext</option><option value="pick">Auswahl</option><option value="match">Zuordnen</option></select></label><label>Schwierigkeit<select id="pickLevel">'+$('level').innerHTML+'</select></label><label>Anzahl<select id="pickCount">'+roundSize.innerHTML+'</select></label></div><p id="pool25"></p><div class="labRow">'+btn('begin25','Runde starten','primary')+btn('normal25','Normale Abfrage')+'</div>');
+ let pool;
+ const refresh=()=>{
+ const scope=$('pickChapter').value,fmt=$('pickFormat').value,l=$('pickLevel').value;
+ pool=quizEntries.filter(e=>(!scope||scope==e.section.n||scope===e.section.id)&&(!fmt||fmt===(e.type||'free'))&&(l==='all'||levelOf(e)===l));
+ $('pool25').textContent=pool.length?'Du übst '+Math.min(pool.length,+$('pickCount').value||pool.length)+' von '+pool.length+' passenden Fragen.':'Keine passenden Fragen. Ändere einen Filter.';
+ body.querySelector('[data-do=begin25]').disabled=!pool.length;
+ };
+ allQ('select',body).forEach(x=>x.onchange=refresh);refresh();
+ actions.normal25=()=>{box.close();$('quiz-launch').click()};
+ actions.begin25=()=>{const n=+$('pickCount').value;batch(shuffle(pool).sort((a,b)=>priority(b)-priority(a)).slice(0,n||pool.length))};
+};
+$('quiz-question').insertAdjacentHTML('afterend','<details id="tip25"><summary>Hinweis</summary><span></span></details>');
+new MutationObserver(()=>{
+ const tip=$('tip25'),e=quizHistory[quizPosition]?.entry;
+ tip.open=false;
+ const clues=[[/ABGB/i,'Denke an das allgemeine Privatrecht und daran, wie ein Vertrag entsteht.'],[/Prokura/i,'Überlege, wer für die Firma handeln darf und wo die Vollmacht eingetragen wird.'],[/Skonto/i,'Achte auf die Zahlungsfrist und darauf, von welchem Betrag du ausgehst.'],[/Rügepflicht/i,'Wer muss nach der Lieferung wem einen Mangel melden?'],[/Gewährleistung/i,'Überlege, wann der Mangel bereits vorgelegen haben muss.'],[/Zins/i,'Prüfe, ob die Laufzeit in Tagen, Monaten oder Jahren angegeben ist.'],[/Kaufvertrag/i,'Unterscheide die Erklärungen der beiden Vertragsparteien von ihren Pflichten.'],[/Haftung|haftet/i,'Trenne das Vermögen der Gesellschaft vom privaten Vermögen der Beteiligten.']];
+ const clue=clues.find(([pattern])=>pattern.test(e?.question))?.[1];
+ if(e)tip.lastChild.textContent=clue||(e.type==='match'?'Beginne mit dem Paar, das du sicher kennst. Ordne dann die übrigen Begriffe zu.':e.type==='pick'?'Achte auf Wörter wie „immer“ und „nur“. Prüfe jede Möglichkeit einzeln.':'Denke an „'+e.section.title+'“. Achte auf '+(e.criteria.length===1?'einen Kernpunkt.':e.criteria.length+' Kernpunkte.'));
+}).observe($('quiz-question'),{childList:true});
+function matches25(text,scope='',letter=''){
+ const k=lexKey(text);
+ return lexRows.filter(r=>(!scope||scope==r.section.n||scope===r.section.id)&&(!letter||lexKey(r.heading).startsWith(letter))).map(r=>{
+ const terms=[r.heading,...r.aliases].map(t=>lexKey(t));
+ return [r,!k||terms.includes(k)?1:terms.some(a=>a.startsWith(k))?2:terms.some(a=>a.includes(k))?3:k.length>=4&&k.length<45&&terms.some(a=>Math.abs(a.length-k.length)<=2&&typoDistance(a,k)<=(k.length>7?2:1))?4:lexKey(r.short).includes(k)?5:0];
+ }).filter(x=>x[1]).sort((a,b)=>a[1]-b[1]||a[0].heading.localeCompare(b[0].heading,'de')).map(x=>x[0]);
+}
+let lookupState={};
+function dictionary25(text='',scope='',letter='',favorites=false){
+ screen('dict','Wörterbuch','<div class="pair20"><label>Suche<input type="search" id="find25" value="'+h(text)+'"></label><label>Kapitel<select id="scope25">'+options([['','Alle Lernteile'],...parts.map(n=>[n,'Lernteil '+n]),...chapters.map(c=>[c.id,c.title])],scope)+'</select></label></div><div class="abc25">'+['','abcdefghijklmnopqrstuvwxyz'.split('')].flat().map(x=>btn('letter25:' + x,x.toUpperCase()||'Alle')).join('')+'</div><div class="labRow">'+btn('stars25','★ Favoriten')+'<small id="count25"></small></div><div id="hits25"></div>');
+ function refresh(){
+  text=$('find25').value;scope=$('scope25').value;lookupState={text,scope,letter,favorites};
+  const rows=matches25(text,scope,letter).filter(r=>!favorites||termsSaved.has(r.heading));
+  allQ('.abc25 button,[data-do=stars25]',body).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.do==='stars25'?favorites:b.dataset.do==='letter25:'+letter)));
+  $('count25').textContent=rows.length+' Treffer';
+  const recent=!favorites&&!text&&!scope&&!letter?(data.recent25||[]).map(t=>lexRows.find(r=>r.heading===t)).filter(Boolean):[];
+  $('hits25').innerHTML=(recent.length?'<small>Zuletzt angesehen</small><div class="labRow">'+recent.map(wordLink).join('')+'</div>':'')+(rows.length?rows.map(r=>btn('word25:'+lexRows.indexOf(r),'<b>'+h(r.heading)+'</b><small>'+h(r.short)+'</small>','entry25')).join(''):'Keine Treffer. Ändere die Filter oder den Suchbegriff.');
+ }
+ $('find25').oninput=$('scope25').onchange=refresh;
+ actions.letter25=x=>{letter=x;refresh()};actions.stars25=()=>{favorites=!favorites;refresh()};refresh();
+}
+const wordLink=r=>btn('word25:'+lexRows.indexOf(r),h(r.heading));
+actions.dict25=()=>{const {text,scope,letter,favorites}=lookupState;dictionary25(text,scope,letter,favorites)};
+actions.word25=index=>{
+ const r=lexRows[index],c=r.section;
+ data.recent25=[r.heading,...(data.recent25||[]).filter(t=>t!==r.heading)].slice(0,6);save();
+ const linked=lexRows.filter(x=>x!==r&&x.section===c).sort((a,b)=>Number(r.short.includes(b.heading))-Number(r.short.includes(a.heading))).slice(0,4);
+ screen('word',r.heading,'<small>Teil '+c.n+' · '+h(c.title)+'</small><p>'+h(r.short)+'</p>'+(r.detail?'<details><summary>Mehr dazu</summary>'+h(r.detail)+'</details>':'')+'<div class="labRow">'+btn('star25',termsSaved.has(r.heading)?'★ Gemerkt':'☆ Merken')+btn('compare25','Vergleichen')+btn('chapter:'+c.id,'Zum Kapitel')+'</div>'+(linked.length?pane('Aus demselben Kapitel',linked.map(wordLink).join(' ')):''),'dict25');
+ actions.star25=()=>{termsSaved.has(r.heading)?termsSaved.delete(r.heading):termsSaved.add(r.heading);persist('bvw-saved-terms',[...termsSaved]);actions.word25(index)};
+ actions.compare25=()=>{actions.pair();for(const i of [0,1]){const field=$('term'+i);field.value=i?'':r.heading;field.oninput()}$('term1').focus()};
+};
+
+function dayLog(){
+ data.calendar25??={};
+ return data.calendar25[todayKey()]??={ms:0,total:0,ok:0};
+}
+function track(ok){const log=dayLog();log.total++;if(ok)log.ok++;save()}
+function report25(){
+ const dates=Array.from({length:28},(_,i)=>{const d=new Date();d.setDate(d.getDate()-27+i);return d.toLocaleDateString('sv-SE')});
+ const weak=weakTopics()[0],sum=Object.values(data.times).reduce((a,b)=>a+b,0);
+ const levels=chapters.map(c=>{const seen=quizEntries.filter(x=>x.section===c&&statFor(x));return {c,n:seen.length,rate:seen.filter(x=>statFor(x).run).length/(seen.length||1)}}).filter(r=>r.n).sort((a,b)=>b.rate-a.rate);
+ const dayInfo=day=>{const l=data.calendar25?.[day]||{};return day.slice(8)+'.'+day.slice(5,7)+'. · '+Math.round((l.ms||0)/60000)+' Min. · '+(l.ok||0)+' von '+(l.total||0)+' richtig'};
+ $('report25').innerHTML='<div class="summary25">'+parts.map(n=>'<section class="tone'+n+'"><b>Teil '+n+'</b> · '+countDone(topics(n))+'/'+topics(n).length+' Kapitel<progress max="'+topics(n).length+'" value="'+countDone(topics(n))+'"></progress></section>').join('')+'</div>'+
+ (weak?'<div class="suggest25"><b>Heute empfohlen</b><p>'+h(weak.s.title)+' · '+weak.count+' unsicher · ca. '+Math.ceil(weak.count*.75)+' Min.</p>'+btn('weak25','Fehler wiederholen')+'</div>':'')+
+ '<details class="calendar25"><summary>Letzte 28 Tage · insgesamt '+Math.floor(sum/60000)+' Min. aktiv</summary><div>'+dates.map(d=>{const l=data.calendar25?.[d];return '<button data-do="day25:'+d+'" title="'+dayInfo(d)+'" aria-label="'+dayInfo(d)+'" class="'+(l?'active25':'')+'">'+d.slice(8)+'<i style="width:'+(l?.total?Math.round(l.ok*100/l.total):0)+'%"></i></button>'}).join('')+'</div><p id="day25">'+dayInfo(todayKey())+'</p><small>Balken zeigen den Anteil richtiger Antworten. Tagesdaten ab diesem Update. Die Gesamtzeit umfasst auch frühere Sitzungen.</small>'+
+ (levels.length?'<p>'+(levels.length>1&&levels[0].rate>levels.at(-1).rate?'Stärkstes Kapitel':'Geübt')+' · '+h(levels[0].c.title)+' ('+Math.round(levels[0].rate*100)+' %)</p>'+(levels.length>1&&levels[0].rate>levels.at(-1).rate?'<p>Am meisten Übungsbedarf · '+h(levels.at(-1).c.title)+' ('+Math.round(levels.at(-1).rate*100)+' %)</p>':'')+'<small>Jeweils letzter Versuch pro geübter Frage.</small>':'')+'</details>';
+ actions.day25=d=>$('day25').textContent=dayInfo(d);
+ actions.weak25=()=>batch(failed().filter(e=>e.section===weak.s));
+}
+actions.focus25=()=>{box.close();if(!focusReading)toggleFocus()};
+actions.paper=()=>{
+ const el=$(studyChapter.id).cloneNode(true);
+ el.querySelectorAll('h2,button,.chapter-tools,.read-tools,textarea,input,select,dialog').forEach(x=>x.remove());
+ el.querySelectorAll('img').forEach(img=>img.loading='eager');
+ printSheet(studyChapter.title,el.innerHTML);
+};
+actions.split=()=>{
+ const c=studyChapter;box.close();
+ $('side25')?.remove();
+ main.insertAdjacentHTML('beforeend','<section id="side25"><div class="row"><b>Nachschlagen</b>'+btn('end25','Schließen ×')+'</div><input type="search" aria-label="Begriff suchen" placeholder="Begriff suchen …"><div id="results25"></div></section>');
+ const field=$('side25').querySelector('input');
+ const qs=shuffle(quizEntries.filter(x=>x.section===c&&!x.type));
+ if(qs.length){
+   const b=document.createElement('button');b.textContent='Übungsfrage';
+   field.before(b);
+   b.onclick=()=>{const q=qs.shift();qs.push(q);$('results25').innerHTML='<p>'+h(q.question)+'</p><details><summary>Lösung ansehen</summary>'+h(q.criteria.map(x=>x[1]).join(' '))+'</details>'};
+ }
+ field.oninput=()=>{
+ const rows=field.value.trim()?matches25(field.value):lexRows.filter(r=>r.section===c);
+ $('results25').innerHTML=rows.slice(0,30).map(r=>'<details><summary>'+h(r.heading)+'</summary>'+h(r.short)+'</details>').join('')||'Keine passenden Begriffe.';
+ };
+ field.oninput();field.focus({preventScroll:true});
+};
+actions.end25=()=>$('side25')?.remove();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))actions.end25()});
+
 document.body.insertAdjacentHTML('beforeend','<section id="print20"></section><div id="tools20"><button id="undo20" data-do="undo" hidden>Markierung zurückholen</button></div>');
 const toolButton=btn('design','Darstellung, App & Sicherung');
 $('introAgain').insertAdjacentHTML('afterend',toolButton);
@@ -834,7 +985,7 @@ document.addEventListener('touchend',e=>{
   }
   touch=null;
 },{passive:true});
-window.studio={home:homeUI,read:readUI,ink:()=>data.ink,undoable,celebrate,result,cards:()=>shuffle(data.custom.map(x=>({heading:x.q,short:x.a,detail:'Eigene Lernkarte',section:{title:'Eigene Karten'}})))};
+window.studio={track,home:homeUI,read:readUI,ink:()=>data.ink,undoable,celebrate,result,cards:()=>shuffle(data.custom.map(x=>({heading:x.q,short:x.a,detail:'Eigene Lernkarte',section:{title:'Eigene Karten'}})))};
 look();setInterval(look,300000);
 if(view==='home')homeUI();else if(view==='read')readUI();
 
