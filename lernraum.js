@@ -74,6 +74,7 @@ $('menu').onclick=()=>{
   }
   if(nav.classList.contains('open'))return closeMenu();
   nav.classList.add('open');
+  navigation(activeId);
   syncReaderChrome();
   $('scrim').hidden=false;
 };
@@ -141,7 +142,7 @@ function dashboard(){
     </section>
 
     ${recommendation()}
-    <div class="section-title row"><h2>Deine Lernteile</h2><button class=highlight onclick="recaps()">${icon('list',18)} Kurzfassungen</button></div>
+    <div class="section-title row"><h2>Deine Lernteile</h2><div class="section-links"><button class="highlight" onclick="openDirectory()">${icon('grid',16)} Alle Kapitel</button><button class=highlight onclick="recaps()">${icon('list',18)} Kurzfassungen</button></div></div>
     <div class=modules>${modules}</div>
     <div class="section-title row"><h2>Üben und wiederholen</h2><button class="highlight open-insights" onclick="showInsights()">${icon('chart',18)} Lernstand</button></div>
     <div class=practice>
@@ -179,10 +180,55 @@ function recaps(){
   ).join('');
   scrollTo(0,0);
 }
+function setJourney(id){
+  const current=chapter(id);
+  const position=chapters.indexOf(current);
+  $('journey').hidden=!current;
+  if(!current)return;
+  $('step-number').textContent='Teil '+current.n+' · Kapitel '+(topics(current.n).indexOf(current)+1)+' von '+topics(current.n).length;
+  $('step-title').textContent=current.title;
+  for(const [key,delta] of [['step-back',-1],['step-next',1]]){
+    const target=chapters[position+delta],button=$(key);
+    button.disabled=!target;
+    button.title=target?target.title:'';
+    button.onclick=()=>{if(target)go(target.n,target.id)};
+  }
+  $('step-up').onclick=()=>$(id)?.scrollIntoView({block:'start'});
+}
+$('step-list').onclick=()=>openDirectory();
+function openDirectory(){
+  closeMenu();
+  const dialog=$('directory'),filter=$('dir-filter'),list=$('dir-list');
+  filter.value='';
+  const render=()=>{
+    const terms=askNormalize(filter.value.trim()).split(/\s+/);
+    list.innerHTML=parts.map(n=>{
+      const rows=topics(n).filter(s=>{
+        const words=lexRows.filter(row=>row.section===s).flatMap(row=>row.aliases);
+        const text=askNormalize([s.title,shortTitles[n],sourceSections[s.id],...lessonItems(s).map(x=>x.label),...words].join(' '));
+        return terms.every(t=>text.includes(t));
+      });
+      if(!rows.length)return '';
+      return '<section class="tone'+n+'"><h3>'+icon(icons[n],18)+' '+esc(shortTitles[n])+'</h3>'+rows.map(s=>
+        '<button data-chapter-id="'+s.id+'" '+(view==='read'&&activeId===s.id?'aria-current="location"':'')+'><span>'+sourceSections[s.id]+'</span><b>'+esc(s.title)+'</b>'+
+        (completed.has(s.id)?'<span aria-label="Gelernt">✓</span>':icon('more',16))+'</button>').join('')+'</section>';
+    }).join('')||'<p>Kein Kapitel gefunden. Probiere einen kürzeren Begriff.</p>';
+  };
+  filter.oninput=render;
+  filter.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();list.querySelector('button')?.click()}};
+  list.onclick=e=>{
+    const item=chapter(e.target.closest('button')?.dataset.chapterId);
+    if(item){dialog.close();go(item.n,item.id)}
+  };
+  render();dialog.showModal();filter.focus();list.scrollTop=0;
+  list.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});
+}
+
 function navigation(id){
+  setJourney(id);
   const pos=nav.scrollTop;
   nav.dataset.part=part;
-  nav.innerHTML=headerLink()+'<div class=eyebrow>Lernteile</div>'+parts.map(n=>
+  nav.innerHTML='<div class="rail-top">'+headerLink()+'<button onclick="openDirectory()" aria-label="Alle Kapitel" title="Alle Kapitel">'+icon('grid',18)+'</button></div><div class=eyebrow>Lernteile</div>'+parts.map(n=>
     `<button class="group tone${n} ${part===n?'active':''}" onclick="go(${n})">${icon(icons[n],20)}<span>${shortTitles[n]}</span>${icon('more',15)}</button>`+
     (part!==n?'':all(n).filter(s=>s.blocks.length&&s.kind!=='Title').map(s=>
       `<button class="sub chapter-link ${s.id===id?'chosen':''}" data-key="${s.id}" ${s.id===id?'aria-current="location"':''}>${chapterIcon(s)}<span>${esc(s.title)}</span></button>`+
@@ -210,7 +256,7 @@ function article(s){
   const actions=s.src?`<button onclick="removeEntry('${s.id}')">Ergänzung entfernen</button>`:
     `<div class="chapter-tools row">${learnedButton(s)}
     ${quizBank[s.id]?`<button onclick="practiceChapter('${s.id}')">${icon('quiz',17)} Kapitel üben</button>`:''}
-    ${following?`<button onclick="go(${following.n},'${following.id}')">Nächstes Kapitel ${icon('arrow',16)}</button>`:'<button onclick="home()">Zur Übersicht</button>'}</div>`;
+    ${following?`<button class=continue-btn onclick="go(${following.n},'${following.id}')">Nächstes Kapitel ${icon('arrow',16)}</button>`:'<button onclick="home()">Zur Übersicht</button>'}</div>`;
   return `<article class=paper data-part="${s.n}" id="${s.id}">${s.src?'':`<div class="chapter-number">${chapterIcon(s)} BVW SA · Abschnitt ${sourceSections[s.id]}</div>`}<h2>${esc(s.title)}</h2>${readerMenu(s)}${s.src?'<small>'+esc(s.src)+'</small>':''}
     ${lessonItems(s).map(x=>x.render()).join('')}${sectionExtras(s)}${actions}</article>`;
 }
@@ -428,7 +474,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='/'&&e.target!==q&&!e.ctrlKey&&!e.metaKey){e.preventDefault();q.focus()}
   if(e.key==='Escape'){
     if(view==='search'){e.preventDefault();leaveSearch();q.blur()}
-    else closeMenu();
+    else if(nav.classList.contains('open')){closeMenu();$('menu').focus()}else closeMenu();
   }
 });
 function examKey(){return 'bvw-exam-draft-v2-'+examMode.value}
@@ -1261,8 +1307,8 @@ function readerMenu(s){
   if(s.src)return '';
   return '<div class="read-tools"><button onclick="showNotes(\''+s.id+'\')">'+icon('file',16)+' <span id="notelabel-'+s.id+'">'+(reader.notes[s.id]?'Meine Notiz':'Notiz')+'</span></button>'+
     (lexRows.some(r=>r.section===s)?'<button onclick="showGlossary(\''+s.id+'\')">'+icon('book',16)+' Begriffe</button>':'')+
-    '<button onclick="$(\'read-settings\').showModal()" aria-label="Lesemodus">Aa</button>'+
-    '<button class="chapter-ask" data-ask-section="'+s.id+'">Zu diesem Kapitel fragen</button></div>';
+    '<button onclick="$(\'read-settings\').showModal()" title="Schriftgröße und Zeilenabstand" aria-label="Lesemodus">Aa</button>'+
+    '<button class="chapter-ask" data-ask-section="'+s.id+'">'+icon('ask',16)+' Zu diesem Kapitel fragen</button></div>';
 }
 let editingNote;
 function showNotes(id){

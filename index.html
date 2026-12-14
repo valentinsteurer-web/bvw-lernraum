@@ -7,7 +7,7 @@
 <meta name=theme-color content="#0c121c">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2372e1cd'/%3E%3Cpath d='M5 8L16 11L27 8V22L16 25L5 22ZM16 11V25' stroke='%23132332' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <link rel=stylesheet href="basis.css">
-<link rel=stylesheet href="lernraum.css?v=11">
+<link rel=stylesheet href="lernraum.css?v=12">
 </head>
 <body>
 <header><div class=bar>
@@ -24,6 +24,17 @@
 </div><div id=reading-meter role=progressbar aria-label="Leseposition im Lernteil" aria-valuemin=0 aria-valuemax=100 aria-valuenow=0 hidden><div id=reading-fill></div></div></header>
 <div id=scrim hidden></div>
 <div class=layout><aside id=nav aria-label="Inhaltsverzeichnis"></aside><main id=main></main></div>
+<nav id="journey" aria-label="Kapitelnavigation">
+ <button id="step-back" aria-label="Voriges Kapitel" data-icon="back"></button>
+ <button id="step-list" aria-haspopup="dialog" title="Alle Kapitel öffnen" data-icon="list"><span><small id="step-number"></small><b id="step-title"></b></span></button>
+ <button id="step-next" aria-label="Nächstes Kapitel" data-icon="arrow"></button>
+ <button id="step-up" aria-label="Zum Kapitelanfang" title="Zum Kapitelanfang"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h14M5 14l7-7 7 7M12 7v14"/></svg></button>
+</nav>
+<dialog id="directory" aria-labelledby="dir-title">
+ <div class=row><h2 id="dir-title">Alle Kapitel</h2><form method=dialog><button>Schließen ×</button></form></div>
+ <input type=search aria-label="Kapitel suchen" placeholder="Kapitel oder Begriff suchen …" id="dir-filter" autofocus>
+ <div id="dir-list"></div>
+</dialog>
 <div id=selection-tools hidden><button id=explain-selection type=button aria-haspopup=dialog aria-controls=ask aria-keyshortcuts="Alt+Enter" title="Markierung erklären (Alt + Enter)">
   <svg aria-hidden=true width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17c0-3-4-3-4-8a7 7 0 0 1 14 0c0 5-4 5-4 8ZM9 20h6m-4 2h2M9 9a3 3 0 0 1 3-3"/></svg>
   Erklären
@@ -133,8 +144,8 @@
 <dialog id=add><div class=row><h2>Stoff hinzufügen</h2><button onclick="add.close()">Schließen ×</button></div>
 <p>Wähle eine Datei oder schreibe eigenen Text. Erst nach deiner Bestätigung wird der Stoff in diesem Browser gespeichert.</p>
 <input id=file type=file accept=".docx,.pdf,image/*,.txt"><textarea id=note placeholder="Eigener Text oder ergänzende Notiz"></textarea><button class=primary id=scan>Vorschau erstellen</button><p id=statusbar role=status></p><div id=review></div></dialog>
-<script src="stoff.js?v=11"></script>
-<script src="begriffe.js?v=11"></script>
-<script src="lernen.js?v=11"></script>
-<script src="lernraum.js?v=11"></script>
+<script src="stoff.js?v=12"></script>
+<script src="begriffe.js?v=12"></script>
+<script src="lernen.js?v=12"></script>
+<script src="lernraum.js?v=12"></script>
 </body></html>
