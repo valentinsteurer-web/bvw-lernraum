@@ -70,11 +70,10 @@ function drawScene(sky){
   animateAlps(sky);
 }
 
-// Das Panorama folgt dem Zeiger, die Bedienelemente bleiben an ihrem Platz.
+// Der Zeiger steuert nur den Lichtschein auf der Glasfläche.
 function animateAlps(sky){
   const hero=sky.parentElement,svg=sky.querySelector('svg');
   const get=cls=>svg.querySelector('.'+cls);
-  const layers=[['stars22',1],['sun23',2],['clouds22',4],['peaks23',4],['house23',5],['trees23',10]].map(([cls,n])=>[get(cls),n]);
   const boat=get('boat23'),house=get('house23');
   const ns='http://www.w3.org/2000/svg';
   function draw(parent,type,attrs){
@@ -132,7 +131,6 @@ function animateAlps(sky){
     px=x;py=y;
     if(!frame)frame=requestAnimationFrame(()=>{
       frame=0;
-      for(const [g,n] of layers)g.style.transform='translate('+px*n+'px,'+py*n*.52+'px)';
       hero.style.setProperty('--beam-x',(px+1)*50+'%');
       hero.style.setProperty('--beam-y',(py+1)*50+'%');
     });
@@ -757,7 +755,7 @@ actions.keys=()=>screen('keys','Tastenkürzel',[
   ['/','Lernstoff suchen'],['← / →','Kapitel oder Frage wechseln'],['Alt + Enter','Ausgewählten Begriff erklären'],['1 bis 4','Antwort auswählen'],['Strg + Enter','Antwort prüfen oder weiter'],['Esc','Fenster schließen oder Fokus beenden'],['Wischen','Kapitel oder Karte wechseln']
 ].map(([k,t])=>'<p><kbd>'+k+'</kbd> '+t+'</p>').join(''),'design');
 actions.updates=()=>screen('updates','Neu im Lernraum',pane('Version 25 · Lernen im Überblick','Wörterbuch mit Favoriten, eigene Fragerunden, Fehlertraining und der 28-Tage-Verlauf. Die geteilte Ansicht findest du bei den Lesewerkzeugen.')+pane('Version 20 · Lernen und Üben','Lernplan und Fehlerheft, eigene Lernkarten, Textmarker mit Notizen, zehn Übungsformen und ein Prüfungsstudio mit Varianten und Notenverlauf.')+pane('Version 19 · Einstieg','Interaktiver Lerntipp zum Erklären und Markieren.')+pane('Version 18 · Leser','Lesemodi, Tabellenvergleich, Fragerunden und Tagesziel.'),'design');
-const tour=[['plan','Lernplan','Stelle den Prüfungstermin ein. Die offenen Kapitel werden auf die Lerntage verteilt.'],['mine','Mein Lernheft','Markiere im Lerntext eine Stelle und tippe sie danach an. Ergänze eine Notiz oder erstelle eine Lernkarte.'],['games','Spielerisch üben','Ordne Begriffe zu, prüfe einen Beleg oder spiele zu zweit ein Duell.'],['tests','Prüfungsstudio','Wähle die Länge und das Zeitlimit. Nach der Abgabe vergleichst du deine Antworten und speicherst die Note.'],['design','Alpenpanorama','Bewege die Maus über die Landschaft oder tippe auf den See, das Boot, die Hütte oder den Himmel. Die Landschaft reagiert auf deine Berührung.'],['design','Darstellung','Hier änderst du Farben und Bewegung, sicherst deinen Stand und prüfst den Offline-Status.']];
+const tour=[['plan','Lernplan','Stelle den Prüfungstermin ein. Die offenen Kapitel werden auf die Lerntage verteilt.'],['mine','Mein Lernheft','Markiere im Lerntext eine Stelle und tippe sie danach an. Ergänze eine Notiz oder erstelle eine Lernkarte.'],['games','Spielerisch üben','Ordne Begriffe zu, prüfe einen Beleg oder spiele zu zweit ein Duell.'],['tests','Prüfungsstudio','Wähle die Länge und das Zeitlimit. Nach der Abgabe vergleichst du deine Antworten und speicherst die Note.'],['design','Alpenpanorama','Tippe auf den See, das Boot, die Hütte oder den Himmel. Die Landschaft reagiert auf deine Berührung.'],['design','Darstellung','Hier änderst du Farben und Bewegung, sicherst deinen Stand und prüfst den Offline-Status.']];
 actions.tour=n=>{
   n=+n;const [action,title,desc]=tour[n];
   screen('tour','Funktionen · '+(n+1)+' / '+tour.length,'<progress max="6" value="'+(n+1)+'"></progress>'+pane(title,h(desc))+'<div class="labRow">'+btn(action,'Öffnen')+(n?btn('tour:'+(n-1),'Zurück'):'')+btn(n===tour.length-1?'close':'tour:'+(n+1),n===tour.length-1?'Fertig':'Weiter →','primary')+'</div>');
