@@ -982,7 +982,228 @@ function quizText(response){
   });
   return [askNormalize(response),clean,corrected];
 }
+// Freitext: Begriffe, sinngleiche Ausdrücke und Zuordnung innerhalb eines Satzes.
+// Die Regeln sind an die Frage gebunden. Die Eingabe selbst bleibt unverändert.
+const language33=(()=>{
+ const rules=new Map([
+["Wofür steht ABGB, und was regelt es?", ["o1", ["allgemein\\w* burgerlich\\w* gesetzbuch", "vertrag|gewahrleist|mangel|privatrecht|burgerlich\\w* recht|zivilrecht|kaufrecht|vertra"]]],
+["Ein Hotel bestellt Handtücher für den Betrieb. Ist das B2B oder B2C? Gilt das FAGG?", ["o2", ["\\bb2b\\b|(?:zwei|beide|zwischen|2) (?:unternehmen|firmen|betriebe)|unternehmen.*unternehmen|firma.*firma", "\\bnein\\b|nicht|kein|ausgeschlossen|entfall|greift hier nie"]]],
+["Was müssen Verkäufer und Käufer bei einem Kaufvertrag tun?", ["o3", ["@verkaufer|handler|lieferant|anbieter|shop&liefer|ubergab|ubergeben|gibt|ubergibt|aushandig|schick|bring|versend|uberlasse|eigentum.*ubertrag|ware.*geben", "@\\bkaufer|kunde|besteller|konsument&zahl|kaufpreis|geld (?:her)?geben|geld.*hergeben|gibt.*geld|geld.*gibt|begleich|geld.*uberweis|preis.*entricht"]]],
+["Welche zwei Erklärungen braucht es für einen Kaufvertrag?", ["o4", ["angebot|antrag|offert|bietet.*an", "annahm|annehm|zustimm|nimmt.{0,30}an\\b|einverstand|bestatig|zusag|sagt.*ja|akzeptier|einwillig|stimmt.*zu"]]],
+["Du siehst ein Fahrrad um 500 Euro in einer Werbung. Ist dadurch schon ein Kaufvertrag entstanden?", ["o5", ["unverbind|anpreis|\\bnein\\b|noch kein|kein vertrag", "angebot|antrag|offert|bietet.*an&annahm|annehm|stimmt.*zu|nimmt.*an\\b|zustimm|akzeptier|zusag"]]],
+["Welche Abweichungen sind bei einer Circa-Menge erlaubt?", ["o6", ["vereinbart|ublich|abgemacht|ausgemacht|festgelegt|abgesprochen|geeinigt|ausgehandelt|vertraglich|branchenstandard|branche.*normal|gepflogenheit"]]],
+["Die AGB stehen zum ersten Mal auf der Rechnung. Sind sie dadurch Teil des Kaufvertrags?", ["o7", ["nein|zu spat|vor.{0,25}abschluss|vor.{0,25}vertrag|vorher|vor dem kauf|nicht (?:mehr )?(?:wirksam|gultig|bestandteil)"]]],
+["Ein Restaurant hat einen Kühlschrank schon erhalten, aber noch nicht vollständig bezahlt. Wem gehört er bei einem wirksamen Eigentumsvorbehalt?", ["o8", ["verkaufer|handler|lieferant|verkaufenden|der.*verkauft|verkaufende|dem geschaft"]]],
+["Warum ist eine Hochzeitstorte ein typisches Beispiel für ein Fixgeschäft?", ["o9", ["hochzeit|anlass|zweck|termin|zu spat|punktlich|nutzlos|datum|danach.*(?:sinn|nutz|bring|brauch|wert)|zeitpunkt|tag.*entscheid|sonst.*(?:brauch|bring|sinn)|spater.*(?:sinn|nutz|brauch|bring)"]]],
+["Welche Unterlagen vergleichst du, wenn du eine Lieferung und ihre Rechnung prüfst?", ["o10", ["bestell|vertrag|auftrag|order", "lieferschein|lieferung|lieferbeleg|warenbegleitschein|geliefert", "rechnung|faktura|fakturierung"]]],
+["Auf der Rechnung stehen 12 Stück zu je 20 Euro. Bestellt und geliefert wurden 10 Stück. Welcher Fehler liegt vor und wie kennzeichnest du ihn?", ["o11", ["sachlich|mengenfehler|falsch.{0,12}menge|menge.*(?:stimmt nicht|falsch)|inhaltlich|stuckzahl.*falsch", "position|rechnungsnummer|istwert|sollwert|markier|anstreichen|einkreis|vermerk|kennzeich|notier|kopie|schreibe|vermerk"]]],
+["Eine Maschine ist schon bei der Übergabe kaputt. Welche zwei Lösungen kannst du zuerst vom Verkäufer verlangen?", ["o12", ["verbesser|repar|instand|richten|beheb|fixen|heil mach|wieder (?:ganz|funktionsfahig|in ordnung)|in ordnung (?:bringen|mach)|nachbesser", "tausch|ersatzliefer|ersatzgerat|ersatzmaschine|\\bersatz\\b|ersetz|(?:neue|andere|funktionierende|intakte|fehlerfreie)\\w*.{0,30}(?:maschine|ware|gerat)|neu liefer|neue bekommen|auswechsel"]]],
+["Wie unterscheidest du Lieferverzug, Annahmeverzug und Zahlungsverzug?", ["o13", ["@lieferverzug&spat|nicht (?:rechtzeitig|zeitgerecht|punktlich)|verspat|frist.*verpass|bleibt aus|nicht.*liefer|liefer.*nicht", "@annahmeverzug&verweiger|lehnt.*ab|nimmt.*nicht|nicht.*(?:nimmt|annimm|abhol|annehm|angenomm)|abgelehnt", "@zahlungsverzug&spat|nicht|verspat|ausbleib|aussteh|bleibt aus|frist.*verpass"]]],
+["Was ist der Unterschied zwischen Rabatt und Skonto?", ["o14", ["@rabatt|preisnachlass&menge|nachlass|gunstig|billig|senkt|preisredu|vergunstig|preis.{0,9}runter|viel|gross|stammkund|aktion|preis.*weniger", "@skonto&fruh|frist|schnell|rechtzeitig|rasch|sofort|gleich|zeitnah|prompt|zeitig|bald|kurz.*(?:zahl|uberweis)|innerhalb"]]],
+["Worauf muss der Bestellbutton in einem B2C-Webshop eindeutig hinweisen?", ["o15", ["zahlungspflicht|kostenpflicht|zahl(?:en|t)|zahlung hinweis|kostet|kosten entstehen|geld.*fallig|zahlung.*verpflicht|verpflicht.*zahlung"]]],
+["Worin unterscheiden sich eine Empfangsbestätigung für die Bestellung und eine Vertragsannahme?", ["o16", ["@empfang|eingangsbestatig&angekommen|eingang|erhalten|eingegangen|bestellung da|bestellung.*bekomm|bestellung.*erreicht", "@vertragsannahme|\\bannahme|wir nehmen&zustimm|annehm|nimmt|akzeptier|zusag|vertrag.{0,20}zustande|sagt.*zu|stimmt.*zu|vertrag.*geschlossen|wir nehmen.*an"]]],
+["Eine Privatperson erhält eine gewöhnliche Ware aus einem Webshop. Wie lange kann sie grundsätzlich zurücktreten und wann beginnt die Frist?", ["o17", ["\\b14\\b|vierzehn|(?:2|zwei) wochen", "erhalt|liefer|ankomm|bekomm|ubergabe|angekommen|erhalten|paket da|ware da|kriege|empfang|zugestellt|paket.*da ist|ware.*da ist|(?:paket|ware).{0,15}hab"]]],
+["Im Webshop bestellst du ein Handtuch mit deinem eingestickten Namen. Warum ist der Rücktritt hier besonders zu prüfen?", ["o18", ["personalisier|sonderanfertig|massanfertig|name|bestick|individuell|angefertigt|eigens|sonderwunsch|extra fur|speziell fur|auf wunsch|fur mich gemacht|zugeschnitten|nach kundenwunsch"]]],
+["Was ist der Unterschied zwischen einem Unternehmen und seiner Firma?", ["o19", ["@unternehmen\\b&organisation|wirtschaftlich|betrieb|geschaft|laden|hotel|wirtschaftet|tatigkeit", "@\\bfirma\\b&name|firmenbuch|bezeichnung|heisst|eingetragen"]]],
+["Was findest du im Hauptbuch und was in der Urkundensammlung?", ["o20", ["@hauptbuch&register|firma|sitz|vertret|daten|anschrift|adresse", "@urkundensammlung&dokument|vertrag|urkunden\\b|unterlag|vertra|beleg|schriftstuck"]]],
+["Was unterscheidet Prokura von Handlungsvollmacht?", ["o21", ["@prokur&weitreich|umfangreich|weiter|mehr|firmenbuch|alles|umfassend|nahezu alle|weitgehend", "@handlungsvollmacht&gewohnlich|aufgabenbereich|eingeschrank|alltag|ublich|weniger|begrenzt|bestimmte|nur fur|normal|laufend|nur.*geschaft"]]],
+["Reicht die Prokura allein, um ein Grundstück des Unternehmens zu verkaufen?", ["o22", ["besonder|extra|ermachtig|erlaubnis|zustimm|genehmig|\\bnein\\b|spezialvollmacht|gesondert|nicht aus|nicht allein"]]],
+["Was bedeutet solidarische Haftung bei der OG?", ["o23", ["ganz|gesamt|voll|alles|komplett|alle schulden|alle verbindlichkeit&ein(?:e[rmns]?)?\\b|jed|allein|jede[nrms]? einzeln"]]],
+["Wie unterscheidet sich die Haftung in einer KG zwischen Komplementär und Kommanditist?", ["o24", ["@komplementar&unbeschrank|vollhaft|privat|unbegrenzt|voll haft|haftet voll|ohne (?:limit|grenze)|personlich", "@kommanditist&haftsumme|einlage|\\bbeschrank|\\bbegrenzt|nur bis|limitier"]]],
+["Wer leitet eine AG und wer überwacht die Leitung?", ["o25", ["@vorstand&leit|fuhr|manag|vert(?:ritt|ret)|geschaftsfuhr", "@aufsichtsrat&kontroll|uberwach|bestell|pruf|beaufsichtig|passt.*auf"]]],
+["Welche Rechtsform hat ein Mindeststammkapital von 10.000 Euro, und wer haftet dort grundsätzlich?", ["o26", ["\\bgmbh\\b|gesellschaft mit beschrankter haftung", "gesellschaftsvermogen|(?:gesellschaft\\b|gmbh).{0,32}(?:haftet|vermogen)|haftet.{0,24}(?:gesellschaft\\b|gmbh)|vermogen.{0,20}gesellschaft\\b|haftet selbst|betriebsvermogen|firmenvermogen|eigenem vermogen|eigenen vermogen"]]],
+["Ein Kunde legt Geld auf ein Sparkonto. Ist das für die Bank ein Aktiv- oder Passivgeschäft? Begründe deine Antwort.", ["o27", ["passiv", "verbindlichkeit|schuld|zuruck(?:ge|be)?zahlen|zuruckgeben|wiedergeben|zuruck.*geben|zuruck.*zahl|zuruckbekomm|zuruck erstatten|zuruckzahl|auszahlen|gibt.*zuruck"]]],
+["Was unterscheidet Geldmarkt und Kapitalmarkt?", ["o28", ["@geldmarkt&kurz|unter einem jahr|bis (?:zu )?(?:einem|1) jahr", "@kapitalmarkt&lang|mittel|mehr als ein jahr|uber ein jahr"]]],
+["Was ist der Unterschied zwischen Kreditfähigkeit und Kreditwürdigkeit?", ["o29", ["@kreditfahig&rechtlich|gesetz|darf|durfen|geschaftsfahig|mundig", "@kreditwurdig|bonitat&zuruckzahl|ruckzahl|zahlen kann|kann.{0,30}zahl|tilg|leist|zahlungsfahig|zuverlassig|raten.*zahl|zahl.*zuruck|begleich"]]],
+["Was ist der Unterschied zwischen einem Fixzins und einem variablen Zinssatz?", ["o30", ["@fixzins|\\bfix\\b|fester zins&gleich|fest|unverandert|konstant|andert sich nicht|nicht andern|bleibt|stabil", "@variab|veranderlich&ander|schwank|steigen|sinken|anpass|wechsel|rauf|runter|hoher|niedriger|beweg"]]],
+["Welche drei Ziele gehören zum magischen Dreieck der Geldanlage?", ["o31", ["sicher|kapitalerhalt|schutz|nichts verlieren|kein.*verlust|geld.*erhalten", "rendite|rentabil|ertrag|gewinn|profit|verdien|verzins|mehr geld", "liquid|verfug|zugriff|ans geld|an mein geld|jederzeit|zugreifen"]]],
+["Warum ist Festgeld weniger verfügbar als ein normales Giroguthaben?", ["o32", ["@festgeld&gebund|laufzeit|bindung|fixe zeit|gesperrt|warten|erst (?:am|nach)|festgelegt|blockiert|komm.*nicht", "@giro&taglich|jederzeit|sofort|immer|wann ich will|direkt|frei verfug"]]],
+["Worin unterscheidet sich eine Anleihe von einer Aktie?", ["o33", ["@anleihe&glaubiger|forderung|leih|fremdkapital|geld.*zeit|borg|kredit|schuldner", "@aktie&beteilig|eigent|eigenkapital|anteil|teilhaber|gehort|teil.*firma|teil.*unternehmen"]]],
+["Was bedeutet Kupon bei einer Anleihe?", ["o34", ["zins|verzins|couponzahlung"]]],
+["Warum kann ein Aktienfonds das Risiko gegenüber einer einzelnen Aktie streuen?", ["o35", ["mehrere|verschieden|viel|verteil|diversif|streu|unterschiedlich|breit.*anleg|nicht.*eine.*aktie|nicht alles.*eine"]]],
+["Wofür stehen ABGB, UGB und KSchG? Schreibe die drei Namen aus.", ["n1", ["allgemein\\w* burgerlich\\w* gesetz\\s*buch", "unternehmens?\\s*gesetz\\s*buch", "konsumenten\\s*schutz\\s*gesetz"]]],
+["Beschreibe für ABGB, UGB und KSchG je eine Aufgabe beim Kauf. Nenne vor jeder Erklärung das Kürzel.", ["n2", ["@abgb&vertrag|gewahrleist|kaufrecht|vertra|mangel", "@ugb&untersuch|rug|mangel.*meld|ware.*pruf|pruf.*ware|lieferung.*kontroll|mangel.*anzeig", "@kschg&schutz|bewahr&verbrauch|konsument|privat|kunde"]]],
+["Erkläre mit den Begriffen „nachgiebig“ und „zwingend“, wann Parteien eine Rechtsregel durch eine eigene Vereinbarung ersetzen können.", ["n3", ["@nachgieb|dispositiv&abweich|ander|ersetz|anpass|vereinbar|ausmach|abmach|selbst bestimm", "@zwingend&einhalten|befolg|verbindlich|muss|nicht.*(?:abweich|ander|ersetz)|unabander|kein.*abweich|halt.*ein|festgeschrieben|pflicht"]]],
+["Ein fehlerhaftes Produkt verursacht einen Schaden. Wie heißt das dafür im Kapitel genannte Gesetz und wie wird es abgekürzt?", ["n4", ["produkt\\s*haftungs?\\s*gesetz", "\\bphg\\b"]]],
+["Nenne die vier Schritte der Vertragsanbahnung aus der Fahrradtabelle.", ["n5", ["anpreis|werbung|reklame", "anfrage|nachfrage|nachfragen", "angebot|antrag|offerte", "annahme|zustimmung|annahm|zusage"]]],
+["Welche fünf Angaben müssen für ein verbindliches Angebot klar sein?", ["n6", ["\\bkauf(er|ende)|kunde|besteller|\\bwem\\b|wer kauft", "verkauf|anbieter|lieferant|handler", "ware|produkt|gegenstand|artikel|\\bwas\\b", "menge|stuckzahl|anzahl|quantitat|wie ?viel", "preis|entgelt|kostet|wie ?viel geld|um wie ?viel"]]],
+["Nenne die fünf Voraussetzungen für den Kaufvertrag aus dem Abschnitt „Voraussetzungen“.", ["n7", ["zwei|2&beteiligt|partei|person|partner|leute", "ubereinstimm|deckungsgleich|einig|angebot&willen|annahme|einig", "freiwillig|ohne zwang|zwangsfrei|kein zwang|nicht gezwungen", "geschaftsfahig|geschaftsfaehig", "erlaub|legal|gesetzmass|zulass&moglich|machbar|durchfuhrbar|erlaubtheit"]]],
+["Du bestellst ein Fahrrad nach einer unverbindlichen Werbung. Wer macht das Angebot? Nenne zwei Wege, wie die andere Seite es annehmen kann.", ["n8", ["\\bkaufer|\\bich\\b|besteller|kunde", "zusag|sagt zu|bestatig|einverstand|zustimm|nimmt an|ja sagen|ja sagt|sagt ja|anerkenn|akzeptier", "liefer|versend|schick|versand|zustell"]]],
+["Welche beiden gesetzlichen Bestandteile müssen feststehen oder bestimmbar sein?", ["n9", ["ware|produkt|kaufgegenstand|kaufsache|gegenstand|was.*(?:kauf|verkauf)|was.*gehandelt", "preis|entgelt|kosten|kostet|wie ?viel.*zahl|geldbetrag"]]],
+["Nenne aus der Tabelle die vier zusätzlichen Vereinbarungen zu Lieferung und Zahlung.", ["n10", ["liefer\\w*(zeit|termin|frist)|wann.*liefer", "liefer\\w*ort|lieferadresse|wohin|wo.*liefer", "zahl\\w*(frist|termin|ziel|zeit)|wann.*zahl", "zahl\\w*(form|art|weise|methode)|\\bwie\\b.*zahl"]]],
+["Das Restaurant bestellt frisches Rindfleisch aus Österreich. Welche beiden Qualitätsmerkmale stehen darin und welche Angabe bezeichnet die Warenart?", ["n11", ["rindfleisch", "frisch", "osterreich|austria"]]],
+["Nenne fünf Aufgaben der Verpackung. Zähle Transport und Lagerung getrennt.", ["n12", ["schutz|sicher|schutzt|beschadigung", "transport|beforder|versand", "lager|aufbewahr", "inform|hinweis|infos\\b|auskunft", "werb|wirbt|reklame"]]],
+["Das Restaurant erhält den Kühlschrank mit vereinbartem Eigentumsvorbehalt. Nenne zum Nutzer und zum Eigentümer vor vollständiger Bezahlung jeweils die passende Vertragspartei.", ["n13", ["@nutz|benutz|verwend|gebrauch|nutzen|verwenden&restaurant|\\bkaufer|kunde", "@eigentum|gehor(?:t|en)&verkaufer|lieferant|handler"]]],
+["Erkläre den Unterschied zwischen Pönale und Reugeld. Verwende beide Begriffe und gehe auf die Lieferpflicht bei Verspätung ein.", ["n14", ["@ponale&strafe|pflichtverletz", "trotz|dennoch|weiterhin|weiter|bleibt|noch|muss&liefer|erfull", "@reugeld&rucktritt|zurucktret|ausstieg|aussteig|vom vertrag los|vertrag.*losen|zuruck.*treten"]]],
+["Welche drei Formen der Übergabe nennt der Lernraum?", ["n15", ["korperlich|direkt|physisch|personlich", "symbolisch|zeichen|sinnbildlich", "elektronisch|digital|online"]]],
+["Was muss ein Verkäufer zusätzlich zu Warenart, Menge und Qualität bei der Erfüllung beachten? Nenne drei Punkte.", ["n16", ["zeit|termin|punktlich|frist", "\\bort|lieferort|erfullungsort|adresse|lieferstelle", "rechnung|faktura"]]],
+["Ordne diesen Fällen jeweils die Übergabeform zu. Schreibe pro Fall ein Stichwort mit der Form. Ein Kunde bekommt die Ware direkt, erhält einen Lagerschlüssel oder lädt ein E-Book herunter.", ["n17", ["@direkt|ware|kunde&korperlich|physisch|personlich", "@schlussel&symbolisch|zeichen", "@download|buch|e book|herunter&elektronisch|digital|online"]]],
+["Ordne beiden Rechnungsfehlern die Fehlerart zu. Das Datum fehlt und die verrechnete Menge stimmt nicht. Schreibe jeweils Merkmal und Fehlerart zusammen.", ["n18", ["@datum&formal|formell|formfehler", "@menge|anzahl|stuckzahl&sachlich|inhaltlich|sachfehler"]]],
+["Welche fünf Angaben gehören laut Kapitel in den Vermerk über einen Rechnungsfehler?", ["n19", ["rechnungs?\\s*(nummer|nr)|belegnummer", "position|zeile|posten", "fehlerart|art des fehlers|fehlertyp|art von fehler", "istwert|\\bist\\b|verrechnet|berechnet|draufsteht|darauf steht|tatsachlich|falsch\\w* wert", "sollwert|\\bsoll\\b|korrekt|richtig|sein sollte|erwartet"]]],
+["Ein Hotel entdeckt bei der Warenkontrolle einen offenen Mangel. Beschreibe die beiden Pflichten des Hotels gegenüber dem Lieferanten und wann es den Mangel melden soll.", ["n20", ["pruf|kontroll|untersuch|anschau|inspizier|nachschau", "meld|rug|beanstand|anzeig|inform|bescheid|mitteil|reklamier&lieferant|verkaufer|handler|anbieter", "angemessen|unverzuglich|sofort|zeitnah|gleich|rasch|schnell"]]],
+["Eine falsche Stückzahl steht auf einer Rechnung. Was machst du mit dem Original, wo markierst du den Fehler und was verlangst du vom Lieferanten?", ["n21", ["original&aufbewahr|behalt|unverandert|sicher|archivier|nicht verand|aufheb|heb.*auf|lassen|lass.*wie|behalte", "kopie|abschrift|duplikat", "korrig|berichtig|neue rechnung|korrektur|richtigstell|ausbessern"]]],
+["Wie heißen die zwei Vereinbarungen, bei denen du vor der Lieferung entweder alles oder nur einen Teil bezahlst?", ["n22", ["vorauszahlung|voraus und anzahlung|vorkasse|vorausbezahlen|vorausbezahlt|vorabzahlung", "anzahlung|teilvorauszahlung|anzahlen"]]],
+["Erkläre Promptzahlung und Zielkauf. Verwende beide Begriffe und nenne jeweils den Zahlungszeitpunkt.", ["n23", ["@prompt&sofort|gleich|lieferung|rechnungserhalt|direkt|unmittelbar", "@ziel&spater|frist|nachtraglich|tage|zeitversetzt|aufschub"]]],
+["Ein Lieferant gewährt einen Nachlass wegen einer großen Bestellung und einen weiteren für schnelles Bezahlen. Benenne und begründe beide Nachlässe.", ["n24", ["@rabatt&menge|gross|viel|stuck|quantitat", "@skonto&schnell|rasch|fruh|innerhalb|sofort|zeitig|gleich|prompt|frist"]]],
+["Nenne die vier Beispiele für Fernabsatz aus dem Kapitel.", ["n25", ["online|webshop|internet|web shop", "\\b(?:e ?)?mail", "telefon|anruf|handy", "katalog"]]],
+["Welche vier Vorteile bietet E-Commerce den Käufern laut Lernraum?", ["n26", ["weltweit|global|international|ganze\\w* welt|uberall", "vergleich|gegenuberstell&preis|angebot", "fahrt|fahrkosten|anreise|wegkosten|hinfahren|fahrzeit|fahr.*hin|weg.*spar", "offnungszeit|jederzeit|24|rund um die uhr|jede\\w* (?:uhr)?zeit|wann.*will|immer"]]],
+["Du willst in einem ausländischen Webshop bestellen. Welche Risiken nennt der Lernraum bei der Bezahlung und den Daten, der Warenprüfung und den Rechtsvorschriften?", ["n27", ["betrug|datenmissbrauch|datendiebstahl|betrog|daten.*(?:gestohlen|missbrauch)|abgezock", "nicht|kein&pruf|anseh|test|besichtig|begutacht|kontroll|anschau|anprobier|angreif", "recht|gesetz|vorschrift&ausland|ander|ungewohnt|fremd"]]],
+["Welche zwei Ausnahmen vom Rücktrittsrecht stehen im Abschnitt „Rücktrittsrecht“?", ["n28", ["massanfertig|sonderanfertig|individuell|nach mass|extra fur|speziell fur|personalisiert|kundenwunsch", "hotel|zimmer&fest|fix|bestimmt|termin|datum|konkret"]]],
+["Vergleiche den Beginn der Rücktrittsfrist bei Waren und Dienstleistungen. Benenne beide Fälle ausdrücklich.", ["n29", ["@ware&erhalt|liefer|empfang|ubergabe|bekomm|ankomm|kriege|zugestellt", "@dienstleist|service&vertragsabschluss|abschluss|vertragsbeginn|vertrag.*schlies|vertragsschluss|vertrag.*geschlossen"]]],
+["Eine Onlinebestellung kommt in mehreren Teillieferungen. Was ist für die Rücktrittsfrist maßgeblich und wie lange bleibt nach der Rücktrittserklärung grundsätzlich für die Rücksendung?", ["n30", ["letzt&ware|liefer|paket|teil", "\\b14\\b|vierzehn|(?:zwei|2) wochen"]]],
+["Zerlege „Wolke 7 GmbH“ in Firmenkern und Rechtsformzusatz. Ordne beide Teile ausdrücklich zu.", ["n31", ["@kern&wolke 7|wolke sieben", "@zusatz|rechtsform&gmbh"]]],
+["Aus welchen zwei Teilen besteht das Firmenbuch und wo findest du den Gesellschaftsvertrag? Verwende die Namen der beiden Teile.", ["n32", ["@hauptbuch&hauptbuch", "@urkundensammlung&gesellschaftsvertrag|vertrag|vertra"]]],
+["Ordne Huber GmbH, Tourismusberatung GmbH und Wolke 7 GmbH den Firmenarten zu. Schreibe jeweils Name und Firmenart zusammen.", ["n33", ["@huber&personenfirma|personenname", "@tourismusberatung&sachfirma", "@wolke&fantasiefirma|phantasiefirma"]]],
+["Wie heißen die drei Arten der Handlungsvollmacht laut Tabelle?", ["n34", ["general", "\\bart(?:handlungsvollmacht|vollmacht|en? der vollmacht)?\\b", "spezial|einzelvollmacht"]]],
+["Woran erkennst du Prokura und Handlungsvollmacht bei der Unterschrift? Nenne die Vollmachten mit ihren jeweiligen Kürzeln.", ["n35", ["@prokur&\\bp\\s*p\\s*a\\b", "@handlungsvollmacht&\\bi\\s*v\\b|in vertretung"]]],
+["Anna unterschreibt einmal mit Max als zweitem Prokuristen und einmal mit dem Geschäftsführer. Benenne die beiden Formen und ordne sie den Personen zu.", ["n36", ["@max|zweite\\w* prokurist&gesamtprokura", "@geschaftsfuhrer&gemischt"]]],
+["Welche fünf Bereiche regelt die Rechtsform laut Einleitung des Kapitels?", ["n37", ["eigent|besitz|gehort", "leitung|fuhrung|fuhrt|leitet", "haft", "kapital", "gewinn|ergebnisverteilung"]]],
+["Nenne die vier Merkmale der Haftung eines OG-Gesellschafters.", ["n38", ["personlich|privatvermogen|privat", "unbeschrank|unbegrenz|ohne (?:obergrenze|grenze|limit)|unlimitiert", "unmittelbar|direkt", "solidarisch|gesamtschuldnerisch|jeder.*ganz|einer.*alle"]]],
+["Vergleiche Komplementär und Kommanditist nach Leitung und Haftung. Beginne jeden Abschnitt mit der jeweiligen Rolle.", ["n39", ["@komplementar&fuhr|leit", "@komplementar&personlich|privat&unbeschrank|unbegrenz", "@kommanditist&kontroll", "@kommanditist&haftsumme&einlage|gedeckt|offen|ausstehend"]]],
+["Welches Organ der AG leitet den Betrieb, welches kontrolliert die Leitung und wo stimmen die Aktionäre ab? Nenne jeweils Organ und Aufgabe.", ["n40", ["@vorstand&leit|fuhr", "@aufsichtsrat&kontroll|uberwach|beaufsicht", "@hauptversammlung&stimm|beschliess|beschluss"]]],
+["Welche drei Rechtsformen in der Vergleichstabelle haben kein gesetzlich vorgeschriebenes Mindestkapital?", ["n41", ["einzelunternehm|\\beu\\b", "\\bog\\b|offene gesellschaft", "\\bkg\\b|kommanditgesellschaft"]]],
+["Wie heißen die Kapitalarten bei GmbH und AG? Schreibe jeweils die Rechtsform dazu.", ["n42", ["@gmbh&stammkapital", "@\\bag\\b|aktiengesellschaft&grundkapital"]]],
+["Zwei Personen gründen eine KG. Welche zwei Rollen müssen besetzt sein und wer hat grundsätzlich die Leitung? Nenne die Rolle direkt bei der Aufgabe.", ["n43", ["@komplementar&leit|fuhr|entscheid", "kommanditist"]]],
+["Wie heißen die vier Arten von Bankgeschäften im Lernraum?", ["n44", ["aktiv", "passiv", "dienstleistung", "eigengeschaft|eigenhandel"]]],
+["Worin unterscheiden sich Geldmarkt und Kapitalmarkt bei der Laufzeit? Benenne beide Märkte in deiner Antwort.", ["n45", ["@geldmarkt&kurz|unter einem jahr", "@kapitalmarkt&mittel|mittler&lang"]]],
+["Ein Gast tauscht ausländisches Bargeld. Ein anderer handelt mit Fremdwährungsguthaben auf einem Konto. Nenne und erkläre die beiden Fachbegriffe.", ["n46", ["@valut&bargeld|\\bbar|banknot|munz|schein", "@devis&guthaben|konto|konten|buchgeld"]]],
+["Welche drei Angaben nennt der Lernraum für den Kreditantrag?", ["n47", ["betrag|summe|hohe|wie ?viel", "zweck|verwendung|wofur|wozu", "sicherheit|besicherung|absicherung"]]],
+["Welche fünf Punkte prüft die Bank bei der Bonitätsprüfung laut Lernraum?", ["n48", ["einkomm|gehalt|lohn|verdienst", "vermogen|besitz", "schuld|verbindlichkeit", "zuverlassig|zahlungsmoral|zahlungsverhalten|zahlungsdisziplin|punktlich", "sicherheit|besicherung"]]],
+["Stelle Bürgschaft, Hypothek und Zession gegenüber. Nenne jeweils die Sicherheit und was der Bank dabei als Absicherung dient.", ["n49", ["@burgschaft&person|burge|dritter|jemand|mensch|anderer", "@hypothek&immobil|grundstuck|haus|liegenschaft|wohnung", "@zession&forderung|kundengeld|recht auf zahlung|anspruch"]]],
+["Der Kreditvertrag ist bereits unterschrieben. Wie heißt der nächste Schritt und welche drei Dinge kontrolliert die Bank dabei?", ["n50", ["uberwach|kreditkontrolle", "ruckzahl|tilgung|raten", "bonitat|kreditwurdig", "sicherheit|besicherung"]]],
+["Welche vier Angaben erfragt die Bank laut Kapitel vor einer Anlageempfehlung zusätzlich zur Risikobereitschaft und Verlusttragfähigkeit?", ["n51", ["\\bziel|anlageziel|sparziel|zweck|erreichen", "horizont|laufzeit|zeitraum|dauer|wie lang", "erfahrung|kenntnis|auskenn|wissen", "finanziell|finanzen|vermogen|einkommen|wie ?viel geld"]]],
+["Erkläre den Unterschied zwischen Risikobereitschaft und Verlusttragfähigkeit mit beiden Begriffen.", ["n52", ["@risikobereitschaft&will|woll|mocht|\\bbereit|akzeptier|gewillt", "@verlusttragfahigkeit&kann|konn|verkraft|leist|finanziell|aushalt"]]],
+["Du willst dein Geld vor Verlust schützen und jederzeit darauf zugreifen. Welche zwei Anlageziele sind dir wichtig und bei welchem dritten Ziel musst du oft Abstriche machen?", ["n53", ["sicherheit|kapitalschutz|geld.*sicher", "verfugbarkeit|liquiditat|zugriff", "rentabilitat|rendite|ertrag|verzinsung|gewinn"]]],
+["An welcher Börse werden Getreide und an welcher Aktien gehandelt? Nenne jeweils das Handelsgut mit dem Handelsplatz.", ["n54", ["@getreide&warenborse", "@aktien?&wertpapierborse|effektenborse"]]],
+["Erkläre Emittent, Anleger und Kupon bei einer Anleihe. Verwende alle drei Fachbegriffe.", ["n55", ["@emittent&ausgibt|gibt.*aus|herausgeber|ausgeber|begibt|herausgibt|gibt.*heraus", "@anleger&kauf|erwirbt|erwerb|investiert", "@kupon&zins"]]],
+["Ein Fonds verteilt das Geld auf verschiedene Anlagen. Wie heißt dieser Effekt, wie kann er Verluste abfedern und welches Risiko bleibt?", ["n56", ["risikostreuung|diversifi|risiko.*streu|streuung", "ausgleich|ausgeglichen|kompensier|abfedern|auffangen|wettmach|abfang", "verlust|verlieren&moglich|bleib|weiterhin|trotzdem|nach wie vor|nicht ausgeschlossen|kann.{0,30}verlieren|konn.{0,24}auftreten"]]],
+["Welche fünf Faktoren nennt der Lernraum zusätzlich zu Angebot und Nachfrage als Einflüsse auf den Aktienkurs?", ["n57", ["gewinn|geschaftszahl|unternehmensergebnis", "zins", "wirtschaft|konjunktur|krise", "nachricht|meldung|news", "politik|politisch|gesetz|wahl"]]],
+["Welche vier Themenblöcke nennt die Lern-Checkliste? Nenne jeweils den Oberbegriff.", ["n58", ["kaufvertrag", "unternehmensgrundung|grundung", "kreditinstitut|bank", "wertpapier"]]],
+["Ein Hotel bestellt Handtücher online für den Betrieb. Welche Geschäftsart ist das und gilt das FAGG? Begründe mit den Vertragspartnern.", ["n59", ["b2b|business to business|zwischen (?:zwei )?(?:unternehmen|firmen)&unternehmen|betrieb|firm&zwei|beide|2 unternehmen|betrieb.*lieferant|hotel.*handler|zwischen unternehmen|betrieb.*unternehmen|unternehmen.*betrieb|unternehmen.*unternehmen|firma.*firma", "nicht|kein|nein|ausgeschlossen|entfall"]]],
+["Beantworte die drei Fragen der Checkliste in Stichworten. Was ermöglicht den vereinbarten Rücktritt gegen Zahlung? Was braucht der Handlungsbevollmächtigte für einen Kredit? Was bestimmt den Aktienkurs am Markt?", ["n60", ["reugeld", "besonder|extra|speziell|gesondert&erlaubnis|ermachtigung|vollmacht|zustimmung|genehmigung", "angebot&nachfrage"]]]
+ ]);
+ const cache=new WeakMap();
+ function normal(s){
+   return clean32(s).replace(/\b([bc])\s*2\s*([bc])\b/g,(_,a,b)=>a+'2'+b)
+    .replace(/\bb\s*(?:zu|to)\s*b\b|business to business/g,'b2b')
+    .replace(/fern und auswartsgeschaftegesetz/g,'fagg')
+    .replace(/gesetz\s+buch/g,'gesetzbuch').replace(/\b(?:i v|in vertretung)\b/g,'iv')
+    .replace(/\bp p a\b/g,'ppa').replace(/\b(?:ppa|iv|nr)\./g,t=>t.slice(0,-1))
+    .replace(/\b(?:ned|net|nit)\b/g,'nicht').replace(/\b(?:ka|koa)\b/g,'kein')
+    .replace(/\b(?:muas+|muss)\b/g,'muss').replace(/\b(?:zwoa|zwa)\b/g,'zwei')
+    .replace(/\b(?:nicht nur|nicht bloss)\b/g,' ').replace(/[^a-z0-9.,;!?\n]+/g,' ').trim();
+ }
+ function words(text){return text.replace(/[^a-z0-9]+/g,' ').trim()}
+ function prep(e){
+   if(cache.has(e))return cache.get(e);
+   const item=rules.get(e.question);
+   if(!item)return null;
+   const [id,patterns]=item;
+   const anchors=new Map();
+   const tests=patterns.map(rule=>{
+     const list=rule.split('&');
+     let anchor;
+     if(rule.startsWith('@')){
+       const name=list.shift().slice(1);
+       if(!anchors.has(name))anchors.set(name,new RegExp(name,'u'));
+       anchor=anchors.get(name);
+     }
+     return {anchor,terms:list.map(s=>new RegExp(s,'u'))};
+   });
+   const dictionary=new Set(words(normal(e.criteria.map(x=>x[1]).join(' '))).split(' ').filter(x=>x.length>=6&&x.length<=32));
+   const data={id,tests,anchors:[...anchors.values()],dictionary};
+   cache.set(e,data);
+   return data;
+ }
+ function correct(text,dict){
+   const memo=new Map();
+   return text.replace(/\b[a-z]{5,32}\b/g,word=>{
+     if(dict.has(word)||/^(?:un|nicht|kein|verkaufer|kaufer|beschrank|begrenzt)/.test(word))return word;
+     if(memo.has(word))return memo.get(word);
+     if(memo.size>=100)return word;
+     let best=word,min=word.length>10?3:2;
+     for(const term of dict){
+       if(word[0]!==term[0]||Math.abs(term.length-word.length)>min||term==='verkaufer'&&word==='kaufer')continue;
+       const diff=typoDistance(word,term);
+       if(diff<min){best=term;min=diff}
+       else if(diff===min)best=word;
+     }
+     memo.set(word,best);return best;
+   });
+ }
+ function scopes(text,anchors){
+   const whole=words(text),chunks=text.split(/[.;!?\n]+/).filter(s=>s.trim());
+   const hits=s=>anchors.map(a=>[a,s.search(a)]).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1]);
+   const byRole=new Map(anchors.map(a=>[a,[]]));
+   function partition(s){
+     const roles=hits(s);
+     if(roles.length===1){byRole.get(roles[0][0]).push(words(s));return}
+     if(!roles.length)return;
+     // Trenne zwei Aussagen auch dann, wenn der Fachbegriff erst am Ende steht.
+     const boundaries=Array.from(s.matchAll(/,|\b(?:und|aber|hingegen|dagegen|wahrend|wohingegen|dann)\b/g));
+     boundaries.sort((a,b)=>Number(b[0]===',')-Number(a[0]===','));
+     for(const split of boundaries){
+       const left=s.slice(0,split.index),right=s.slice(split.index+split[0].length);
+       const a=hits(left),b=hits(right);
+       if(!a.length||!b.length||a.some(([r])=>b.some(([v])=>v===r)))continue;
+       partition(left);partition(right);return;
+     }
+     // Ein vorangestelltes Subjekt darf nicht dem zweiten Begriff zugeordnet werden.
+     roles.forEach(([anchor,start],i)=>{
+       const end=roles[i+1]?.[1];
+       byRole.get(anchor).push(words(s.slice(i?start:0,end)));
+     });
+   }
+   if(anchors.length)for(const chunk of chunks)partition(chunk);
+   return {whole,byRole};
+ }
+ function denied(id,i,s,t){
+   if(id==='n26'&&i===2 || id==='n27'&&i===1 || id==='n21'&&i===0 ||
+      id==='o13'||id==='n3'&&i===1||id==='o30'&&i===0||id==='n39'&&i===3||id==='o32'&&i===0)return false;
+   const pos=s.search(t);
+   if(pos<0)return false;
+   const before=s.slice(0,pos);
+   return /\b(?:nicht|kein(?:e|em|en|er|es)?|ohne|nie|nichts)\s+(?:(?:der|die|das|dem|den|ein|eine|mehr|zu|fur|mit|ganz|etwa|unbedingt|lange|wirklich|nur) )?\w*$/.test(before)
+     || /^\w* (?:ist |gilt |wird |muss |darf )?nicht(?: mehr)?$/.test(s.slice(pos));
+ }
+ function evaluate(e,config,text){
+   const {id,tests,anchors}=config;
+   const {whole,byRole}=scopes(text,anchors);
+   const unlabeled=anchors.length&&!anchors.some(a=>a.test(whole));
+   return tests.map(({anchor,terms},i)=>{
+     const values=anchor&&!(unlabeled&&id[0]==='o')?byRole.get(anchor):[whole];
+     if((id==='o2'||id==='n59')&&i===1){
+       if(!/\b(?:fagg|gesetz)\b/.test(whole))return /\b(?:nein|gilt nicht|greift nicht|nicht anwendbar|kein rucktrittsrecht)\b/.test(whole);
+       return /(?:fagg|gesetz)\b(?: (?:gilt|findet|ist|greift|kommt|trifft|besteht|hier|da|dort|dafur|also|in diesem fall|deshalb|daher|grundsatzlich|bei b2b|fur b2b|fur unternehmen|auf b2b)){0,6} (?:nicht|kein\w*|ausgeschlossen|entfall\w*)\b|\b(?:kein\w*|ohne|nicht (?:das|dem)|gilt nicht das) (?:fagg|gesetz)|\bnein\b/.test(whole);
+     }
+     if(id==='o6'&&/beliebig|unbegrenzt|jede abweichung|unublich/.test(whole))return false;
+     if(id==='o8'&&/verkaufer (?:ist|bleibt) nicht|gehort (?:dem )?kaufer/.test(whole))return false;
+     if(id==='o15'&&/nichts|kostenlos|gratis|keine? (?:kosten|zahlung)/.test(whole))return false;
+     if((id==='o2'||id==='n59')&&/\bb2c\b/.test(whole)&&!/(?:nicht|kein) b2c/.test(whole))return false;
+     if(id==='o25'&&/^(?:der )?vorstand (?:und )?(?:der )?aufsichtsrat$/.test(whole))return true;
+     return values.some(s=>terms.every(t=>t.test(s)&&!denied(id,i,s,t)));
+   });
+ }
+ return (response,e)=>{
+   const config=prep(e);
+   if(!config)return null;
+   const input=normal(response.replace(/\r?\n/g,';'));
+   const onlyPrompt=words(input)===words(normal(e.question));
+   const found=evaluate(e,config,input);
+   if(!onlyPrompt&&found.includes(false)){
+     const fixed=correct(input,config.dictionary);
+     if(fixed!==input)evaluate(e,config,fixed).forEach((value,i)=>{if(value)found[i]=true});
+   }
+   const yes=[],no=[];
+   e.criteria.forEach(([,label],i)=>(!onlyPrompt&&found[i]?yes:no).push(label));
+   return {yes,no,ok:!no.length};
+ };
+})();
 function gradeQuestion(response,page){
+  if(!page.entry.type){
+    const checked=language33(response,page.entry);
+    if(checked)return checked;
+  }
   if(page.entry.auto32)return check32(response,page.entry);
   const e=page.entry,yes=[],no=[];
   if(e.type==='match'){
