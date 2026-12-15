@@ -102,9 +102,9 @@ function animateAlps(sky){
     const rect=get('sailing22').getBoundingClientRect();
     const mid=new DOMPoint(rect.x+rect.width/2,rect.y+rect.height/2).matrixTransform(svg.getScreenCTM().inverse());
     if(Math.abs(x-mid.x)<38&&Math.abs(y-mid.y)<30){
-      boatMotion.getAnimations().forEach(a=>a.cancel());
-      boatMotion.animate([{transform:'translateX(0)'},{transform:'translateX(-36px)',offset:.46},{transform:'translateX(0)'}],{duration:4400,easing:'ease-in-out'});
-      x=mid.x;y=220;
+      // Ein Klick erzeugt eine Welle am Rumpf, ohne die Fahrt zu unterbrechen.
+      const keel=new DOMPoint(931,218).matrixTransform(get('sailing22').getScreenCTM()).matrixTransform(svg.getScreenCTM().inverse());
+      x=keel.x;y=keel.y;
     }
     if(y>=180&&x>727&&x<1080){
       if(lake.childElementCount>10)lake.firstChild.remove();
@@ -148,6 +148,15 @@ function animateAlps(sky){
 const key='bvw-studio-20', data=readLocal(key,{});
 const defaults={times:{},bookmarks:[],errors:[],custom:[],tests:[],hide:[],theme:'standard',ink:'chapter',light:'auto',low:false};
 for(const [k,v] of Object.entries(defaults))if(data[k]==null)data[k]=v;
+// Beide Einstellungsfenster verwenden dieselbe Auswahl und dieselbe Ortszeit.
+const phases42={auto:'Automatisch · Ortszeit',dawn:'Sonnenaufgang',day:'Tag',gold:'Abendsonne',dusk:'Dämmerung',night:'Nacht mit Nordlichtern'};
+data.sky41=Object.hasOwn(phases42,data.sky41)?data.sky41:Object.hasOwn(phases42,data.light)?data.light:'auto';
+data.light=data.sky41;
+function selectTime42(value){
+ data.light=data.sky41=value;
+ for(const el of allQ('#sky41,select[data-option="light"]'))el.value=value;
+ save();document.dispatchEvent(new Event('time42'));
+}
 const save=()=>persist(key,data), h=x=>esc(String(x??'')), allQ=(s,el=document)=>[...el.querySelectorAll(s)];
 const btn=(action,label,cls='')=>`<button type="button" class="${cls}" data-do="${action}">${label}</button>`;
 const pane=(title,body)=>`<section class="unit"><h3>${title}</h3>${body}</section>`;
@@ -195,8 +204,6 @@ function result(e,answer,yes,no){
 function look(){
   const root=document.body;
   root.dataset.palette=data.theme;
-  const hour=new Date().getHours();
-  root.dataset.light=data.light==='auto'?(hour<6||hour>=21?'night':hour<10?'dawn':hour>=17?'dusk':'day'):data.light;
   root.classList.toggle('low',data.low);
   root.classList.toggle('warm',data.warm===true);
   const sky=$('panorama28');
@@ -687,7 +694,7 @@ const switcher=(label,field,arr)=>`<label>${label}<select data-option="${field}"
 const tickBox=(id,label,state)=>`<label class="check20"><input id="${id}" type="checkbox" ${state?'checked':''}>${label}</label>`;
 actions.design=()=>{
   screen('design','Darstellung & App',`${palettePicker()}<div class="pair20 appearance22">
-  ${switcher('Licht','light',[['auto','Nach Uhrzeit'],['dawn','Morgen'],['day','Tag'],['dusk','Abend'],['night','Nacht']])}
+  ${switcher('Licht','light',Object.entries(phases42))}
   ${switcher('Textmarker','ink',inks)}</div>
   <div id="motionHint" role="status"></div>
   ${tickBox('night20','Wärmere dunkle Lernseiten',data.warm)}
@@ -698,7 +705,7 @@ actions.design=()=>{
   <details><summary>App, Offline-Modus und Datensicherung</summary>${pane('App & Offline-Modus','<p id="offline20">'+h(offlineState)+'</p>'+btn('install','Installation')+'<p id="installHelp"></p>')}
   ${pane('Fortschritt übertragen','<p>Speichere Lernstand, Notizen, Markierungen, eigene Fragen und Ergebnisse als Datei. Die Datei enthält deine Antworten im Klartext. Eigene hochgeladene Dokumente und laufende Prüfungen bleiben auf diesem Gerät.</p>'+btn('export','Datei speichern')+btn('import','Datei einlesen')+'<input type="file" id="import20" accept=".json" hidden><div id="importMessage" role="status"></div>')}</details>`);
   bindPalettes();
-  for(const s of allQ('[data-option]',body))s.onchange=()=>{data[s.dataset.option]=s.value;save();look();motionHint()};
+  for(const s of allQ('[data-option]',body))s.onchange=()=>{if(s.dataset.option==='light')return selectTime42(s.value);data[s.dataset.option]=s.value;save();look();motionHint()};
   $('night20').onchange=e=>{data.warm=e.target.checked;if(data.warm){$('paperPref').value='night';storeSettings()}save();look();motionHint()};
   $('eco20').onchange=e=>{data.low=e.target.checked;save();look();motionHint()};
   $('animations20').onchange=e=>{$('motionPref').value=e.target.checked?'auto':'off';storeSettings();motionHint()};
@@ -1266,7 +1273,7 @@ const ambient=(()=>{
    const x=872+Math.sin(i*37)*(19+i),y=185+i*3.1,r=9+(i*19%34);
    draw(shimmer,'path',{d:'M'+(x-r)+' '+y+'q'+r+' -1 '+2*r+' 0q-'+r+' 2 -'+2*r+' 0',style:'animation-delay:-'+i*.34+'s'});
  }
- const wake=draw(find('glide23'),'path',{d:'M947 217q-8 5-35 3l-13 3m21-6-18-1',class:'wake35',fill:'none',stroke:'#c3f4ff','stroke-linecap':'round'});
+
  const bank=draw(scene,'g',{class:'winter35'});
  scene.insertBefore(bank,boat);
  const snow=draw(scene,'g',{class:'winter35 flakes35',fill:'#fafcff'});
@@ -1487,13 +1494,19 @@ const ambient=(()=>{
    line39(pier,'M'+x+' 200v2','#fff3ad',1.25);
  }
  const sail=find('sailing22');
+ // Gebrochene Reflexion statt eines starren Dreiecks unter dem Boot.
+ sail.nextElementSibling?.remove();
  path41(sail,'M914 215L932 214 945 214 941 217H918Z','#805340');
  line39(sail,'M915 215L944 214','#ffc38d',.75);
  line39(sail,'M932 176V214','#694634',.95);
  path41(sail,'M930 180Q924 202 920 210L924 211Z M934 190Q934 204 939 210H936Z','#b78668',.36);
  const lamp=group41(sail,'lamp41');
  orb41(lamp,941,212,7,'url(#warm35)');orb41(lamp,941,212,1,'#ffec9e');
- for(let j=0;j<5;j++)line39(sail,'M'+(918+j*2)+' '+(219+j*2.2)+'h'+(24-j*4),'#fbe4a9',.75,.47-j*.07);
+ const reflected42=group41(find('glide23'),'reflect42');
+ for(let j=0;j<10;j++){
+   const w=19-j*1.72;
+   line39(reflected42,'M'+(931-w/2+Math.sin(j*4)*1.3)+' '+(219+j*1.45)+'h'+w,'#ffdea0',.85,.42-j*.035);
+ }
  const waterLife=group41(lake41,'waterLife41');
  const coast=group41(shore,'coast41');
  for(let i=0;i<15;i++){
@@ -1511,11 +1524,17 @@ const ambient=(()=>{
    dot.style.animationDelay=-i*2.35+'s';
  }
  allQ('.glider36 path',birds).forEach((el,i)=>{el.style.animationDuration=7+i*.82+'s';el.style.animationDelay=-i*1.73+'s'});
- const wake41=group41(sail,'wake41');
- for(let j=0;j<3;j++){
-   const a=line39(wake41,'M918 218q-6 '+(j+1)+' -15 '+(j+2)+'M942 218q6 '+(j+1)+' 15 '+(j+2),'#b2daed',.58,.44);
-   a.style.animationDelay=-j*1.45+'s';
+ const wake41=group41(find('glide23'),'wake41');
+ for(let i=0;i<2;i++){
+   const line=line39(wake41,'M915 218q-4 1 -11 1.8M943 218q5 .7 11 1.7','#cde7ee',.46,.36);
+   line.style.animationDelay=-i*3.4+'s';
  }
+ // Fester Drehpunkt am Kiel, unabhängig von viewBox, Segel und Reflexion.
+ const rocker42=find('glide23');
+ const pivot42=draw(rocker42.parentNode,'g',{transform:'translate(931 217)'});
+ pivot42.append(rocker42);
+ const offset42=draw(rocker42,'g',{transform:'translate(-931 -217)'});
+ while(rocker42.firstChild!==offset42)offset42.append(rocker42.firstChild);
  const cloth=sail.querySelectorAll('path')[1];
  cloth.classList.add('cloth41');
  function fish41(){
@@ -1558,6 +1577,11 @@ const ambient=(()=>{
    const selected=skySettings();
    const time=selected!=='auto'?selected:hour<5+shift?'night':hour<8+shift?'dawn':hour<16-shift?'day':hour<18-shift?'gold':hour<21-shift?'dusk':'night';
    if(vista.dataset.time!==time)vista.dataset.time=time;
+   if(document.body.dataset.light!==time)document.body.dataset.light=time;
+   for(const auto of allQ('#sky41 option[value="auto"],[data-option="light"] option[value="auto"]')){
+     const title='Automatisch · '+phases42[time];
+     if(auto.textContent!==title)auto.textContent=title;
+   }
    const pref=data.climate41||'auto';
    if(pref==='auto'&&(!forecast||Date.now()>=nextWeather)){
      const list=['clear','cloud','mist','wind',winter?'snow':'rain'].filter(v=>v!==forecast);
@@ -1569,6 +1593,9 @@ const ambient=(()=>{
    return time;
  }
  choice.addEventListener('change',()=>{forecast='';timeLight()});
+ document.addEventListener('time42',timeLight);
+ window.addEventListener('pageshow',timeLight);
+ window.addEventListener('focus',timeLight);
  document.addEventListener('climate41',()=>{forecast='';timeLight()});
  function celebration41(full=false){
    if(still())return;
@@ -1616,14 +1643,14 @@ const ambient=(()=>{
    vista.classList.toggle('timed35',!!minutes);
    const elapsed=minutes?max(1-(until-Date.now())/(minutes*60000)):0;
    const days=Math.round((Date.parse(preferences.datePref)-Date.parse(todayKey()))/86400000);
-   const evening=!minutes&&days>=0?max(1-days/14):0;
-   sun.style.transform='translateY('+((86*elapsed**2+evening*23+(minutes?0:({day:-55,dawn:17,gold:15,dusk:26,night:0})[phase41])).toFixed(2))+'px)';
+   const evening=!minutes&&skySettings()==='auto'&&days>=0?max(1-days/14):0;
+   sun.style.transform='translateY('+((86*elapsed**2+evening*23+(minutes?0:({day:-53,dawn:9,gold:24,dusk:44,night:0})[phase41])).toFixed(2))+'px)';
    dusk.style.opacity=String((elapsed*.34+evening*.33).toFixed(3));
    const night=max((elapsed-.62)/.37);
    vista.style.setProperty('--end35',String(Math.max(night,evening*.52)));
    vista.style.setProperty('--light35',String(1-night));
    if(clock)clearTimeout(clock);
-   if(!document.hidden)clock=setTimeout(timeLight,minutes?3000:60000);
+   if(!document.hidden)clock=setTimeout(timeLight,minutes?3000:60025-Date.now()%60000);
  }
  function sync(){
    const modal=quiz.open?quiz:$('cards').open?$('cards'):askDialog.open?askDialog:examDialog.open?examDialog:box.open&&['taking','round'].includes(page)?box:null;
@@ -1644,7 +1671,14 @@ const ambient=(()=>{
        p.classList.toggle('lit30',lit);p.setAttribute('fill',lit?'#ffcf80':'#3e3a45');
      }
    });
-   boat.style.transform='translate('+(-98+done*10+18*(done/18)**3)+'px,'+(-done*.48)+'px)';
+   if(done!==lastDone){
+     // Die Position kommt nur vom Lernfortschritt. Beim Öffnen direkt am Ziel beginnen.
+     const t=done/chapters.length;
+     const x=-98+174*t,y=-8.5*t;
+     if(lastDone<0||still())boat.style.transition='none';
+     else boat.style.removeProperty('transition');
+     boat.style.transform='translate('+x+'px,'+y+'px)';
+   }
    progress35(done);
    if(!previousAsk&&askDialog.open)smoke();
    previousAsk=askDialog.open;
@@ -2066,13 +2100,13 @@ const seasonal41=$('season35').closest('label');
 seasonal41.after(tools39);tools39.firstElementChild.after(seasonal41);
 for(const [id,title,items] of [
  ['climate41','Wetter',{auto:'Automatisch · 15–30 Min.',clear:'Klar',cloud:'Bewölkt',mist:'Nebel',wind:'Wind',snow:'Schneefall',rain:'Regen'}],
- ['sky41','Tageszeit',{auto:'Automatisch · Ortszeit',dawn:'Sonnenaufgang',day:'Tag',gold:'Abendsonne',dusk:'Dämmerung',night:'Nacht mit Nordlichtern'}]
+ ['sky41','Tageszeit',phases42]
 ]){
  const label=document.createElement('label'),select=document.createElement('select');
  label.textContent=title;select.id=id;
  for(const [key,name] of Object.entries(items))select.add(new Option(name,key));
  select.value=data[id]||'auto';label.append(select);seasonal41.after(label);
- select.onchange=()=>{data[id]=select.value;save();document.dispatchEvent(new Event('climate41'))};
+ select.onchange=()=>{if(id==='sky41')return selectTime42(select.value);data[id]=select.value;save();document.dispatchEvent(new Event('climate41'))};
 }
 const intensity39=$('intensity39');
 intensity39.value=data.motion39||'full';

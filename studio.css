@@ -213,14 +213,12 @@ body[data-view=home] .home-footer{margin-top:24px}
 [data-light=night] .sky:before{background:linear-gradient(#081339ab,#1a234e69 55%,#0d244538)}
 [data-light=dawn] .sky:before{background:linear-gradient(#ffa2bc40,#ffd69916)}
 [data-light=dusk] .sky:before{background:linear-gradient(#54236560,#f98a422f 50%,#30254840)}
-.sky .sailing22{transform-origin:center;transform-box:fill-box;animation:sail22 5s ease-in-out infinite}
 .sky .haze22{animation:drift22 19s ease-in-out infinite alternate}
 .sky .far22{opacity:.76;animation:drift22 21s ease-in-out -10s infinite alternate}
 .sky .near22{opacity:.84;animation:drift22 14s ease-in-out -5s infinite alternate-reverse}
 .sky .birds22{animation:flight22 23s ease-in-out -7s infinite alternate}
 .wave22 path{opacity:.57;transform-box:fill-box;transform-origin:center;animation:ripple22 3.5s ease-in-out infinite}
 .stars22 circle{animation:shine22 4s infinite ease-in-out;opacity:.5}
-@keyframes sail22{0%,100%{transform:translate(0,0) rotate(-2deg)}35%{transform:translate(3px,-2px) rotate(3deg)}70%{transform:translate(1px,1.4px) rotate(-1deg)}}
 @keyframes drift22{from{transform:translateX(-86px)}to{transform:translateX(89px)}}
 @keyframes flight22{0%{transform:translate(-145px,15px)}50%{transform:translate(0,-16px)}100%{transform:translate(203px,23px)}}
 @keyframes ripple22{0%{transform:translate(-11px,-2px) scaleX(.24);opacity:0}40%{opacity:.87}60%{transform:translate(3px,1px) scaleX(1.22);opacity:.69}100%{opacity:0;transform:translate(13px,3px) scaleX(.44)}}
@@ -378,8 +376,6 @@ body[data-palette=standard] :is([data-part="3"],.tone3),body[data-palette=standa
 .groups25 button[hidden]{display:none}
 .groups25 button:hover svg{transform:translateX(2px);filter:drop-shadow(0 0 6px currentColor)}
 .groups25 svg,.homePane button,.homePane .meter i{transition:background .22s,transform .25s,scale .18s,filter .2s}
-body[data-view=home] .sky:not(.still23) .glide23{animation:boat25 21s ease-in-out infinite alternate}
-@keyframes boat25{from{translate:-17px 0}to{translate:21px 0}}
 [data-light=night] .sky .house23{filter:drop-shadow(0 0 7px #ffbc7066)}
 [data-light=night] .sky .stars22 circle{fill:#fff6d0}
 @media(min-width:851px){.homePane .modules{align-items:start}.homePane .subject .module-title{min-height:2.6em}.homePane .subject .module-art{height:52px;width:25%}}
@@ -480,7 +476,6 @@ body:not([data-view=home]) #panorama28{position:fixed}
 #panorama28[data-tab=Personal] .tone30{fill:#55bdf2;opacity:.18}
 #panorama28 .dusk30{transition:opacity 2s}
 #panorama28 .sun30{transition:transform 2.95s linear}
-#panorama28 .boat30{transition:transform 1.9s ease-in-out}
 #panorama28 .wind30,#panorama28 .ridge30{transition:translate .85s ease-out}
 #panorama28 .house23 path.pane30[d]{fill:#3e3a45;transition:fill .9s}
 #panorama28 .house23 path.pane30[d].lit30{fill:#ffcf80;filter:drop-shadow(0 0 2px #ffa758)}
@@ -689,10 +684,7 @@ body .framed34>#panorama28.modal30:after{background:linear-gradient(90deg,#14253
 #panorama28 .birds22 path:nth-child(even){animation-delay:-.86s}
 #panorama28 .ray30.visible30{animation:lamp35 2.7s ease-in-out infinite alternate}
 #panorama28 .hearth35{opacity:0;transition:opacity 1s}
-#panorama28 .boat30{transition:transform 3s ease-in-out}
-#panorama28.arrived35 .glide23{animation:none!important}
 #panorama28[data-weather=h] .fir35{animation:gust35 1.7s ease-in-out infinite alternate}
-#panorama28[data-weather=h] .sailing22{animation-duration:2.1s}
 #panorama28[data-weather=h] .reflection35 path{animation-duration:1s}
 #panorama28[data-weather=h] .flakes35{transform:skewX(-11deg)}
 #panorama28[data-weather=h] .mist35{animation-duration:7s}
@@ -927,7 +919,6 @@ body[data-intensity=off] *{animation:none!important;transition:none!important}
 @keyframes rain41{from{transform:translate(0,0)}to{transform:translate(-20px,60px)}}
 @keyframes drift41{to{transform:translate(45px,5px);opacity:.66}}
 @keyframes driftBack41{to{transform:translate(-23px,-4px) scaleY(1.15)}}
-@keyframes float41{from{rotate:-1.6deg}to{rotate:1.55deg}}
 @keyframes sway41{from{transform:skewX(-1deg)}to{transform:skewX(3deg)}}
 @keyframes falls41{to{stroke-dashoffset:-25}}
 @keyframes catch41{to{transform:translate(1.6px,.8px);opacity:.64}}
@@ -939,9 +930,8 @@ body[data-intensity=off] *{animation:none!important;transition:none!important}
  #panorama28[data-climate=snow] .near41{animation:fall37 14s linear infinite}
  #panorama28:not(.still30,.calm30) :is(.mist41,.cloud41){animation:drift41 30s ease-in-out infinite alternate}
  #panorama28:not(.still30,.calm30) .lakeGlass41{animation:catch41 3.4s ease-in-out infinite alternate}
- #panorama28:not(.still30,.calm30) .sailing22{animation:float41 4.7s ease-in-out infinite alternate}
  #panorama28[data-climate=wind] .crown41{animation:sway41 3s ease-in-out infinite alternate}
- #panorama28[data-climate=wind] :is(.smoke28 circle,.cloud41,.fir35,.lakeGlass41,.sailing22){animation-duration:2.7s}
+ #panorama28[data-climate=wind] :is(.smoke28 circle,.cloud41,.fir35,.lakeGlass41){animation-duration:2.7s}
  #panorama28[data-climate=wind] .cloud41{animation-duration:13s}
  #panorama28 .falls41 path{stroke-dasharray:12 4 6 3;animation:falls41 1.8s linear infinite}
  #panorama28 .fire41 circle{animation:bug41 6s ease infinite}
@@ -973,3 +963,54 @@ body[data-intensity=off] *{animation:none!important;transition:none!important}
 body.low #panorama28 .lakeGlass41{filter:none}
 body.low #panorama28 :is(.rain41,.near41,.eagle41,.fire41){display:none}
 body[data-intensity=soft] #panorama28 :is(.ribbon39 g,.wake41 path,.near41,.fire41 circle){animation:none}
+/* Uhrzeit bestimmt das Grundlicht, die Reiter behalten ihren leichten Farbstich. */
+body #panorama28[data-time]:not(.timed35){
+ --night35:0;--stars35:0;--sun35:#fff5cb;
+ --high42:#438bcc;--mid42:#76c2eb;--low42:#ffedc8;
+}
+body #panorama28[data-time=dawn]:not(.timed35){
+ --high42:#56568c;--mid42:#ea92a6;--low42:#ffe0ac;--sun35:#fff3ce;--stars35:.18
+}
+body #panorama28[data-time=gold]:not(.timed35){
+ --high42:#563973;--mid42:#e07754;--low42:#ffb347;--sun35:#ffe19b;--stars35:.09
+}
+body #panorama28[data-time=dusk]:not(.timed35){
+ --high42:#211943;--mid42:#7758a5;--low42:#f39181;--sun35:#ffbb9c;--stars35:.72;--night35:.23
+}
+body #panorama28[data-time=night]:not(.timed35){
+ --high42:#030d23;--mid42:#12285c;--low42:#544b89;--stars35:1;--night35:.52
+}
+body #panorama28[data-time][data-tab]:not(.timed35) #alpineSky stop:nth-child(1){stop-color:var(--high42)}
+body #panorama28[data-time][data-tab]:not(.timed35) #alpineSky stop:nth-child(2){stop-color:var(--mid42)}
+body #panorama28[data-time][data-tab]:not(.timed35) #alpineSky stop:nth-child(3){stop-color:var(--low42)}
+body #panorama28[data-time]:not(.timed35) .tone30{opacity:.09}
+body #panorama28[data-time=dusk]:not(.timed35) .twilight41{opacity:.37}
+body #panorama28[data-time=dusk]:not(.timed35) .night35{opacity:.19}
+body #panorama28[data-time=dusk]:not(.timed35) .ribbon39{opacity:.38}
+body #panorama28:is([data-time=dawn],[data-time=gold]):not(.timed35) .ribbon39{opacity:.04}
+body #panorama28[data-time]:not(.timed35) .sun23 circle{fill:var(--sun35);r:40px}
+body #panorama28[data-time]:not(.timed35) .sun23 ellipse{opacity:.69}
+body #panorama28[data-time=day]:not(.timed35) .stars22{opacity:0}
+body #panorama28[data-time=night]:not(.timed35) .reflection35{opacity:.34}
+body #panorama28.timed35 .moon41{opacity:0}
+body #panorama28 .boat30{transition:transform 4.8s cubic-bezier(.36,0,.32,1)}
+#panorama28 .glide23{transform-box:view-box;transform-origin:0 0}
+#panorama28 .reflect42{transform-box:fill-box;transform-origin:center top}
+@keyframes swell42{
+ 0%,100%{transform:translateY(.11px) rotate(-.21deg)}
+ 17%{transform:translateY(-.44px) rotate(.47deg)}
+ 35%{transform:translateY(.26px) rotate(-.28deg)}
+ 50%{transform:translateY(-.24px) rotate(.12deg)}
+ 69%{transform:translateY(.34px) rotate(.39deg)}
+ 86%{transform:translateY(-.31px) rotate(-.44deg)}
+}
+@keyframes reflection42{from{transform:scaleY(.9);opacity:.7}to{transform:scaleY(1.05);opacity:.96}}
+@media(prefers-reduced-motion:no-preference){
+ #panorama28 .glide23{animation:swell42 16s ease-in-out infinite}
+ #panorama28 .reflect42{animation:reflection42 4.2s ease-in-out infinite alternate}
+ #panorama28 .wake41 path{animation-duration:6.8s!important}
+}
+#panorama28:is(.calm30,.still30,[data-weather=e]) :is(.glide23,.reflect42,.wake41 path,.cloth41){animation-play-state:paused!important}
+#panorama28:is(.still30,.calm30,.arrived35) .wake41{opacity:0}
+#panorama28 .wake41{transition:opacity 1.5s}
+#panorama28.still30 .boat30{transition:none!important}
